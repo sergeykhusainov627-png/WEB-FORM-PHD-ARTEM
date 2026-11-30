@@ -2,10 +2,11 @@ Var
 	MB: IMetabase;
 	wsData: ITabSheet;
 	_sqlText: String;
+	_techText: String;
 
 Const
 	C_PARAM_SQL = "P_SQL";
-	C_PARAM_TECH = "P_TECH";   // технические имена столбцов через |
+	C_TECH_MARKER = "[TECH]";   // маркер строки тех.имён в начале P_SQL
 	C_DB_ID = "CONNECT_SNG_DB_BA_PHD";
 	C_NAMESPACE_ID = "BA_PHD";
 	WS_DATA_NAME = "Лист1";
@@ -24,7 +25,7 @@ Class RepEvents: ReportEvents
 	Begin
 		If Report.MetabaseObject.IsEdited = False Then
 			loadQueryDataToSheet(Report);
-		End If;
+	End If;
 	End Sub OnBeforeOpenReport;
 
 	Sub OnAfterExecuteTableIsland(TableIsland: IPrxTableIsland);
@@ -41,9 +42,19 @@ End Class RepEvents;
 Sub loadQueryDataToSheet(Report: IPrxReport);
 Var
 	sql: String;
+	pos: Integer;
 Begin
 	step_Ok("1/4 старт", "получение SQL из параметра " + C_PARAM_SQL);
 	sql := getParamText(Report, C_PARAM_SQL);
+	// если форма передала тех.имена первой строкой — отделяем их от SQL
+	_techText := "";
+	If sql.StartsWith(C_TECH_MARKER) Then
+		pos := sql.IndexOf(C_CRLF);
+		If pos >= 0 Then
+			_techText := sql.SubString(C_TECH_MARKER.Length, pos - C_TECH_MARKER.Length);
+			sql := sql.SubString(pos + C_CRLF.Length, sql.Length - pos - C_CRLF.Length);
+		End If;
+		End If;
 	_sqlText := sql;
 	If sql.IsEmpty Then
 		step_FailText("1/4 старт", "параметр " + C_PARAM_SQL + " пуст — SQL не передан из формы");
@@ -91,7 +102,7 @@ Begin
 		fieldCount := cursorFieldCount(cur);
 		step_Ok("3/4 запрос", "колонок в результате: " + fieldCount.ToString);
 		// 1-я строка — технические имена столбцов (передаются формой в P_TECH через |)
-		techText := getParamText(Report, C_PARAM_TECH);
+		techText := _techText;
 		techParts := techText.Split("|");
 		techCount := techParts.Length;
 		For col := 1 To fieldCount Do
