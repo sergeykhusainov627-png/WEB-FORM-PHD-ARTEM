@@ -2537,14 +2537,13 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Var
 		sql, text, tempId, tempText, refCols: String;
 		sqlLines: Array Of String;
-		cols, groups, techs, names: StringList;
+		cols, groups, techs, captions: StringList;
 		refsTech: String;
 		refsNames, extraCaps: String;
 		srcD, srcNames, fld, expr, joins, alias: String;
 		usedAliases: StringList;
 		keptLines: StringList;
 		pos, leftParamCount, i2: Integer;
-		names: Array Of String;
 		arrNames: Array Of String;
 		params: IHashtable;
 		i: Integer;
@@ -2640,15 +2639,15 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		cols := New StringList.Create;
 		groups := New StringList.Create;
 		techs := New StringList.Create;
-		names := New StringList.Create;
-		fillColumns(cols, groups, techs, names);
+		captions := New StringList.Create;
+		fillColumns(cols, groups, techs, captions);
 		If cols.Count = 0 Then
-			addDim(cols, groups, techs, names, "zlib_indc", "Код показателя");
-			addDim(cols, groups, techs, names, "calyear", "Год");
-			addDim(cols, groups, techs, names, "plant", "СП");
+			addDim(cols, groups, techs, captions, "zlib_indc", "Код показателя");
+			addDim(cols, groups, techs, captions, "calyear", "Год");
+			addDim(cols, groups, techs, captions, "plant", "СП");
 		End If;
 		_analyticTech := listTextSep(techs, "|");
-		_analyticNames := listTextSep(names, "|");
+		_analyticNames := listTextSep(captions, "|");
 		// оптимизация: в src выбираем только колонки, используемые далее
 		srcD := "";
 		srcNames := "";
