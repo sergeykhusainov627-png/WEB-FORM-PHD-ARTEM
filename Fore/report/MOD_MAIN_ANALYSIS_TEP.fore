@@ -5,6 +5,7 @@ Var
 
 Const
 	C_PARAM_SQL = "P_SQL";
+	C_PARAM_TECH = "P_TECH";   // технические имена столбцов через |
 	C_DB_ID = "CONNECT_SNG_DB_BA_PHD";
 	C_NAMESPACE_ID = "BA_PHD";
 	WS_DATA_NAME = "Лист1";
@@ -64,7 +65,9 @@ Var
 	dbIns: IDatabaseInstance;
 	cmd: IDalCommand;
 	cur: IDalCursor;
-	fieldCount, row, col, rowCount: Integer;
+	fieldCount, row, col, rowCount, techCount: Integer;
+	techText: String;
+	techParts: Array Of String;
 Begin
 	dbIns := getDatabase;
 	If IsNull(dbIns) Then
@@ -80,12 +83,25 @@ Begin
 	step_Ok("2/4 соединение", "соединение " + C_DB_ID + ", лист " + WS_DATA_NAME);
 	wsData.BeginUpdate;
 	wsData.Clear;
-	writeTrace(0, 0, sql);
+	// полный текст SQL — в служебную колонку, вне таблицы данных
+	writeTrace(C_TRACE_COL, 0, sql);
 	cmd := dbIns.Connection.CreateCommand(sql);
 	cur := cmd.CreateCursor;
 	Try
 		fieldCount := cursorFieldCount(cur);
 		step_Ok("3/4 запрос", "колонок в результате: " + fieldCount.ToString);
+		// 1-я строка — технические имена столбцов (передаются формой в P_TECH через |)
+		techText := getParamText(Report, C_PARAM_TECH);
+		techParts := techText.Split("|");
+		techCount := techParts.Length;
+		For col := 1 To fieldCount Do
+			If (col - 1) < techCount Then
+				writeText(0, col, String.Trim(techParts[col - 1] As String));
+			Else
+				writeText(0, col, "");
+			End If;
+		End For;
+		// 2-я строка — наименования (алиасы SQL)
 		For col := 1 To fieldCount Do
 			writeText(1, col, cursorFieldName(cur, col - 1));
 		End For;
@@ -104,13 +120,29 @@ Begin
 		writeTrace(C_TRACE_COL, 0, "готово, строк: " + rowCount.ToString);
 	Except On E: Exception Do
 		step_Fail("3/4 запрос", E);
-		Try cur.Close; Except On E2: Exception Do End Try;
-		Try cmd.Close; Except On E3: Exception Do End Try;
+		Try
+			cur.Close;
+		Except On E2: Exception Do
+			Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E2));
+		End Try;
+		Try
+			cmd.Close;
+		Except On E3: Exception Do
+			Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E3));
+		End Try;
 		wsData.EndUpdate;
 		Raise E;
 	End Try;
-	Try cur.Close; Except On E4: Exception Do End Try;
-	Try cmd.Close; Except On E5: Exception Do End Try;
+	Try
+		cur.Close;
+	Except On E4: Exception Do
+		Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E4));
+	End Try;
+	Try
+		cmd.Close;
+	Except On E5: Exception Do
+		Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E5));
+	End Try;
 	wsData.EndUpdate;
 End Sub executeAndDump;
 
@@ -120,7 +152,9 @@ Var
 	mb: IMetabase;
 Begin
 	mb := MetabaseClass.Active;
-	If IsNull(mb) Then Return Null; End If;
+	If IsNull(mb) Then
+		Return Null;
+	End If;
 	Try
 		Return mb.ItemById(C_DB_ID).Open(Null) As IDatabaseInstance;
 	Except On E: Exception Do
@@ -141,9 +175,13 @@ Var
 Begin
 	Try
 		params := Report.MetabaseObjectInstance.ParamValues;
-		If IsNull(params) Then Return ""; End If;
+		If IsNull(params) Then
+			Return "";
+		End If;
 		param := params.FindById(paramId);
-		If IsNull(param) Or IsNull(param.Value) Then Return ""; End If;
+		If IsNull(param) Or IsNull(param.Value) Then
+			Return "";
+		End If;
 		Return param.Value As String;
 	Except On E: Exception Do
 		Debug.WriteLine("[АнализТЭП] параметр " + paramId + ": " + E.Message);
@@ -160,44 +198,74 @@ Begin
 		If Not IsNull(Report.Sheets.FindByName(WS_DATA_NAME)) Then
 			Return (Report.Sheets.FindByName(WS_DATA_NAME) As IPrxTable).TabSheet;
 		End If;
-	Except On E: Exception Do End Try;
-	If Report.Sheets.Count = 0 Then Return Null; End If;
+	Except On E: Exception Do
+		Debug.WriteLine("[АнализТЭП] " + errText(E));
+	End Try;
+	If Report.Sheets.Count = 0 Then
+		Return Null;
+	End If;
 	For i := 0 To Report.Sheets.Count - 1 Do
 		Try
 			Return Report.Sheets.Item(i) As ITabSheet;
-		Except On E2: Exception Do End Try;
+		Except On E2: Exception Do
+			Debug.WriteLine("[АнализТЭП] " + errText(E2));
+		End Try;
 	End For;
 	Return Null;
 End Function getDataSheet;
 
 Function cursorFieldCount(cur: IDalCursor): Integer;
 Begin
-	Try Return cur.Fields.Count; Except On E: Exception Do Return 0; End Try;
+	Try
+		Return cur.Fields.Count;
+	Except On E: Exception Do
+		Return 0;
+	End Try;
 End Function cursorFieldCount;
 
 Function cursorFieldName(cur: IDalCursor; index: Integer): String;
 Begin
-	Try Return cur.Fields.Item(index).Name As String; Except On E: Exception Do Return ""; End Try;
+	Try
+		Return cur.Fields.Item(index).Name As String;
+	Except On E: Exception Do
+		Return "";
+	End Try;
 End Function cursorFieldName;
 
 Function cursorCellValue(cur: IDalCursor; index: Integer): Variant;
 Begin
-	Try Return cur.Fields.Item(index).Value; Except On E: Exception Do Return Null; End Try;
+	Try
+		Return cur.Fields.Item(index).Value;
+	Except On E: Exception Do
+		Return Null;
+	End Try;
 End Function cursorCellValue;
 
 Sub writeText(row, col: Integer; text: String);
 Begin
-	Try wsData.Cell(row, col).Value := text; Except On E: Exception Do End Try;
+	Try
+		wsData.Cell(row, col).Value := text;
+	Except On E: Exception Do
+		Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E));
+	End Try;
 End Sub writeText;
 
 Sub writeValue(row, col: Integer; value: Variant);
 Begin
-	Try wsData.Cell(row, col).Value := value; Except On E: Exception Do End Try;
+	Try
+		wsData.Cell(row, col).Value := value;
+	Except On E: Exception Do
+		Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E));
+	End Try;
 End Sub writeValue;
 
 Sub writeTrace(col, row: Integer; text: String);
 Begin
-	Try wsData.Cell(row, col).Value := text; Except On E: Exception Do End Try;
+	Try
+		wsData.Cell(row, col).Value := text;
+	Except On E: Exception Do
+		Debug.WriteLine("[АнализТЭП] закрытие: " + errText(E));
+	End Try;
 End Sub writeTrace;
 
 /// <summary>Оформление: жирные заголовки, ширины, числовой формат</summary>
@@ -209,17 +277,24 @@ Begin
 		For col := 1 To colCount Do
 			wsData.Column(col - 1).ColumnWidth := C_COL_WIDTH;
 		End For;
-	Except On E: Exception Do End Try;
+	Except On E: Exception Do
+		Debug.WriteLine("[АнализТЭП] " + errText(E));
+	End Try;
 	Try
 		For col := 1 To colCount Do
+			wsData.Cell(0, col).Style.Font.Bold := tristate.OnOption;
 			wsData.Cell(1, col).Style.Font.Bold := tristate.OnOption;
 		End For;
-	Except On E2: Exception Do End Try;
+	Except On E2: Exception Do
+		Debug.WriteLine("[АнализТЭП] " + errText(E2));
+	End Try;
 	Try
 		If lastRow >= 2 Then
 			wsData.Cells(2, 1, lastRow, colCount).Style.CustomFormat := "";
 		End If;
-	Except On E3: Exception Do End Try;
+	Except On E3: Exception Do
+		Debug.WriteLine("[АнализТЭП] " + errText(E3));
+	End Try;
 End Sub formatSheet;
 
 /// <summary>Вывести сообщение на лист (для диагностики)</summary>
@@ -255,7 +330,9 @@ Begin
 		vals[0] := Now;
 		vals[1] := currentUserName;
 		vals[2] := op;
-		If success Then vals[3] := 1; Else vals[3] := 0; End If;
+		If success Then
+			vals[3] := 1; Else vals[3] := 0;
+		End If;
 		vals[4] := objId;
 		vals[5] := objName;
 		vals[6] := cut(descr, 500);
@@ -284,19 +361,31 @@ Function errText(E: Exception): String;
 Var
 	text: String;
 Begin
-	If IsNull(E) Then Return "неизвестная ошибка"; End If;
+	If IsNull(E) Then
+		Return "неизвестная ошибка";
+	End If;
 	Try
 		text := E.Message;
-		If Not IsNull(E.Source) And Not (E.Source As String).IsEmpty Then text := text + " [" + (E.Source As String) + "]"; End If;
-		If Not IsNull(E.Line) Then text := text + " стр." + (E.Line As Integer).ToString; End If;
-	Except On E2: Exception Do End Try;
+		If Not IsNull(E.Source) And Not (E.Source As String).IsEmpty Then
+			text := text + " [" + (E.Source As String) + "]";
+		End If;
+		If Not IsNull(E.Line) Then
+			text := text + " стр." + (E.Line As Integer).ToString;
+		End If;
+	Except On E2: Exception Do
+		Debug.WriteLine("[АнализТЭП] " + errText(E2));
+	End Try;
 	Return cut(text, 400);
 End Function errText;
 
 Function cut(text: String; maxLen: Integer): String;
 Begin
-	If IsNull(text) Then Return ""; End If;
-	If text.Length > maxLen Then Return text.SubString(0, maxLen) + "…"; End If;
+	If IsNull(text) Then
+		Return "";
+	End If;
+	If text.Length > maxLen Then
+		Return text.SubString(0, maxLen) + "…";
+	End If;
 	Return text;
 End Function cut;
 
@@ -310,6 +399,8 @@ Begin
 				End If;
 			End If;
 		End If;
-	Except On E: Exception Do End Try;
+	Except On E: Exception Do
+		Debug.WriteLine("[АнализТЭП] " + errText(E));
+	End Try;
 	Return "";
 End Function currentUserName;
