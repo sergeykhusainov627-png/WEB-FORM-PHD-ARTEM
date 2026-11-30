@@ -2191,6 +2191,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Sub addExtraColumn(exprs: StringList; names: StringList; techs: StringList; agg: String; cond: String; typeId: String; alias: String; name: String; extraFilter: String);
 	Var
 		filterCond: String;
+		techName: String;
+		pos: Integer;
 	Begin
 		filterCond := cond + " AND ztypeind = '" + typeId + "'";
 		If Not extraFilter.IsEmpty Then
@@ -2198,7 +2200,13 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 		exprs.Add(agg + " FILTER (WHERE " + filterCond + ") AS """ + alias + """");
 		names.Add("""" + name + """");
-		techs.Add(agg + " FILTER (WHERE " + filterCond + ")");
+		// тех.имя параметра — только его поле, без условий выбора (period/ztypeind/KOROUND)
+		techName := agg;
+		pos := techName.IndexOf("(");
+		If pos >= 0 Then
+			techName := techName.SubString(pos + 1, techName.Length - pos - 2);
+		End If;
+		techs.Add(techName);
 	End Sub addExtraColumn;
 
 	/// <summary>Поля-коды выбранных аналитик (режим «Выводить коды аналитик»)</summary>
