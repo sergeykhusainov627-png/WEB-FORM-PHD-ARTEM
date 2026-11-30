@@ -2660,7 +2660,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 					srcNames := srcNames + "           " + expr + " AS " + fld + "," + C_CRLF;
 				End If;
 			Else
-				srcD := srcD + "           D." + fld + " AS " + fld + "," + C_CRLF;
+				If Not isSrcBaseField(fld) Then
+					srcD := srcD + "           D." + fld + " AS " + fld + "," + C_CRLF;
+				End If;
 			End If;
 		End For;
 		sql := String.Replace(sql, ":ANALYTIC_D_COLUMNS", srcD);
@@ -3477,6 +3479,28 @@ End Sub setField;
 		End If;
 		Return "";
 	End Function dictJoinText;
+
+	/// <summary>Базовые поля src (выбираются в src отдельно — не дублировать из аналитик)</summary>
+	Function isSrcBaseField(fld: String): Boolean;
+	Begin
+		If fld = "plant" Then
+			Return True;
+		End If;
+		If fld = "calyear" Then
+			Return True;
+		End If;
+		If fld = "zlib_indc" Then
+			Return True;
+		End If;
+		If fld = "ztypeind" Then
+			Return True;
+		End If;
+		If fld = "zlib_infs" Then
+			Return True;
+		End If;
+		Return False;
+	End Function isSrcBaseField;
+
 
 
 
