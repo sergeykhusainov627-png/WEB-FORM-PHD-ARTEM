@@ -334,8 +334,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// параметр отчёта со списком выводимых аналитик (в форме используется как строка)
 	// ---------- новая схема: весь SQL собирается в форме и передаётся одной строкой в отчёт ----------
 	Const C_PARAM_P_SQL = "P_SQL";
-	Const C_TECH_MARKER = "[TECH]";   // маркер строки тех.имён в начале P_SQL
-	Const C_NAME_MARKER = "[NAME]";   // маркер строки наименований столбцов
+	Const C_PARAM_P_TECH = "P_TECH";   // технические имена столбцов (строка через |)
 	Const C_FILTER_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH";
 	Const C_LINK_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH,ZBUR_END,ZPKR_SUBP";
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
@@ -1669,8 +1668,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			sql := buildSql;
 			_sqlSqlLength := sql.Length;
 			_sqlRowCount := countRows(sql);
-			// тех.имена передаются первой строкой внутри P_SQL (без отдельного параметра отчёта)
-			Hyperlink.SetParamValue(C_PARAM_P_SQL, C_TECH_MARKER + _sqlTech + C_CRLF + C_NAME_MARKER + _sqlNames + C_CRLF + sql);
+			// технические имена столбцов — отдельным параметром отчёта P_TECH
+			Hyperlink.SetParamValue(C_PARAM_P_SQL, sql);
+			// технические имена — отдельным параметром отчёта
+			Hyperlink.SetParamValue(C_PARAM_P_TECH, _sqlTech);
 			Hyperlink.Generate;
 			showFound(sql);
 			If _sqlRowCount = 0 Then

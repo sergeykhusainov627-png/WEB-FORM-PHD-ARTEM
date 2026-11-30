@@ -2,13 +2,10 @@ Var
 	MB: IMetabase;
 	wsData: ITabSheet;
 	_sqlText: String;
-	_techText: String;
-	_namesText: String;
 
 Const
 	C_PARAM_SQL = "P_SQL";
-	C_TECH_MARKER = "[TECH]";   // маркер строки тех.имён в начале P_SQL
-	C_NAME_MARKER = "[NAME]";   // маркер строки наименований столбцов
+	C_PARAM_TECH = "P_TECH";   // технические имена столбцов через |
 	C_DB_ID = "CONNECT_SNG_DB_BA_PHD";
 	C_NAMESPACE_ID = "BA_PHD";
 	WS_DATA_NAME = "Лист1";
@@ -44,28 +41,9 @@ End Class RepEvents;
 Sub loadQueryDataToSheet(Report: IPrxReport);
 Var
 	sql: String;
-	pos: Integer;
 Begin
 	step_Ok("1/4 старт", "получение SQL из параметра " + C_PARAM_SQL);
 	sql := getParamText(Report, C_PARAM_SQL);
-	// если форма передала тех.имена первой строкой — отделяем их от SQL
-	_techText := "";
-	If sql.StartsWith(C_TECH_MARKER) Then
-		pos := sql.IndexOf(C_CRLF);
-		If pos >= 0 Then
-			_techText := sql.SubString(C_TECH_MARKER.Length, pos - C_TECH_MARKER.Length);
-			sql := sql.SubString(pos + C_CRLF.Length, sql.Length - pos - C_CRLF.Length);
-		End If;
-	End If;
-	// если форма передала наименования столбцов строкой — отделяем их от SQL
-	_namesText := "";
-	If sql.StartsWith(C_NAME_MARKER) Then
-		pos := sql.IndexOf(C_CRLF);
-		If pos >= 0 Then
-			_namesText := sql.SubString(C_NAME_MARKER.Length, pos - C_NAME_MARKER.Length);
-			sql := sql.SubString(pos + C_CRLF.Length, sql.Length - pos - C_CRLF.Length);
-		End If;
-	End If;
 	_sqlText := sql;
 	If sql.IsEmpty Then
 		step_FailText("1/4 старт", "параметр " + C_PARAM_SQL + " пуст — SQL не передан из формы");
@@ -87,9 +65,9 @@ Var
 	dbIns: IDatabaseInstance;
 	cmd: IDalCommand;
 	cur: IDalCursor;
-	fieldCount, row, col, rowCount, techCount, namesCount: Integer;
-	techText, namesText: String;
-	techParts, namesParts: Array Of String;
+	fieldCount, row, col, rowCount, techCount: Integer;
+	techText: String;
+	techParts: Array Of String;
 Begin
 	dbIns := getDatabase;
 	If IsNull(dbIns) Then
@@ -112,8 +90,8 @@ Begin
 	Try
 		fieldCount := cursorFieldCount(cur);
 		step_Ok("3/4 запрос", "колонок в результате: " + fieldCount.ToString);
-		// 1-я строка — технические имена столбцов (передаются формой в начале P_SQL через |)
-		techText := _techText;
+		// 1-я строка — технические имена столбцов (параметр отчёта P_TECH, через |)
+		techText := getParamText(Report, C_PARAM_TECH);
 		techParts := techText.Split("|");
 		techCount := techParts.Length;
 		For col := 1 To fieldCount Do
@@ -123,16 +101,9 @@ Begin
 				writeText(0, col, "");
 			End If;
 		End For;
-		// 2-я строка — наименования столбцов
-		namesText := _namesText;
-		namesParts := namesText.Split("|");
-		namesCount := namesParts.Length;
+		// 2-я строка — наименования (алиасы SQL)
 		For col := 1 To fieldCount Do
-			If (col - 1) < namesCount Then
-				writeText(1, col, String.Trim(namesParts[col - 1] As String));
-			Else
-				writeText(1, col, cursorFieldName(cur, col - 1));
-			End If;
+			writeText(1, col, cursorFieldName(cur, col - 1));
 		End For;
 		row := 2;
 		rowCount := 0;
