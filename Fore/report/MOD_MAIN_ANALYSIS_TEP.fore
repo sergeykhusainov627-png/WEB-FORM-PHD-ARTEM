@@ -25,7 +25,7 @@ Class RepEvents: ReportEvents
 	Begin
 		If Report.MetabaseObject.IsEdited = False Then
 			loadQueryDataToSheet(Report);
-	End If;
+		End If;
 	End Sub OnBeforeOpenReport;
 
 	Sub OnAfterExecuteTableIsland(TableIsland: IPrxTableIsland);
@@ -54,7 +54,7 @@ Begin
 			_techText := sql.SubString(C_TECH_MARKER.Length, pos - C_TECH_MARKER.Length);
 			sql := sql.SubString(pos + C_CRLF.Length, sql.Length - pos - C_CRLF.Length);
 		End If;
-		End If;
+	End If;
 	_sqlText := sql;
 	If sql.IsEmpty Then
 		step_FailText("1/4 старт", "параметр " + C_PARAM_SQL + " пуст — SQL не передан из формы");
@@ -101,7 +101,7 @@ Begin
 	Try
 		fieldCount := cursorFieldCount(cur);
 		step_Ok("3/4 запрос", "колонок в результате: " + fieldCount.ToString);
-		// 1-я строка — технические имена столбцов (передаются формой в P_TECH через |)
+		// 1-я строка — технические имена столбцов (передаются формой в начале P_SQL через |)
 		techText := _techText;
 		techParts := techText.Split("|");
 		techCount := techParts.Length;
@@ -342,7 +342,9 @@ Begin
 		vals[1] := currentUserName;
 		vals[2] := op;
 		If success Then
-			vals[3] := 1; Else vals[3] := 0;
+			vals[3] := 1;
+		Else
+			vals[3] := 0;
 		End If;
 		vals[4] := objId;
 		vals[5] := objName;
