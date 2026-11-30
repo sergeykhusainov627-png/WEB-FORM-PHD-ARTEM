@@ -2534,7 +2534,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		sqlLines: Array Of String;
 		cols, groups, techs: StringList;
 		refsTech: String;
-		srcD, srcNames, fld, expr: String;
+		srcD, srcNames, fld, expr, joins, alias: String;
+		usedAliases: StringList;
 		keptLines: StringList;
 		pos, leftParamCount, i2: Integer;
 		names: Array Of String;
@@ -2559,94 +2560,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		+ "    FROM " + nsiTable(C_NSI_DICT_PHD_LEFT) + " D" + C_CRLF
 		+ "    JOIN TBL_FAP_MULT TBL" + C_CRLF
 		+ "      ON D.""KEY"" = TBL.KEY_CONNECT AND TBL.plant = D.plant AND TBL.year = D.calyear" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_VENDOR) + "   n_rdsd_vendor" + C_CRLF
-		+ "       ON n_rdsd_vendor.vendor = D.vendor" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_rdsd_soldto" + C_CRLF
-		+ "       ON n_rdsd_soldto.code = D.sold_to" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZHRGRPMO) + "   n_rdsd_zhrgrpmo" + C_CRLF
-		+ "       ON n_rdsd_zhrgrpmo.zhrgrpmo = D.zhrgrpmo" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PROFIT_CTR) + "   n_rdsd_profit_ctr" + C_CRLF
-		+ "       ON n_rdsd_profit_ctr.profit_ctr = D.profit_ctr" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTTYPE) + "   n_rdsd_acttype" + C_CRLF
-		+ "       ON n_rdsd_acttype.acttype = D.acttype" + C_CRLF
-		+ "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF
-		+ "          BETWEEN n_rdsd_acttype.datefrom AND n_rdsd_acttype.dateto" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZEQUI) + "   n_rdsd_zequi" + C_CRLF
-		+ "       ON n_rdsd_zequi.zequi = D.zequi" + C_CRLF
-		+ "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF
-		+ "          BETWEEN n_rdsd_zequi.datefrom AND n_rdsd_zequi.dateto" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZCLSVOBOR) + "   n_rdsd_zclsvobor" + C_CRLF
-		+ "       ON n_rdsd_zclsvobor.zclsvobor = D.zclsvobor" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_MATERIAL) + "   n_rdsd_material" + C_CRLF
-		+ "       ON n_rdsd_material.material = D.material" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZFUNC_LOC) + "   n_rdsd_zfunc_loc" + C_CRLF
-		+ "       ON n_rdsd_zfunc_loc.zfunc_loc = D.zfunc_loc" + C_CRLF
-		+ "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF
-		+ "          BETWEEN n_rdsd_zfunc_loc.datefrom::date AND n_rdsd_zfunc_loc.dateto::date" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_FLD) + "   n_rdsd_zsiu_fld" + C_CRLF
-		+ "       ON n_rdsd_zsiu_fld.zsiu_fld = D.zsiu_fld" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_POSID) + "   n_rdsd_posid" + C_CRLF
-		+ "       ON n_rdsd_posid.posid = D.posid" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INFOSYSTEM) + "   n_rdsd_infosystem" + C_CRLF
-		+ "       ON n_rdsd_infosystem.code_value = D.zlib_infs" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_3" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_3.code = D.zphd_usl1" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto.code = D.zdebitor" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_2" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_2.code = D.zph_eso2" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_4" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_4.code = D.zph_epok" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_5" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_5.code = D.zphd_sk" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_rdsd_ucvoltlevl" + C_CRLF
-		+ "       ON n_rdsd_ucvoltlevl.ucvoltlevl = D.ucvoltlevl" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_shortcut_to_rdsd_ucvoltlevl" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_ucvoltlevl.ucvoltlevl = D.zucvolttr" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_Z_CL_NAPR) + "   n_rdsd_z_cl_napr" + C_CRLF
-		+ "       ON n_rdsd_z_cl_napr.z_cl_napr = D.z_cl_napr" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_TY) + "   n_rdsd_zsiu_ty" + C_CRLF
-		+ "       ON n_rdsd_zsiu_ty.zsiu_ty = D.zsiu_ty" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_LU) + "   n_rdsd_zbur_lu" + C_CRLF
-		+ "       ON n_rdsd_zbur_lu.code = D.zbur_lu" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_AREA) + "   n_rdsd_zbur_area" + C_CRLF
-		+ "       ON n_rdsd_zbur_area.zbur_area = D.zbur_area" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_PLST) + "    n_rdsd_zbur_plst" + C_CRLF
-		+ "       ON n_rdsd_zbur_plst.zbur_plst = D.zbur_plst" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_TEHK) + "   n_rdsd_zph_tehk" + C_CRLF
-		+ "       ON n_rdsd_zph_tehk.code = D.name" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSKV_ST) + "   n_rdsd_zskv_st" + C_CRLF
-		+ "       ON n_rdsd_zskv_st.zskv_st = D.name" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_7" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_7.code = D.zgen_pod" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_6" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_6.code = D.zgen_zak" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_8" + C_CRLF
-		+ "       ON n_shortcut_to_rdsd_soldto_8.code = D.zpkr_subp" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSHIFR) + "   n_rdsd_zshifr" + C_CRLF
-		+ "       ON n_rdsd_zshifr.zshifr = D.name" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZOBJEM) + "   n_rdsd_zobjem" + C_CRLF
-		+ "       ON n_rdsd_zobjem.zobjem = D.name" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_SR) + "   n_rdsd_zphd_sr" + C_CRLF
-		+ "       ON n_rdsd_zphd_sr.zphd_sr = D.zphd_sr" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_GRSR) + "   n_rdsd_zphd_grsr" + C_CRLF
-		+ "       ON n_rdsd_zphd_grsr.zphd_grsr = D.zphd_grsr" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZGAZ_TYPE) + "   n_rdsd_zgaz_type" + C_CRLF
-		+ "       ON n_rdsd_zgaz_type.code = D.zgaz_type" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZAVIATYPE) + "   n_rdsd_zaviatype" + C_CRLF
-		+ "       ON n_rdsd_zaviatype.zaviatype = D.zaviatype" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_USR0) + " n_zph_usr0" + C_CRLF
-		+ "    on n_zph_usr0.zph_usr0 = D.zph_usr2" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PLANT) + " n_plant" + C_CRLF
-		+ "       ON n_plant.plant = D.plant" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_DIC_TYPE_PERIOD) + " n_period_type" + C_CRLF
-		+ "       ON n_period_type.id = D.period_type" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INDS) + " n_inds" + C_CRLF
-		+ "       ON n_inds.code = D.zlib_indc" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTVTS) + " n_actvts" + C_CRLF
-		+ "       ON n_actvts.code_value = n_inds.actvts" + C_CRLF
-		+ "    LEFT JOIN " + nsiTable(C_NSI_RDSD_OWNERS) + " n_owners" + C_CRLF
-		+ "       ON n_owners.""KEY"" = n_inds.owner" + C_CRLF
+		+ "    :DICT_JOINS" + C_CRLF
 		+ "    WHERE D.IS_TEMPORARY = 2" + C_CRLF
 		+ "AND (D.PLANT 		    	IN (:PLANT) 	 							OR COALESCE(:PLANT,'')='')" + C_CRLF
 		+ "        AND (D.ZLIB_INDC	    	IN (:ZLIB_INDC)  							OR COALESCE(:ZLIB_INDC,'')='')" + C_CRLF
@@ -2743,6 +2657,24 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End For;
 		sql := String.Replace(sql, ":ANALYTIC_D_COLUMNS", srcD);
 		sql := String.Replace(sql, ":NAME_COLUMNS", srcNames);
+		// соединения со справочниками — только для выводимых пар наименований
+		joins := "";
+		usedAliases := New StringList.Create;
+		For i := 0 To techs.Count - 1 Do
+			fld := techs.Item(i) As String;
+			If fld.EndsWith("_name") Then
+				expr := nameColumnExpr(fld);
+				pos := expr.IndexOf(".");
+				If pos > 0 Then
+					alias := expr.SubString(0, pos);
+					If usedAliases.IndexOf(alias) < 0 Then
+						usedAliases.Add(alias);
+						joins := joins + dictJoinText(alias);
+					End If;
+				End If;
+			End If;
+		End For;
+		sql := String.Replace(sql, ":DICT_JOINS", joins);
 		sql := String.Replace(sql, ":ANALYTIC_COLS", listTextSep(cols, ", "));
 		sql := String.Replace(sql, ":ANALYTIC_GROUPS", listTextSep(groups, ", "));
 		logRecord(C_LOG_OP_FORM, True, "", "", "ANALYTIC_COLS = " + listTextSep(cols, ", "));
@@ -3386,6 +3318,136 @@ End Sub setField;
 		End If;
 		Return "";
 	End Function nameColumnExpr;
+
+	/// <summary>Текст LEFT JOIN справочника по псевдониму (только нужные соединения)</summary>
+	Function dictJoinText(alias: String): String;
+	Begin
+		If alias = "n_rdsd_vendor" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_VENDOR) + "   n_rdsd_vendor" + C_CRLF + "       ON n_rdsd_vendor.vendor = D.vendor" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_soldto" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_rdsd_soldto" + C_CRLF + "       ON n_rdsd_soldto.code = D.sold_to" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zhrgrpmo" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZHRGRPMO) + "   n_rdsd_zhrgrpmo" + C_CRLF + "       ON n_rdsd_zhrgrpmo.zhrgrpmo = D.zhrgrpmo" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_profit_ctr" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PROFIT_CTR) + "   n_rdsd_profit_ctr" + C_CRLF + "       ON n_rdsd_profit_ctr.profit_ctr = D.profit_ctr" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_acttype" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTTYPE) + "   n_rdsd_acttype" + C_CRLF + "       ON n_rdsd_acttype.acttype = D.acttype" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_acttype.datefrom AND n_rdsd_acttype.dateto" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zequi" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZEQUI) + "   n_rdsd_zequi" + C_CRLF + "       ON n_rdsd_zequi.zequi = D.zequi" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_zequi.datefrom AND n_rdsd_zequi.dateto" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zclsvobor" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZCLSVOBOR) + "   n_rdsd_zclsvobor" + C_CRLF + "       ON n_rdsd_zclsvobor.zclsvobor = D.zclsvobor" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_material" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_MATERIAL) + "   n_rdsd_material" + C_CRLF + "       ON n_rdsd_material.material = D.material" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zfunc_loc" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZFUNC_LOC) + "   n_rdsd_zfunc_loc" + C_CRLF + "       ON n_rdsd_zfunc_loc.zfunc_loc = D.zfunc_loc" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_zfunc_loc.datefrom::date AND n_rdsd_zfunc_loc.dateto::date" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zsiu_fld" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_FLD) + "   n_rdsd_zsiu_fld" + C_CRLF + "       ON n_rdsd_zsiu_fld.zsiu_fld = D.zsiu_fld" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_posid" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_POSID) + "   n_rdsd_posid" + C_CRLF + "       ON n_rdsd_posid.posid = D.posid" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_infosystem" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INFOSYSTEM) + "   n_rdsd_infosystem" + C_CRLF + "       ON n_rdsd_infosystem.code_value = D.zlib_infs" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_3" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_3" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_3.code = D.zphd_usl1" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto.code = D.zdebitor" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_2" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_2" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_2.code = D.zph_eso2" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_4" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_4" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_4.code = D.zph_epok" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_5" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_5" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_5.code = D.zphd_sk" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_ucvoltlevl" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_rdsd_ucvoltlevl" + C_CRLF + "       ON n_rdsd_ucvoltlevl.ucvoltlevl = D.ucvoltlevl" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_ucvoltlevl" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_shortcut_to_rdsd_ucvoltlevl" + C_CRLF + "       ON n_shortcut_to_rdsd_ucvoltlevl.ucvoltlevl = D.zucvolttr" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_z_cl_napr" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_Z_CL_NAPR) + "   n_rdsd_z_cl_napr" + C_CRLF + "       ON n_rdsd_z_cl_napr.z_cl_napr = D.z_cl_napr" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zsiu_ty" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_TY) + "   n_rdsd_zsiu_ty" + C_CRLF + "       ON n_rdsd_zsiu_ty.zsiu_ty = D.zsiu_ty" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zbur_lu" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_LU) + "   n_rdsd_zbur_lu" + C_CRLF + "       ON n_rdsd_zbur_lu.code = D.zbur_lu" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zbur_area" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_AREA) + "   n_rdsd_zbur_area" + C_CRLF + "       ON n_rdsd_zbur_area.zbur_area = D.zbur_area" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zbur_plst" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_PLST) + "    n_rdsd_zbur_plst" + C_CRLF + "       ON n_rdsd_zbur_plst.zbur_plst = D.zbur_plst" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zph_tehk" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_TEHK) + "   n_rdsd_zph_tehk" + C_CRLF + "       ON n_rdsd_zph_tehk.code = D.name" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zskv_st" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSKV_ST) + "   n_rdsd_zskv_st" + C_CRLF + "       ON n_rdsd_zskv_st.zskv_st = D.name" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_7" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_7" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_7.code = D.zgen_pod" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_6" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_6" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_6.code = D.zgen_zak" + C_CRLF;
+		End If;
+		If alias = "n_shortcut_to_rdsd_soldto_8" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_8" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_8.code = D.zpkr_subp" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zshifr" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSHIFR) + "   n_rdsd_zshifr" + C_CRLF + "       ON n_rdsd_zshifr.zshifr = D.name" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zobjem" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZOBJEM) + "   n_rdsd_zobjem" + C_CRLF + "       ON n_rdsd_zobjem.zobjem = D.name" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zphd_sr" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_SR) + "   n_rdsd_zphd_sr" + C_CRLF + "       ON n_rdsd_zphd_sr.zphd_sr = D.zphd_sr" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zphd_grsr" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_GRSR) + "   n_rdsd_zphd_grsr" + C_CRLF + "       ON n_rdsd_zphd_grsr.zphd_grsr = D.zphd_grsr" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zgaz_type" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZGAZ_TYPE) + "   n_rdsd_zgaz_type" + C_CRLF + "       ON n_rdsd_zgaz_type.code = D.zgaz_type" + C_CRLF;
+		End If;
+		If alias = "n_rdsd_zaviatype" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZAVIATYPE) + "   n_rdsd_zaviatype" + C_CRLF + "       ON n_rdsd_zaviatype.zaviatype = D.zaviatype" + C_CRLF;
+		End If;
+		If alias = "n_zph_usr0" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_USR0) + " n_zph_usr0" + C_CRLF + "    on n_zph_usr0.zph_usr0 = D.zph_usr2" + C_CRLF;
+		End If;
+		If alias = "n_plant" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PLANT) + " n_plant" + C_CRLF + "       ON n_plant.plant = D.plant" + C_CRLF;
+		End If;
+		If alias = "n_period_type" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_DIC_TYPE_PERIOD) + " n_period_type" + C_CRLF + "       ON n_period_type.id = D.period_type" + C_CRLF;
+		End If;
+		If alias = "n_inds" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INDS) + " n_inds" + C_CRLF + "       ON n_inds.code = D.zlib_indc" + C_CRLF;
+		End If;
+		If alias = "n_actvts" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTVTS) + " n_actvts" + C_CRLF + "       ON n_actvts.code_value = n_inds.actvts" + C_CRLF;
+		End If;
+		If alias = "n_owners" Then
+			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_OWNERS) + " n_owners" + C_CRLF + "       ON n_owners.""KEY"" = n_inds.owner" + C_CRLF;
+		End If;
+		Return "";
+	End Function dictJoinText;
+
 
 
 
