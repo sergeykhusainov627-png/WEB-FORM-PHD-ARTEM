@@ -2560,7 +2560,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		cols, groups, techs, captions: StringList;
 		refsTech: String;
 		refsNames, extraCaps: String;
-		srcD, srcNames, fld, expr, joins, alias: String;
+		srcD, srcNames, fld, expr, joins, alias, formsCte: String;
 		usedAliases: StringList;
 		keptLines: StringList;
 		pos, leftParamCount, i2: Integer;
@@ -2570,13 +2570,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Begin
 		sql := 
 		"WITH" + C_CRLF
-		+ "Forms_Agg AS (" + C_CRLF
-		+ "    SELECT ZLIB_INDC, GJAHR, PLANT," + C_CRLF
-		+ "           STRING_AGG(DISTINCT ZF_NUMB, ', ') FILTER (WHERE ZF_NUMB IS NOT NULL AND ZF_NUMB <> '') AS forms_text" + C_CRLF
-		+ "    FROM TBL_ZIDNFORM" + C_CRLF
-		+ "    WHERE ZLIB_INDC IN (:ZLIB_INDC) AND GJAHR IN (:CALYEAR) AND PLANT IN (:PLANT)" + C_CRLF
-		+ "    GROUP BY ZLIB_INDC, GJAHR, PLANT" + C_CRLF
-		+ ")," + C_CRLF
+		+ "    :FORMS_AGG_CTE" + C_CRLF
 		+ "src AS (" + C_CRLF
 		+ "    SELECT D.plant, D.calyear, D.zlib_indc, D.ztypeind, D.zlib_infs," + C_CRLF
 		+ "           :ANALYTIC_D_COLUMNS" + C_CRLF
@@ -2704,6 +2698,18 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			End If;
 		End For;
 		sql := String.Replace(sql, ":DICT_JOINS", joins);
+		// CTE Forms_Agg нужен только для колонки «Формы ТЭП СНГ»
+		formsCte := "";
+		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
+			formsCte := "Forms_Agg AS (" + C_CRLF
+				+ "    SELECT ZLIB_INDC, GJAHR, PLANT," + C_CRLF
+				+ "           STRING_AGG(DISTINCT ZF_NUMB, ', ') FILTER (WHERE ZF_NUMB IS NOT NULL AND ZF_NUMB <> '') AS forms_text" + C_CRLF
+				+ "    FROM TBL_ZIDNFORM" + C_CRLF
+				+ "    WHERE ZLIB_INDC IN (:ZLIB_INDC) AND GJAHR IN (:CALYEAR) AND PLANT IN (:PLANT)" + C_CRLF
+				+ "    GROUP BY ZLIB_INDC, GJAHR, PLANT" + C_CRLF
+				+ ")," + C_CRLF;
+		End If;
+		sql := String.Replace(sql, ":FORMS_AGG_CTE", formsCte);
 		sql := String.Replace(sql, ":ANALYTIC_COLS", listTextSep(cols, ", "));
 		sql := String.Replace(sql, ":ANALYTIC_GROUPS", listTextSep(groups, ", "));
 		logRecord(C_LOG_OP_FORM, True, "", "", "ANALYTIC_COLS = " + listTextSep(cols, ", "));
