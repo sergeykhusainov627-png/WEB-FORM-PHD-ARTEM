@@ -335,6 +335,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// ---------- новая схема: весь SQL собирается в форме и передаётся одной строкой в отчёт ----------
 	Const C_PARAM_P_SQL = "P_SQL";
 	Const C_TECH_MARKER = "[TECH]";   // маркер строки тех.имён в начале P_SQL
+	Const C_NAME_MARKER = "[NAME]";   // маркер строки наименований столбцов
 	Const C_FILTER_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH";
 	Const C_LINK_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH,ZBUR_END,ZPKR_SUBP";
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
@@ -394,6 +395,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	_sqlTech: String;
 	_sqlExtraTech: String;
 	_analyticTech: String;
+	_sqlNames: String;
+	_analyticNames: String;
+	_sqlExtraCaptions: String;
 	_sqlExtraNames: String;
 	_sqlStatus: String;
 		extraCaptions: StringList;
@@ -1666,7 +1670,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			_sqlSqlLength := sql.Length;
 			_sqlRowCount := countRows(sql);
 			// тех.имена передаются первой строкой внутри P_SQL (без отдельного параметра отчёта)
-			Hyperlink.SetParamValue(C_PARAM_P_SQL, C_TECH_MARKER + _sqlTech + C_CRLF + sql);
+			Hyperlink.SetParamValue(C_PARAM_P_SQL, C_TECH_MARKER + _sqlTech + C_CRLF + C_NAME_MARKER + _sqlNames + C_CRLF + sql);
 			Hyperlink.Generate;
 			showFound(sql);
 			If _sqlRowCount = 0 Then
@@ -2040,6 +2044,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		// строки для сборки текста SQL (новая схема — параметры запроса больше не используются)
 		_sqlExtraFields := listTextSep(exprs, ", ");
 		_sqlExtraTech := listTextSep(techs, "|");
+		_sqlExtraCaptions := String.Replace(listTextSep(names, "|"), """", "");
 		_sqlExtraNames := listTextSep(names, ", ");
 		If hasStatus Then
 			_sqlStatus := "1"; Else _sqlStatus := "0";
@@ -2532,8 +2537,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Var
 		sql, text, tempId, tempText, refCols: String;
 		sqlLines: Array Of String;
-		cols, groups, techs: StringList;
+		cols, groups, techs, names: StringList;
 		refsTech: String;
+		refsNames, extraCaps: String;
 		srcD, srcNames, fld, expr, joins, alias: String;
 		usedAliases: StringList;
 		keptLines: StringList;
@@ -2634,13 +2640,15 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		cols := New StringList.Create;
 		groups := New StringList.Create;
 		techs := New StringList.Create;
-		fillColumns(cols, groups, techs);
+		names := New StringList.Create;
+		fillColumns(cols, groups, techs, names);
 		If cols.Count = 0 Then
-			addDim(cols, groups, techs, "zlib_indc", "zlib_indc");
-			addDim(cols, groups, techs, "calyear", "calyear");
-			addDim(cols, groups, techs, "plant", "plant");
+			addDim(cols, groups, techs, names, "zlib_indc", "Код показателя");
+			addDim(cols, groups, techs, names, "calyear", "Год");
+			addDim(cols, groups, techs, names, "plant", "СП");
 		End If;
 		_analyticTech := listTextSep(techs, "|");
+		_analyticNames := listTextSep(names, "|");
 		// оптимизация: в src выбираем только колонки, используемые далее
 		srcD := "";
 		srcNames := "";
@@ -2689,17 +2697,33 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		// Справочные колонки — по чек-боксам «Вид деятельности» и «Формы ТЭП СНГ»
 		refCols := "";
 		refsTech := "";
+		refsNames := "";
 		If (Not IsNull(CB_ACTIVITY_TYPE)) And CB_ACTIVITY_TYPE.Checked Then
 			refsTech := refsTech + "|ACTVTS";
+			refsNames := refsNames + "|Код вида деятельности";
 			refCols := refCols + "        (SELECT t.ACTVTS FROM " + nsiTable(C_NSI_RDSD_INDS) + " t WHERE t.CODE = v.zlib_indc AND now() BETWEEN t.DATE_FROM AND t.DATE_TO LIMIT 1) AS ""Код вида деятельности""," + C_CRLF;
 			refsTech := refsTech + "|SNAME";
+			refsNames := refsNames + "|Наименование вида деятельности";
 			refCols := refCols + "        (SELECT t.SNAME FROM " + nsiTable(C_NSI_RDSD_INDS) + " t WHERE t.CODE = v.zlib_indc AND now() BETWEEN t.DATE_FROM AND t.DATE_TO LIMIT 1) AS ""Наименование вида деятельности""," + C_CRLF;
 		End If;
 		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
 			refsTech := refsTech + "|forms_text";
+			refsNames := refsNames + "|Формы ТЭП СНГ";
 			refCols := refCols + "        (SELECT f.forms_text FROM Forms_Agg f WHERE f.ZLIB_INDC = v.zlib_indc AND f.GJAHR = v.calyear AND f.PLANT = v.plant LIMIT 1) AS ""Формы ТЭП СНГ""," + C_CRLF;
 		End If;
 		sql := String.Replace(sql, ":REF_COLUMNS", refCols);
+
+		// Наименования всех столбцов результата (вторая строка листа)
+		_sqlNames := _analyticNames;
+		If Not refsNames.IsEmpty Then
+			_sqlNames := _sqlNames + refsNames;
+		End If;
+		If Not _sqlExtraCaptions.IsEmpty Then
+			If Not _sqlNames.IsEmpty Then
+				_sqlNames := _sqlNames + "|";
+			End If;
+			_sqlNames := _sqlNames + _sqlExtraCaptions;
+		End If;
 
 		// Технические имена всех столбцов результата (для первой строки листа в отчёте)
 		// порядок: аналитики | справочные | динамические
@@ -3057,22 +3081,24 @@ End Sub setField;
 	// ================= декларативная сборка списков SELECT (по образцу WFRM_PRX_PKR_PLN) =================
 
 	/// <summary>Колонка-измерение: SELECT (с алиасом), GROUP BY, техническое имя</summary>
-	Sub addDim(cols, groups, tech: StringList; field, caption: String);
+	Sub addDim(cols, groups, tech, names: StringList; field, caption: String);
 	Begin
 		cols.Add(field + " AS """ + caption + """");
 		groups.Add(field);
 		tech.Add(field);
+		names.Add(caption);
 	End Sub addDim;
 
 	/// <summary>Колонка-показатель: SELECT (с алиасом) и техническое имя (в GROUP BY не попадает)</summary>
-	Sub addSum(cols, tech: StringList; expr, caption: String);
+	Sub addSum(cols, tech, names: StringList; expr, caption: String);
 	Begin
 		cols.Add(expr + " AS """ + caption + """");
 		tech.Add(expr);
+		names.Add(caption);
 	End Sub addSum;
 
 	/// <summary>Измерение, если чек-бокс отмечен</summary>
-	Sub addDimIf(cols, groups, tech: StringList; cb: IWebCheckBox; field, caption: String);
+	Sub addDimIf(cols, groups, tech, names: StringList; cb: IWebCheckBox; field, caption: String);
 	Begin
 		If IsNull(cb) Then
 			Return;
@@ -3080,11 +3106,11 @@ End Sub setField;
 		If Not cb.Checked Then
 			Return;
 		End If;
-		addDim(cols, groups, tech, field, caption);
+		addDim(cols, groups, tech, names, field, caption);
 	End Sub addDimIf;
 
 	/// <summary>Показатель, если чек-бокс отмечен</summary>
-	Sub addSumIf(cols, tech: StringList; cb: IWebCheckBox; expr, caption: String);
+	Sub addSumIf(cols, tech, names: StringList; cb: IWebCheckBox; expr, caption: String);
 	Begin
 		If IsNull(cb) Then
 			Return;
@@ -3092,16 +3118,16 @@ End Sub setField;
 		If Not cb.Checked Then
 			Return;
 		End If;
-		addSum(cols, tech, expr, caption);
+		addSum(cols, tech, names, expr, caption);
 	End Sub addSumIf;
 
 	/// <summary>
 	/// 	Аналитика по чек-боксу: поле боковика и (при выводе кодов) пара «ключ, наименование».
 	/// 	Технические поля (ZSIU_INDV_*, служебные) в вывод не попадают.
 	/// </summary>
-	Sub addDimPair(cols, groups, tech: StringList; cb: IWebCheckBox; controlName: String);
+	Sub addDimPair(cols, groups, tech, names: StringList; cb: IWebCheckBox; controlName: String);
 	Var
-		field, fld: String;
+		field, fld, caption: String;
 	Begin
 		If IsNull(cb) Then
 			Return;
@@ -3119,93 +3145,97 @@ End Sub setField;
 		If String.Contains(C_EXCLUDE_ANALYTICS, "," + String.ToUpper(fld) + ",") Then
 			Return;
 		End If;
-		addDim(cols, groups, tech, fld, fld);
+		caption := cb.Text;
+		If caption.IsEmpty Then
+			caption := fld;
+		End If;
+		addDim(cols, groups, tech, names, fld, caption);
 		If (Not IsNull(CB_DISPLAY_CODE_ANALYT)) And CB_DISPLAY_CODE_ANALYT.Checked Then
 			If String.Contains(C_NAME_FIELDS, "," + fld + "_name,") Then
-				addDim(cols, groups, tech, fld + "_name", fld + "_name");
+				addDim(cols, groups, tech, names, fld + "_name", caption + " (наименование)");
 			End If;
 		End If;
 	End Sub addDimPair;
 
 	/// <summary>Декларативная сборка списка аналитик: cols — SELECT, groups — GROUP BY, tech — тех.имена</summary>
-	Sub fillColumns(cols, groups, tech: StringList);
+	Sub fillColumns(cols, groups, tech, names: StringList);
 	Begin
-		addDimPair(cols, groups, tech, CB_ACTTYPE, "CB_ACTTYPE");
-		addDimPair(cols, groups, tech, CB_ACT_UNIT, "CB_ACT_UNIT");
-		addDimPair(cols, groups, tech, CB_COSTCENTER, "CB_COSTCENTER");
-		addDimPair(cols, groups, tech, CB_MATERIAL, "CB_MATERIAL");
-		addDimPair(cols, groups, tech, CB_PERIOD_TYPE, "CB_PERIOD_TYPE");
-		addDimPair(cols, groups, tech, CB_PLANT, "CB_PLANT");
-		addDimPair(cols, groups, tech, CB_POSID, "CB_POSID");
-		addDimPair(cols, groups, tech, CB_PROFIT_CTR, "CB_PROFIT_CTR");
-		addDimPair(cols, groups, tech, CB_SOLD_TO, "CB_SOLD_TO");
-		addDimPair(cols, groups, tech, CB_UCVOLTLEVL, "CB_UCVOLTLEVL");
-		addDimPair(cols, groups, tech, CB_VENDOR, "CB_VENDOR");
-		addDimPair(cols, groups, tech, CB_ZAVIATYPE, "CB_ZAVIATYPE");
-		addDimPair(cols, groups, tech, CB_ZBUR_AREA, "CB_ZBUR_AREA");
-		addDimPair(cols, groups, tech, CB_ZBUR_BEG, "CB_ZBUR_BEG");
-		addDimPair(cols, groups, tech, CB_ZBUR_END, "CB_ZBUR_END");
-		addDimPair(cols, groups, tech, CB_ZBUR_LU, "CB_ZBUR_LU");
-		addDimPair(cols, groups, tech, CB_ZBUR_PLST, "CB_ZBUR_PLST");
-		addDimPair(cols, groups, tech, CB_ZDEBITOR, "CB_ZDEBITOR");
-		addDimPair(cols, groups, tech, CB_ZDOGLINK, "CB_ZDOGLINK");
-		addDimPair(cols, groups, tech, CB_ZEQUI, "CB_ZEQUI");
-		addDimPair(cols, groups, tech, CB_ZFUNC_LOC, "CB_ZFUNC_LOC");
-		addDimPair(cols, groups, tech, CB_ZGAZ_TYPE, "CB_ZGAZ_TYPE");
-		addDimPair(cols, groups, tech, CB_ZGEN_POD, "CB_ZGEN_POD");
-		addDimPair(cols, groups, tech, CB_ZGEN_ZAK, "CB_ZGEN_ZAK");
-		addDimPair(cols, groups, tech, CB_ZHRGRPMO, "CB_ZHRGRPMO");
-		addDimPair(cols, groups, tech, CB_ZINDTXT1, "CB_ZINDTXT1");
-		addDimPair(cols, groups, tech, CB_ZLIB_INDC, "CB_ZLIB_INDC");
-		addDimPair(cols, groups, tech, CB_ZLIB_INFS, "CB_ZLIB_INFS");
-		addDimPair(cols, groups, tech, CB_ZOBJEM, "CB_ZOBJEM");
-		addDimPair(cols, groups, tech, CB_ZORGUNIT, "CB_ZORGUNIT");
-		addDimPair(cols, groups, tech, CB_ZPHD_COMM, "CB_ZPHD_COMM");
-		addDimPair(cols, groups, tech, CB_ZPHD_DOG, "CB_ZPHD_DOG");
-		addDimPair(cols, groups, tech, CB_ZPHD_GRSR, "CB_ZPHD_GRSR");
-		addDimPair(cols, groups, tech, CB_ZPHD_IS, "CB_ZPHD_IS");
-		addDimPair(cols, groups, tech, CB_ZPHD_KON, "CB_ZPHD_KON");
-		addDimPair(cols, groups, tech, CB_ZPHD_NCH, "CB_ZPHD_NCH");
-		addDimPair(cols, groups, tech, CB_ZPHD_NOP1, "CB_ZPHD_NOP1");
-		addDimPair(cols, groups, tech, CB_ZPHD_PHD, "CB_ZPHD_PHD");
-		addDimPair(cols, groups, tech, CB_ZPHD_PRIZ, "CB_ZPHD_PRIZ");
-		addDimPair(cols, groups, tech, CB_ZPHD_SK, "CB_ZPHD_SK");
-		addDimPair(cols, groups, tech, CB_ZPHD_SPR, "CB_ZPHD_SPR");
-		addDimPair(cols, groups, tech, CB_ZPHD_SR, "CB_ZPHD_SR");
-		addDimPair(cols, groups, tech, CB_CALYEAR, "CB_CALYEAR");
-		addDimPair(cols, groups, tech, CB_DISPLAY_INFO_BY_STATUS, "CB_DISPLAY_INFO_BY_STATUS");
-		addDimPair(cols, groups, tech, CB_ZPHD_USL1, "CB_ZPHD_USL1");
-		addDimPair(cols, groups, tech, CB_ZPH_ESO2, "CB_ZPH_ESO2");
-		addDimPair(cols, groups, tech, CB_ZPH_OPLST, "CB_ZPH_OPLST");
-		addDimPair(cols, groups, tech, CB_ZPH_TEHK, "CB_ZPH_TEHK");
-		addDimPair(cols, groups, tech, CB_ZPH_USR2, "CB_ZPH_USR2");
-		addDimPair(cols, groups, tech, CB_ZPILOT, "CB_ZPILOT");
-		addDimPair(cols, groups, tech, CB_ZPKR_SUBP, "CB_ZPKR_SUBP");
-		addDimPair(cols, groups, tech, CB_ZSHIFR, "CB_ZSHIFR");
-		addDimPair(cols, groups, tech, CB_ZSIU_FLD, "CB_ZSIU_FLD");
-		addDimPair(cols, groups, tech, CB_ZSIU_TY, "CB_ZSIU_TY");
-		addDimPair(cols, groups, tech, CB_ZSKV_KUST, "CB_ZSKV_KUST");
-		addDimPair(cols, groups, tech, CB_ZSKV_ST, "CB_ZSKV_ST");
-		addDimPair(cols, groups, tech, CB_ZUCVOLTTR, "CB_ZUCVOLTTR");
-		addDimPair(cols, groups, tech, CB_Z_CL_NAPR, "CB_Z_CL_NAPR");
-		addDimPair(cols, groups, tech, CB_Z_SKV_GEO, "CB_Z_SKV_GEO");
-		addDimPair(cols, groups, tech, CB_JANUARY, "CB_JANUARY");
-		addDimPair(cols, groups, tech, CB_FEBRUARY, "CB_FEBRUARY");
-		addDimPair(cols, groups, tech, CB_MARCH, "CB_MARCH");
-		addDimPair(cols, groups, tech, CB_APRIL, "CB_APRIL");
-		addDimPair(cols, groups, tech, CB_MAY, "CB_MAY");
-		addDimPair(cols, groups, tech, CB_JUNE, "CB_JUNE");
-		addDimPair(cols, groups, tech, CB_JULY, "CB_JULY");
-		addDimPair(cols, groups, tech, CB_AUGUST, "CB_AUGUST");
-		addDimPair(cols, groups, tech, CB_SEPTEMBER, "CB_SEPTEMBER");
-		addDimPair(cols, groups, tech, CB_OCTOBER, "CB_OCTOBER");
-		addDimPair(cols, groups, tech, CB_DECEMBER, "CB_DECEMBER");
-		addDimPair(cols, groups, tech, CB_FIRST_QUARTER, "CB_FIRST_QUARTER");
-		addDimPair(cols, groups, tech, CB_SECOND_QUARTER, "CB_SECOND_QUARTER");
-		addDimPair(cols, groups, tech, CB_FOURTH_QUARTER, "CB_FOURTH_QUARTER");
-		addDimPair(cols, groups, tech, CB_SIX_MONTH, "CB_SIX_MONTH");
-		addDimPair(cols, groups, tech, CB_NINE_MONTH, "CB_NINE_MONTH");
-		addDimPair(cols, groups, tech, CB_YEAR, "CB_YEAR");
+		addDimPair(cols, groups, tech, names, CB_ACTTYPE, "CB_ACTTYPE");
+		addDimPair(cols, groups, tech, names, CB_ACT_UNIT, "CB_ACT_UNIT");
+		addDimPair(cols, groups, tech, names, CB_COSTCENTER, "CB_COSTCENTER");
+		addDimPair(cols, groups, tech, names, CB_MATERIAL, "CB_MATERIAL");
+		addDimPair(cols, groups, tech, names, CB_PERIOD_TYPE, "CB_PERIOD_TYPE");
+		addDimPair(cols, groups, tech, names, CB_PLANT, "CB_PLANT");
+		addDimPair(cols, groups, tech, names, CB_POSID, "CB_POSID");
+		addDimPair(cols, groups, tech, names, CB_PROFIT_CTR, "CB_PROFIT_CTR");
+		addDimPair(cols, groups, tech, names, CB_SOLD_TO, "CB_SOLD_TO");
+		addDimPair(cols, groups, tech, names, CB_UCVOLTLEVL, "CB_UCVOLTLEVL");
+		addDimPair(cols, groups, tech, names, CB_VENDOR, "CB_VENDOR");
+		addDimPair(cols, groups, tech, names, CB_ZAVIATYPE, "CB_ZAVIATYPE");
+		addDimPair(cols, groups, tech, names, CB_ZBUR_AREA, "CB_ZBUR_AREA");
+		addDimPair(cols, groups, tech, names, CB_ZBUR_BEG, "CB_ZBUR_BEG");
+		addDimPair(cols, groups, tech, names, CB_ZBUR_END, "CB_ZBUR_END");
+		addDimPair(cols, groups, tech, names, CB_ZBUR_LU, "CB_ZBUR_LU");
+		addDimPair(cols, groups, tech, names, CB_ZBUR_PLST, "CB_ZBUR_PLST");
+		addDimPair(cols, groups, tech, names, CB_ZDEBITOR, "CB_ZDEBITOR");
+		addDimPair(cols, groups, tech, names, CB_ZDOGLINK, "CB_ZDOGLINK");
+		addDimPair(cols, groups, tech, names, CB_ZEQUI, "CB_ZEQUI");
+		addDimPair(cols, groups, tech, names, CB_ZFUNC_LOC, "CB_ZFUNC_LOC");
+		addDimPair(cols, groups, tech, names, CB_ZGAZ_TYPE, "CB_ZGAZ_TYPE");
+		addDimPair(cols, groups, tech, names, CB_ZGEN_POD, "CB_ZGEN_POD");
+		addDimPair(cols, groups, tech, names, CB_ZGEN_ZAK, "CB_ZGEN_ZAK");
+		addDimPair(cols, groups, tech, names, CB_ZHRGRPMO, "CB_ZHRGRPMO");
+		addDimPair(cols, groups, tech, names, CB_ZINDTXT1, "CB_ZINDTXT1");
+		addDimPair(cols, groups, tech, names, CB_ZLIB_INDC, "CB_ZLIB_INDC");
+		addDimPair(cols, groups, tech, names, CB_ZLIB_INFS, "CB_ZLIB_INFS");
+		addDimPair(cols, groups, tech, names, CB_ZOBJEM, "CB_ZOBJEM");
+		addDimPair(cols, groups, tech, names, CB_ZORGUNIT, "CB_ZORGUNIT");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_COMM, "CB_ZPHD_COMM");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_DOG, "CB_ZPHD_DOG");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_GRSR, "CB_ZPHD_GRSR");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_IS, "CB_ZPHD_IS");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_KON, "CB_ZPHD_KON");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_NCH, "CB_ZPHD_NCH");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_NOP1, "CB_ZPHD_NOP1");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_PHD, "CB_ZPHD_PHD");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_PRIZ, "CB_ZPHD_PRIZ");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_SK, "CB_ZPHD_SK");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_SPR, "CB_ZPHD_SPR");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_SR, "CB_ZPHD_SR");
+		addDimPair(cols, groups, tech, names, CB_CALYEAR, "CB_CALYEAR");
+		addDimPair(cols, groups, tech, names, CB_DISPLAY_INFO_BY_STATUS, "CB_DISPLAY_INFO_BY_STATUS");
+		addDimPair(cols, groups, tech, names, CB_ZPHD_USL1, "CB_ZPHD_USL1");
+		addDimPair(cols, groups, tech, names, CB_ZPH_ESO2, "CB_ZPH_ESO2");
+		addDimPair(cols, groups, tech, names, CB_ZPH_OPLST, "CB_ZPH_OPLST");
+		addDimPair(cols, groups, tech, names, CB_ZPH_TEHK, "CB_ZPH_TEHK");
+		addDimPair(cols, groups, tech, names, CB_ZPH_USR2, "CB_ZPH_USR2");
+		addDimPair(cols, groups, tech, names, CB_ZPILOT, "CB_ZPILOT");
+		addDimPair(cols, groups, tech, names, CB_ZPKR_SUBP, "CB_ZPKR_SUBP");
+		addDimPair(cols, groups, tech, names, CB_ZSHIFR, "CB_ZSHIFR");
+		addDimPair(cols, groups, tech, names, CB_ZSIU_FLD, "CB_ZSIU_FLD");
+		addDimPair(cols, groups, tech, names, CB_ZSIU_TY, "CB_ZSIU_TY");
+		addDimPair(cols, groups, tech, names, CB_ZSKV_KUST, "CB_ZSKV_KUST");
+		addDimPair(cols, groups, tech, names, CB_ZSKV_ST, "CB_ZSKV_ST");
+		addDimPair(cols, groups, tech, names, CB_ZUCVOLTTR, "CB_ZUCVOLTTR");
+		addDimPair(cols, groups, tech, names, CB_Z_CL_NAPR, "CB_Z_CL_NAPR");
+		addDimPair(cols, groups, tech, names, CB_Z_SKV_GEO, "CB_Z_SKV_GEO");
+		addDimPair(cols, groups, tech, names, CB_JANUARY, "CB_JANUARY");
+		addDimPair(cols, groups, tech, names, CB_FEBRUARY, "CB_FEBRUARY");
+		addDimPair(cols, groups, tech, names, CB_MARCH, "CB_MARCH");
+		addDimPair(cols, groups, tech, names, CB_APRIL, "CB_APRIL");
+		addDimPair(cols, groups, tech, names, CB_MAY, "CB_MAY");
+		addDimPair(cols, groups, tech, names, CB_JUNE, "CB_JUNE");
+		addDimPair(cols, groups, tech, names, CB_JULY, "CB_JULY");
+		addDimPair(cols, groups, tech, names, CB_AUGUST, "CB_AUGUST");
+		addDimPair(cols, groups, tech, names, CB_SEPTEMBER, "CB_SEPTEMBER");
+		addDimPair(cols, groups, tech, names, CB_OCTOBER, "CB_OCTOBER");
+		addDimPair(cols, groups, tech, names, CB_DECEMBER, "CB_DECEMBER");
+		addDimPair(cols, groups, tech, names, CB_FIRST_QUARTER, "CB_FIRST_QUARTER");
+		addDimPair(cols, groups, tech, names, CB_SECOND_QUARTER, "CB_SECOND_QUARTER");
+		addDimPair(cols, groups, tech, names, CB_FOURTH_QUARTER, "CB_FOURTH_QUARTER");
+		addDimPair(cols, groups, tech, names, CB_SIX_MONTH, "CB_SIX_MONTH");
+		addDimPair(cols, groups, tech, names, CB_NINE_MONTH, "CB_NINE_MONTH");
+		addDimPair(cols, groups, tech, names, CB_YEAR, "CB_YEAR");
 	End Sub fillColumns;
 
 	/// <summary>Выражение колонки-наименования справочника для поля <field>_name</summary>
