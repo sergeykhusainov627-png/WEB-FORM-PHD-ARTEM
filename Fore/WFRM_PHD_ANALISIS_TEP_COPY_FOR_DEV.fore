@@ -2,13 +2,12 @@ Var
 	fieldList: IStringList;	
 
 Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
-	CheckBox6: WebCheckBox;
-	CheckBox5: WebCheckBox;
-	CheckBox4: WebCheckBox;
-	CheckBox3: WebCheckBox;
-	CheckBox2: WebCheckBox;
-	CB_CONTRACT: WebCheckBox;
-	TabPage21: WebTabPage;
+	BTN_FIELDS_NONS3: WebButton;
+	BTN_KEYFIGURES3: WebButton;
+	FIELDS_NONS2: WebButton;
+	BTN_KEYFIGURES2: WebButton;
+	FIELDS_NONS: WebButton;
+	BTN_KEYFIGURES: WebButton;
 	CB_SIX_MONTH_CORR: WebCheckBox;
 	CB_NINE_MONTH_CORR: WebCheckBox;
 	CB_YEAR_CORR: WebCheckBox;
@@ -64,8 +63,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	TabPage3: WebTabPage;
 	TabPage4: WebTabPage;
 	TabPage5: WebTabPage;
-	TabPage6: WebTabPage;
+	
 	TabPage7: WebTabPage;
+	TabPage6: WebTabPage;
 	TabPage8: WebTabPage;
 	TabPage9: WebTabPage;
 	TabPage10: WebTabPage;
@@ -341,6 +341,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_IGNORE_PLANT_RIGHTS = True;
 	Const C_NAME_FIELDS = ",acttype_name,material_name,zskv_st_name,period_type_name,plant_name,posid_name,profit_ctr_name,sold_to_name,ucvoltlevl_name,vendor_name,z_cl_napr_name,zaviatype_name,zbur_area_name,zbur_lu_name,zbur_plst_name,zclsvobor_name,zdebitor_name,zequi_name,zfunc_loc_name,zgaz_type_name,zgen_pod_name,zgen_zak_name,zhrgrpmo_name,zlib_indc_name,zlib_infs_name,zph_epok_name,zph_eso2_name,zphd_grsr_name,zphd_sk_name,zphd_sr_name,zphd_usl1_name,zpkr_subp_name,zsiu_fld_name,zsiu_ty_name,zucvolttr_name,";
 	Const C_NSI_NAMESPACE_ID = "BA_PHD";   // пространство имён справочников НСИ
+	Const C_DB_ID = "CONNECT_SNG_DB_BA_PHD";   // соединение для подсчёта строк результата
 	Const C_CRLF = #13 + #10;   // перевод строки для читаемого SQL
 	// ---------- физические таблицы БД (НСИ и справочники) ----------
 	Const C_NSI_RDSD_INDS                            = "RDSD_INDS";   // t1895280
@@ -388,6 +389,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	extraConds: StringList;
 	_sqlExtraFields: String;
 	_sqlSqlLength: Integer;
+	_sqlRowCount: Integer;
 	_sqlExtraNames: String;
 	_sqlStatus: String;
 		extraCaptions: StringList;
@@ -463,9 +465,11 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Function getUserSP;
 	
 	Sub ANALIZ_TEP_FORM_ON_SHOW;
+	
+		
 	Begin
 		Try
-			logRecord(C_LOG_OP_FORM, True, "", "", "0/3 открытие формы");
+			logRecord(C_LOG_OP_FORM, True, "", "", "0/3 открытие формы");			
 			_hlink := InitializeHlinkOpenObject(ReportBoxOk.Report, "  Ок  ", C_ANALYZ_TEP_REP_ID);
 			// Создаёт COpenHyperlink и менеджер параметров (геттер свойства Hyperlink)
 			_AnalyzTepHyperlink := Hyperlink;
@@ -1656,10 +1660,16 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Try
 			sql := buildSql;
 			_sqlSqlLength := sql.Length;
+			_sqlRowCount := countRows(sql);
 			Hyperlink.SetParamValue(C_PARAM_P_SQL, sql);
 			Hyperlink.Generate;
+			showFound(sql);
+			If _sqlRowCount = 0 Then
+				logRecord(C_LOG_OP_FORM, False, C_ANALYZ_TEP_REP_ID, "PRX_ANALYSIS_TEP",
+					"по выбранным условиям данных нет (0 строк)");
+			End If;
 			logRecord(C_LOG_OP_FORM, True, C_ANALYZ_TEP_REP_ID, "PRX_ANALYSIS_TEP",
-				"ссылка сгенерирована; длина SQL: " + _sqlSqlLength.ToString + " симв.");
+				"ссылка сгенерирована; длина SQL: " + _sqlSqlLength.ToString + " симв., строк в результате: " + _sqlRowCount.ToString);
 		Except On E: Exception Do
 			showError("не удалось сгенерировать ссылку", E);
 		End Try;
@@ -2850,8 +2860,254 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 
+Function errText(E: Exception): String;
+Begin
+	Return E.Message + " [" + E.Source + ", строка " + E.Line.ToString + "]";
+End Function errText;
 
+Sub setField(cb: IWebCheckBox; checked: Boolean);
+Begin
+	If IsNull(cb) Then
+		Return;
+	End If;
+	Try
+		cb.Checked := checked;
+	Except On E: Exception Do
+		Debug.WriteLine("[ТЭП/форма] отметка поля: " + errText(E));
+	End Try;
+End Sub setField;
 
+	Sub BTN_KEYFIGURESOnClick;
+	Begin
+		setField(CB_JANUARY, True);
+		setField(CB_FEBRUARY, True);
+		setField(CB_MARCH, True);
+		setField(CB_APRIL, True);
+		setField(CB_MAY, True);
+		setField(CB_JUNE, True);
+		setField(CB_JULY, True);
+		setField(CB_AUGUST, True);
+		setField(CB_SEPTEMBER, True);
+		setField(CB_OCTOBER, True);
+		setField(CB_NOVEMBER, True);
+		setField(CB_DECEMBER, True);
+		setField(CB_FIRST_QUARTER, True);
+		setField(CB_SECOND_QUARTER, True);
+		setField(CB_THIRD_QUARTER, True);
+		setField(CB_FOURTH_QUARTER, True);
+		setField(CB_SIX_MONTH, True);
+		setField(CB_NINE_MONTH, True);
+		setField(CB_YEAR, True);
+	End Sub BTN_KEYFIGURESOnClick;
+
+	Sub FIELDS_NONSOnClick;
+	Begin
+		setField(CB_JANUARY, False);
+		setField(CB_FEBRUARY, False);
+		setField(CB_MARCH, False);
+		setField(CB_APRIL, False);
+		setField(CB_MAY, False);
+		setField(CB_JUNE, False);
+		setField(CB_JULY, False);
+		setField(CB_AUGUST, False);
+		setField(CB_SEPTEMBER, False);
+		setField(CB_OCTOBER, False);
+		setField(CB_NOVEMBER, False);
+		setField(CB_DECEMBER, False);
+		setField(CB_FIRST_QUARTER, False);
+		setField(CB_SECOND_QUARTER, False);
+		setField(CB_THIRD_QUARTER, False);
+		setField(CB_FOURTH_QUARTER, False);
+		setField(CB_SIX_MONTH, False);
+		setField(CB_NINE_MONTH, False);
+		setField(CB_YEAR, False);
+	End Sub FIELDS_NONSOnClick;
+
+	Sub BTN_KEYFIGURES2OnClick;
+	Begin
+	setField(CB_JANUARY_YEAR_TO_DATE, True);
+		setField(CB_FEBRUARY_YEAR_TO_DATE, True);
+		setField(CB_MARCH_YEAR_TO_DATE, True);
+		setField(CB_APRIL_YEAR_TO_DATE, True);
+		setField(CB_MAY_YEAR_TO_DATE, True);
+		setField(CB_JUNE_YEAR_TO_DATE, True);
+		setField(CB_JULY_YEAR_TO_DATE, True);
+		setField(CB_AUGUST_YEAR_TO_DATE, True);
+		setField(CB_SEPTEMBER_YEAR_TO_DATE, True);
+		setField(CB_OCTOBER_YEAR_TO_DATE, True);
+		setField(CB_NOVEMBER_YEAR_TO_DATE, True);
+		setField(CB_DECEMBER_YEAR_TO_DATE, True);
+		setField(CB_FIRST_QUARTER_YEAR_TO_DATE, True);
+		setField(CB_SECOND_QUARTER_YEAR_TO_DATE, True);
+		setField(CB_THIRD_QUARTER_YEAR_TO_DATE, True);
+		setField(CB_FOURTH_QUARTER_YEAR_TO_DATE, True);
+		setField(B_SIX_MONTH_YEAR_TO_DATE, True);
+		setField(CB_NINE_MONTH_YEAR_TO_DATE, True);
+		setField(CB_YEAR_YEAR_TO_DATE, True);
+		
+	End Sub BTN_KEYFIGURES2OnClick;
+
+	Sub FIELDS_NONS2OnClick;
+	Begin
+		setField(CB_JANUARY_YEAR_TO_DATE, False);
+		setField(CB_FEBRUARY_YEAR_TO_DATE, False);
+		setField(CB_MARCH_YEAR_TO_DATE, False);
+		setField(CB_APRIL_YEAR_TO_DATE, False);
+		setField(CB_MAY_YEAR_TO_DATE, False);
+		setField(CB_JUNE_YEAR_TO_DATE, False);
+		setField(CB_JULY_YEAR_TO_DATE, False);
+		setField(CB_AUGUST_YEAR_TO_DATE, False);
+		setField(CB_SEPTEMBER_YEAR_TO_DATE, False);
+		setField(CB_OCTOBER_YEAR_TO_DATE, False);
+		setField(CB_NOVEMBER_YEAR_TO_DATE, False);
+		setField(CB_DECEMBER_YEAR_TO_DATE, False);
+		setField(CB_FIRST_QUARTER_YEAR_TO_DATE, False);
+		setField(CB_SECOND_QUARTER_YEAR_TO_DATE, False);
+		setField(CB_THIRD_QUARTER_YEAR_TO_DATE, False);
+		setField(CB_FOURTH_QUARTER_YEAR_TO_DATE, False);
+		setField(B_SIX_MONTH_YEAR_TO_DATE, False);
+		setField(CB_NINE_MONTH_YEAR_TO_DATE, False);
+		setField(CB_YEAR_YEAR_TO_DATE, False);
+	End Sub FIELDS_NONS2OnClick;
+
+	Sub BTN_KEYFIGURES3OnClick;
+	Begin
+		setField(CB_JANUARY_CORR, True);
+		setField(CB_FEBRUARY_CORR, True);
+		setField(CB_MARCH_CORR, True);
+		setField(CB_APRIL_CORR, True);
+		setField(CB_MAY_CORR, True);
+		setField(CB_JUNE_CORR, True);
+		setField(CB_JULY_CORR, True);
+		setField(CB_AUGUST_CORR, True);
+		setField(CB_SEPTEMBER_CORR, True);
+		setField(CB_OCTOBER_CORR, True);
+		setField(CB_NOVEMBER_CORR, True);
+		setField(CB_DECEMBER_CORR, True);
+		setField(CB_FIRST_QUARTER_CORR, True);
+		setField(CB_SECOND_QUARTER_CORR, True);
+		setField(CB_THIRD_QUARTER_CORR, True);
+		setField(CB_FOURTH_QUARTER_CORR, True);
+		setField(CB_SIX_MONTH_CORR, True);
+		setField(CB_NINE_MONTH_CORR, True);
+		setField(CB_YEAR_CORR, True);
+	End Sub BTN_KEYFIGURES3OnClick;
+
+	Sub BTN_FIELDS_NONS3OnClick;
+	Begin
+		setField(CB_JANUARY_CORR, False);
+		setField(CB_FEBRUARY_CORR, False);
+		setField(CB_MARCH_CORR, False);
+		setField(CB_APRIL_CORR, False);
+		setField(CB_MAY_CORR, False);
+		setField(CB_JUNE_CORR, False);
+		setField(CB_JULY_CORR, False);
+		setField(CB_AUGUST_CORR, False);
+		setField(CB_SEPTEMBER_CORR, False);
+		setField(CB_OCTOBER_CORR, False);
+		setField(CB_NOVEMBER_CORR, False);
+		setField(CB_DECEMBER_CORR, False);
+		setField(CB_FIRST_QUARTER_CORR, False);
+		setField(CB_SECOND_QUARTER_CORR, False);
+		setField(CB_THIRD_QUARTER_CORR, False);
+		setField(CB_FOURTH_QUARTER_CORR, False);
+		setField(CB_SIX_MONTH_CORR, False);
+		setField(CB_NINE_MONTH_CORR, False);
+		setField(CB_YEAR_CORR, False);
+	End Sub BTN_FIELDS_NONS3OnClick;
+
+	/// <summary>Соединение с БД (для подсчёта строк собранного запроса)</summary>
+	Function getDatabase: IDatabaseInstance;
+	Var
+		mb: IMetabase;
+	Begin
+		mb := MetabaseClass.Active;
+		If IsNull(mb) Then
+			Return Null;
+		End If;
+		Try
+			Return mb.ItemById(C_DB_ID).Open(Null) As IDatabaseInstance;
+		Except On E: Exception Do
+			Try
+				Return mb.ItemByIdNamespace(C_DB_ID, mb.GetObjectKeyById(C_NSI_NAMESPACE_ID)).Open(Null) As IDatabaseInstance;
+			Except On E2: Exception Do
+				Debug.WriteLine("[АнализТЭП/форма] соединение не открыто: " + errText(E2));
+				Return Null;
+			End Try;
+		End Try;
+	End Function getDatabase;
+
+	/// <summary>
+	/// 	Считает количество строк, которое вернёт собранный SQL (данные не выгружаются).
+	/// 	Возвращает -1, если посчитать не удалось.
+	/// </summary>
+	Function countRows(sql: String): Integer;
+	Var
+		dbIns: IDatabaseInstance;
+		cmd: IDalCommand;
+		cur: IDalCursor;
+		countSql: String;
+		res: Integer;
+	Begin
+		res := -1;
+		If sql.IsEmpty Then
+			Return res;
+		End If;
+		dbIns := getDatabase;
+		If IsNull(dbIns) Then
+			Return res;
+		End If;
+		countSql := "SELECT COUNT(*) AS CNT FROM (" + String.Replace(sql, ";", " ") + ") q";
+		Try
+			cmd := dbIns.Connection.CreateCommand(countSql);
+			cur := cmd.CreateCursor;
+			Try
+				If Not cur.Eof Then
+					Try
+						res := cur.Fields.Item(0).Value As Integer;
+					Except On E1: Exception Do
+						Debug.WriteLine("[АнализТЭП/форма] countRows (значение): " + errText(E1));
+						res := -1;
+					End Try;
+				End If;
+			Except On E2: Exception Do
+				Debug.WriteLine("[АнализТЭП/форма] countRows (курсор): " + errText(E2));
+				res := -1;
+			End Try;
+			Try
+				cur.Close;
+			Except On E3: Exception Do
+				Debug.WriteLine("[АнализТЭП/форма] countRows (close cursor): " + errText(E3));
+			End Try;
+			Try
+				cmd.Close;
+			Except On E4: Exception Do
+				Debug.WriteLine("[АнализТЭП/форма] countRows (close cmd): " + errText(E4));
+			End Try;
+		Except On E: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] countRows: " + errText(E));
+			res := -1;
+		End Try;
+		Return res;
+	End Function countRows;
+
+	/// <summary>Показывает в TextArea1 количество найденных строк и ссылку на отчёт</summary>
+	Sub showFound(sql: String);
+	Var
+		text: String;
+		cnt: Integer;
+	Begin
+		cnt := _sqlRowCount;
+		If cnt < 0 Then
+			text := "Строк в результате: не удалось подсчитать";
+		Else
+			text := "Строк в результате: " + cnt.ToString;
+		End If;
+		If Not IsNull(TextArea1) Then
+			TextArea1.Text := text + C_CRLF + Hyperlink.Action;
+		End If;
+		Debug.WriteLine("[АнализТЭП/форма] " + text);
+	End Sub showFound;
 
 
 End Class ANALIZ_TEP_FORM_ON_SHOW;
