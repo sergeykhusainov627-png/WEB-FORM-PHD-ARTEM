@@ -2534,6 +2534,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		sqlLines: Array Of String;
 		cols, groups, techs: StringList;
 		refsTech: String;
+		srcD, srcNames, fld, expr: String;
 		keptLines: StringList;
 		pos, leftParamCount, i2: Integer;
 		names: Array Of String;
@@ -2551,42 +2552,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		+ "    GROUP BY ZLIB_INDC, GJAHR, PLANT" + C_CRLF
 		+ ")," + C_CRLF
 		+ "src AS (" + C_CRLF
-		+ "    SELECT D.*, TBL.zsiu_indv, TBL.zvalue_sng, TBL.period, TBL.zphd_stat, TBL.zind_sche, TBL.key_connect," + C_CRLF
-		+ "           n_rdsd_vendor.TXTMD AS vendor_name," + C_CRLF
-		+ "           n_rdsd_soldto.NAME AS sold_to_name," + C_CRLF
-		+ "           n_rdsd_zhrgrpmo.NAME AS zhrgrpmo_name," + C_CRLF
-		+ "           n_rdsd_profit_ctr.NAME AS profit_ctr_name," + C_CRLF
-		+ "           n_rdsd_acttype.NAME AS acttype_name," + C_CRLF
-		+ "           n_rdsd_zequi.NAME AS zequi_name," + C_CRLF
-		+ "           n_rdsd_zclsvobor.NAME AS zclsvobor_name," + C_CRLF
-		+ "           n_rdsd_material.NAME AS material_name," + C_CRLF
-		+ "           n_rdsd_zfunc_loc.NAME AS zfunc_loc_name," + C_CRLF
-		+ "           n_rdsd_zsiu_fld.NAME AS zsiu_fld_name," + C_CRLF
-		+ "           n_rdsd_posid.NAME AS posid_name," + C_CRLF
-		+ "           n_rdsd_infosystem.NAME AS zlib_infs_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_3.NAME AS zphd_usl1_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto.NAME AS zdebitor_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_2.NAME AS zph_eso2_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_4.NAME AS zph_epok_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_5.NAME AS zphd_sk_name," + C_CRLF
-		+ "           n_rdsd_ucvoltlevl.NAME AS ucvoltlevl_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_ucvoltlevl.NAME AS zucvolttr_name," + C_CRLF
-		+ "           n_rdsd_z_cl_napr.NAME AS z_cl_napr_name," + C_CRLF
-		+ "           n_rdsd_zsiu_ty.NAME AS zsiu_ty_name," + C_CRLF
-		+ "           n_rdsd_zbur_lu.NAME AS zbur_lu_name," + C_CRLF
-		+ "           n_rdsd_zbur_area.NAME AS zbur_area_name," + C_CRLF
-		+ "           n_rdsd_zbur_plst.ZBUR_PLST AS zbur_plst_name," + C_CRLF
-		+ "           n_rdsd_zskv_st.NAME AS zskv_st_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_7.NAME AS zgen_pod_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_6.NAME AS zgen_zak_name," + C_CRLF
-		+ "           n_shortcut_to_rdsd_soldto_8.NAME AS zpkr_subp_name," + C_CRLF
-		+ "           n_rdsd_zphd_sr.NAME AS zphd_sr_name," + C_CRLF
-		+ "           n_rdsd_zphd_grsr.NAME AS zphd_grsr_name," + C_CRLF
-		+ "           n_rdsd_zgaz_type.NAME AS zgaz_type_name," + C_CRLF
-		+ "           n_rdsd_zaviatype.NAME AS zaviatype_name," + C_CRLF
-		+ "           n_plant.TXTMD AS plant_name," + C_CRLF
-		+ "           n_period_type.NAME AS period_type_name," + C_CRLF
-		+ "           n_inds.SNAME AS zlib_indc_name" + C_CRLF
+		+ "    SELECT D.plant, D.calyear, D.zlib_indc, D.ztypeind, D.zlib_infs," + C_CRLF
+		+ "           :ANALYTIC_D_COLUMNS" + C_CRLF
+		+ "           :NAME_COLUMNS" + C_CRLF
+		+ "           TBL.zsiu_indv, TBL.zvalue_sng, TBL.period, TBL.zphd_stat" + C_CRLF
 		+ "    FROM " + nsiTable(C_NSI_DICT_PHD_LEFT) + " D" + C_CRLF
 		+ "    JOIN TBL_FAP_MULT TBL" + C_CRLF
 		+ "      ON D.""KEY"" = TBL.KEY_CONNECT AND TBL.plant = D.plant AND TBL.year = D.calyear" + C_CRLF
@@ -2758,6 +2727,22 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			addDim(cols, groups, techs, "plant", "plant");
 		End If;
 		_analyticTech := listTextSep(techs, "|");
+		// оптимизация: в src выбираем только колонки, используемые далее
+		srcD := "";
+		srcNames := "";
+		For i := 0 To techs.Count - 1 Do
+			fld := techs.Item(i) As String;
+			If fld.EndsWith("_name") Then
+				expr := nameColumnExpr(fld);
+				If Not expr.IsEmpty Then
+					srcNames := srcNames + "           " + expr + " AS " + fld + "," + C_CRLF;
+				End If;
+			Else
+				srcD := srcD + "           D." + fld + " AS " + fld + "," + C_CRLF;
+			End If;
+		End For;
+		sql := String.Replace(sql, ":ANALYTIC_D_COLUMNS", srcD);
+		sql := String.Replace(sql, ":NAME_COLUMNS", srcNames);
 		sql := String.Replace(sql, ":ANALYTIC_COLS", listTextSep(cols, ", "));
 		sql := String.Replace(sql, ":ANALYTIC_GROUPS", listTextSep(groups, ", "));
 		logRecord(C_LOG_OP_FORM, True, "", "", "ANALYTIC_COLS = " + listTextSep(cols, ", "));
@@ -3290,6 +3275,118 @@ End Sub setField;
 		addDimPair(cols, groups, tech, CB_NINE_MONTH, "CB_NINE_MONTH");
 		addDimPair(cols, groups, tech, CB_YEAR, "CB_YEAR");
 	End Sub fillColumns;
+
+	/// <summary>Выражение колонки-наименования справочника для поля <field>_name</summary>
+	Function nameColumnExpr(fld: String): String;
+	Begin
+		If fld = "vendor_name" Then
+			Return "n_rdsd_vendor.TXTMD";
+		End If;
+		If fld = "sold_to_name" Then
+			Return "n_rdsd_soldto.NAME";
+		End If;
+		If fld = "zhrgrpmo_name" Then
+			Return "n_rdsd_zhrgrpmo.NAME";
+		End If;
+		If fld = "profit_ctr_name" Then
+			Return "n_rdsd_profit_ctr.NAME";
+		End If;
+		If fld = "acttype_name" Then
+			Return "n_rdsd_acttype.NAME";
+		End If;
+		If fld = "zequi_name" Then
+			Return "n_rdsd_zequi.NAME";
+		End If;
+		If fld = "zclsvobor_name" Then
+			Return "n_rdsd_zclsvobor.NAME";
+		End If;
+		If fld = "material_name" Then
+			Return "n_rdsd_material.NAME";
+		End If;
+		If fld = "zfunc_loc_name" Then
+			Return "n_rdsd_zfunc_loc.NAME";
+		End If;
+		If fld = "zsiu_fld_name" Then
+			Return "n_rdsd_zsiu_fld.NAME";
+		End If;
+		If fld = "posid_name" Then
+			Return "n_rdsd_posid.NAME";
+		End If;
+		If fld = "zlib_infs_name" Then
+			Return "n_rdsd_infosystem.NAME";
+		End If;
+		If fld = "zphd_usl1_name" Then
+			Return "n_shortcut_to_rdsd_soldto_3.NAME";
+		End If;
+		If fld = "zdebitor_name" Then
+			Return "n_shortcut_to_rdsd_soldto.NAME";
+		End If;
+		If fld = "zph_eso2_name" Then
+			Return "n_shortcut_to_rdsd_soldto_2.NAME";
+		End If;
+		If fld = "zph_epok_name" Then
+			Return "n_shortcut_to_rdsd_soldto_4.NAME";
+		End If;
+		If fld = "zphd_sk_name" Then
+			Return "n_shortcut_to_rdsd_soldto_5.NAME";
+		End If;
+		If fld = "ucvoltlevl_name" Then
+			Return "n_rdsd_ucvoltlevl.NAME";
+		End If;
+		If fld = "zucvolttr_name" Then
+			Return "n_shortcut_to_rdsd_ucvoltlevl.NAME";
+		End If;
+		If fld = "z_cl_napr_name" Then
+			Return "n_rdsd_z_cl_napr.NAME";
+		End If;
+		If fld = "zsiu_ty_name" Then
+			Return "n_rdsd_zsiu_ty.NAME";
+		End If;
+		If fld = "zbur_lu_name" Then
+			Return "n_rdsd_zbur_lu.NAME";
+		End If;
+		If fld = "zbur_area_name" Then
+			Return "n_rdsd_zbur_area.NAME";
+		End If;
+		If fld = "zbur_plst_name" Then
+			Return "n_rdsd_zbur_plst.ZBUR_PLST";
+		End If;
+		If fld = "zskv_st_name" Then
+			Return "n_rdsd_zskv_st.NAME";
+		End If;
+		If fld = "zgen_pod_name" Then
+			Return "n_shortcut_to_rdsd_soldto_7.NAME";
+		End If;
+		If fld = "zgen_zak_name" Then
+			Return "n_shortcut_to_rdsd_soldto_6.NAME";
+		End If;
+		If fld = "zpkr_subp_name" Then
+			Return "n_shortcut_to_rdsd_soldto_8.NAME";
+		End If;
+		If fld = "zphd_sr_name" Then
+			Return "n_rdsd_zphd_sr.NAME";
+		End If;
+		If fld = "zphd_grsr_name" Then
+			Return "n_rdsd_zphd_grsr.NAME";
+		End If;
+		If fld = "zgaz_type_name" Then
+			Return "n_rdsd_zgaz_type.NAME";
+		End If;
+		If fld = "zaviatype_name" Then
+			Return "n_rdsd_zaviatype.NAME";
+		End If;
+		If fld = "plant_name" Then
+			Return "n_plant.TXTMD";
+		End If;
+		If fld = "period_type_name" Then
+			Return "n_period_type.NAME";
+		End If;
+		If fld = "zlib_indc_name" Then
+			Return "n_inds.SNAME";
+		End If;
+		Return "";
+	End Function nameColumnExpr;
+
 
 
 
