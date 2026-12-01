@@ -1809,13 +1809,18 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			+ "                OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
 	End Function groupFilterSql;
 
-	/// <summary>Условие по виду деятельности: код показателя из RDSD_INDS с отметкой ACTVTS</summary>
+	/// <summary>
+	/// 	Условие по виду деятельности: RDSD_INDS.ACTVTS = RDSD_ACTVTS."KEY",
+	/// 	значения отметки — SNAME из RDSD_ACTVTS.
+	/// </summary>
 	Function dictFilterSql(paramId: String): String;
 	Begin
-		Return "        AND (D.ZLIB_INDC IN (SELECT i.CODE FROM " + nsiTable(C_NSI_RDSD_INDS)
-			+ " i WHERE i.ACTVTS IN (:" + paramId + "))" + C_CRLF
+		Return "        AND (D.ZLIB_INDC IN (SELECT i.CODE FROM " + nsiTable(C_NSI_RDSD_INDS) + " i"
+			+ " JOIN " + nsiTable(C_NSI_RDSD_ACTVTS) + " a ON i.ACTVTS = a.""KEY"""
+			+ " WHERE a.SNAME IN (:" + paramId + "))" + C_CRLF
 			+ "                OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
 	End Function dictFilterSql;
+
 
 	/// <summary>Условие по формам отчётов: существует форма ZF_NUMB для показателя/года/СП</summary>
 	Function formFilterSql(paramId: String): String;
