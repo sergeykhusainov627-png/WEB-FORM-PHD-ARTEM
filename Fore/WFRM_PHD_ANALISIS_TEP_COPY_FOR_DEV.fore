@@ -348,7 +348,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		extraCaptions: StringList;
 	extraYtdConds: StringList;
 	extraYtdCaptions: StringList;
-	extraCorrPeriods: StringList;
 	extraCorrConds: StringList;
 	extraCorrCaptions: StringList;
 	_fieldIds: IHashtable;
@@ -1053,7 +1052,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If Not cb.Checked Then
 			Return;
 		End If;
-		extraCorrPeriods.Add(periodNum.ToString);
 		extraCorrConds.Add(cond);
 		extraCorrCaptions.Add(caption);
 	End Sub addCorrPeriodIfChecked;
@@ -1065,39 +1063,27 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// 	На каждую пару — значение (SUM) и, если отмечен чек-бокс статусов, статус (MAX).
 	/// 	Заполняет EXTRA_FIELDS (выражения с псевдонимами), EXTRA_NAMES (псевдонимы) и P_STATUS.
 	/// </summary>
+
+	/// <summary>Создаёт список при необходимости и очищает его</summary>
+	Sub ensureList(Var list: StringList);
+	Begin
+		If IsNull(list) Then
+			list := New StringList.Create;
+		End If;
+		list.Clear;
+	End Sub ensureList;
+
 	Sub buildExtraFields;
 	Var
 		exprs, names, techs: StringList;
 		hasStatus: Boolean;
 	Begin
-		If IsNull(extraConds) Then
-			extraConds := New StringList.Create;
-		End If;
-		If IsNull(extraCaptions) Then
-			extraCaptions := New StringList.Create;
-		End If;
-		If IsNull(extraYtdConds) Then
-			extraYtdConds := New StringList.Create;
-		End If;
-		If IsNull(extraYtdCaptions) Then
-			extraYtdCaptions := New StringList.Create;
-		End If;
-		If IsNull(extraCorrConds) Then
-			extraCorrConds := New StringList.Create;
-		End If;
-		If IsNull(extraCorrCaptions) Then
-			extraCorrCaptions := New StringList.Create;
-		End If;
-		If IsNull(extraCorrPeriods) Then
-			extraCorrPeriods := New StringList.Create;
-		End If;
-		extraConds.Clear;
-		extraCaptions.Clear;
-		extraYtdConds.Clear;
-		extraYtdCaptions.Clear;
-		extraCorrPeriods.Clear;
-		extraCorrConds.Clear;
-		extraCorrCaptions.Clear;
+		ensureList(extraConds);
+		ensureList(extraCaptions);
+		ensureList(extraYtdConds);
+		ensureList(extraYtdCaptions);
+		ensureList(extraCorrConds);
+		ensureList(extraCorrCaptions);
 		
 		// --- 1. периоды по отмеченным чек-боксам (19 периодов запроса)
 		addPeriodIfChecked(CB_JANUARY, 1, "period = 1", "Январь");
@@ -1295,15 +1281,21 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// <summary>Колонки одного набора (период / с начала года / корректировки) по типу данных</summary>
 	Sub addColumnsForSet(exprs, names, techs: StringList; conds, caps: StringList; agg: String; typeId, typeName, capSuffix, extraFilter: String; hasStatus: Boolean);
 	Var
-		i: Integer;
-		caption: String;
+		i, pos: Integer;
+		caption, techName: String;
 	Begin
+		// тех.имя параметра — поле из агрегата (SUM(zsiu_indv) -> zsiu_indv), один раз на набор
+		techName := agg;
+		pos := techName.IndexOf("(");
+		If pos >= 0 Then
+			techName := techName.SubString(pos + 1, techName.Length - pos - 2);
+		End If;
 		For i := 0 To caps.Count - 1 Do
 			caption := caps.Item(i) As String;
-			addExtraColumn(exprs, names, techs, agg, conds.Item(i) As String, typeId,
+			addExtraColumn(exprs, names, techs, agg, techName, conds.Item(i) As String, typeId,
 				caption + capSuffix + " (" + typeName + ")", caption + capSuffix + " (" + typeName + ")", extraFilter);
 			If hasStatus Then
-				addExtraColumn(exprs, names, techs, "MAX(zphd_stat)", conds.Item(i) As String, typeId,
+				addExtraColumn(exprs, names, techs, "MAX(zphd_stat)", "zphd_stat", conds.Item(i) As String, typeId,
 					caption + capSuffix + ". Статус (" + typeName + ")", caption + capSuffix + ". Статус (" + typeName + ")", extraFilter);
 			End If;
 		End For;
@@ -1321,11 +1313,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 	/// <summary>Одна динамическая колонка: выражение для EXTRA_FIELDS и псевдоним для EXTRA_NAMES</summary>
-	Sub addExtraColumn(exprs: StringList; names: StringList; techs: StringList; agg: String; cond: String; typeId: String; alias: String; name: String; extraFilter: String);
+	Sub addExtraColumn(exprs, names, techs: StringList; agg, techName, cond: String; typeId: String; alias, name, extraFilter: String);
 	Var
 		filterCond: String;
-		techName: String;
-		pos: Integer;
 	Begin
 		filterCond := cond + " AND ztypeind = '" + typeId + "'";
 		If Not extraFilter.IsEmpty Then
@@ -1333,14 +1323,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 		exprs.Add(agg + " FILTER (WHERE " + filterCond + ") AS """ + alias + """");
 		names.Add("""" + name + """");
-		// тех.имя параметра — только его поле, без условий выбора (period/ztypeind/KOROUND)
-		techName := agg;
-		pos := techName.IndexOf("(");
-		If pos >= 0 Then
-			techName := techName.SubString(pos + 1, techName.Length - pos - 2);
-		End If;
 		techs.Add(techName);
 	End Sub addExtraColumn;
+
 
 	/// <summary>Поля-коды выбранных аналитик (режим «Выводить коды аналитик»)</summary>
 	/// <summary>
@@ -1744,19 +1729,19 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return Null;
 	End Function paramValues;
 
-	/// <summary>Список SQL-литералов из значения (массив или скаляр); пусто -> ''</summary>
-	Function literalsText(vals: Variant): String;
+	/// <summary>SQL-литералы из значения (массив или скаляр); пусто -> ''</summary>
+	Function literalsFromValue(value: Variant): String;
 	Var
 		arr: Array;
 		i: Integer;
 		res: String;
 	Begin
-		If IsNull(vals) Then
+		If IsNull(value) Then
 			Return "''";
 		End If;
 		Try
-			If vals Is Array Then
-				arr := vals As Array;
+			If value Is Array Then
+				arr := value As Array;
 				res := "";
 				For i := 0 To arr.Length - 1 Do
 					If i > 0 Then
@@ -1766,51 +1751,29 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				End For;
 				Return res;
 			End If;
-			Return quoteLiteral(vals As String);
-		Except On E: Exception Do
-			Debug.WriteLine("[АнализТЭП/форма] literalsText: " + E.Message);
-			Return "''";
-		End Try;
-	End Function literalsText;
-
-	Function paramLiterals(params: IHashtable; paramId: String): String;
-	Var
-		value: Variant;
-		arr: Array;
-		i: Integer;
-		text: String;
-	Begin
-		If IsNull(params) Then
-			Return "''";
-		End If;
-		Try
-			If Not params.Contains(paramId) Then
-				Return "''";
-			End If;
-			value := params.Item(paramId);
-			If IsNull(value) Then
-				Return "''";
-			End If;
-			If value Is Array Then
-				arr := value As Array;
-				text := "";
-				For i := 0 To arr.Length - 1 Do
-					If i > 0 Then
-						text := text + ",";
-					End If;
-					text := text + quoteLiteral(arr[i] As String);
-				End For;
-				If text.IsEmpty Then
-					Return "''";
-				End If;
-				Return text;
-			End If;
 			Return quoteLiteral(value As String);
 		Except On E: Exception Do
-			Debug.WriteLine("[АнализТЭП/форма] литералы параметра " + paramId + ": " + E.Message);
+			Debug.WriteLine("[АнализТЭП/форма] literalsFromValue: " + E.Message);
 			Return "''";
 		End Try;
+	End Function literalsFromValue;
+
+	/// <summary>SQL-литералы из значения отметки/параметра</summary>
+	Function literalsText(vals: Variant): String;
+	Begin
+		Return literalsFromValue(vals);
+	End Function literalsText;
+
+	/// <summary>SQL-литералы из значения параметра гиперссылки (если он есть)</summary>
+	Function paramLiterals(params: IHashtable; paramId: String): String;
+	Begin
+		If IsNull(params) Or (Not params.Contains(paramId)) Then
+			Return "''";
+		End If;
+		Return literalsFromValue(params.Item(paramId));
 	End Function paramLiterals;
+
+
 
 
 	/// <summary>Декларативная сборка блока фильтров по C_FILTERS</summary>
