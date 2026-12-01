@@ -15,7 +15,9 @@
 | DICT_PHD_GROUPS | на запросе | — |
 | DICT_PHD_LEFT | t1913698 | — |
 | RDSD_ACTTYPE | t2320948 | `acttype` |
-| RDSD_ACTVTS | t2494391 | `code_value` |
+| RDSD_ACTVTS | t2494391 | `"KEY"` (RDSD_INDS.ACTVTS = RDSD_ACTVTS."KEY"); наименование — `SNAME` |
+| RDSD_GROUPS | t2364163 | `"KEY"` (RDSD_INDS.GROUPS = RDSD_GROUPS."KEY"); наименование — `NAME` |
+| PFORM (формы отчётов) | t1796420 | `ZF_NUMB` (через TBL_ZIDNFORM.ZF_NUMB) |
 | RDSD_INDS | t1895280 | `code` |
 | RDSD_INFOSYSTEM | t1895288 | `code_value` |
 | RDSD_MATERIAL | t2321329 | `material` |

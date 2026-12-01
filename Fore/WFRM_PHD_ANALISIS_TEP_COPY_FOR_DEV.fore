@@ -334,8 +334,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_NSI_RDSD_ZEQUI = "RDSD_ZEQUI";   // t2338354
 	Const C_NSI_RDSD_OWNERS                          = "RDSD_OWNERS";   // t2364976
 	Const C_NSI_RDSD_ACTVTS = "RDSD_ACTVTS";   // t2494391
-	Const C_NSI_RDSD_GROUPS = "RDSD_GROUPS";   // группы (виды) показателей
-	Const C_NSI_PFORM = "PFORM";   // формы отчётов
+	Const C_NSI_RDSD_GROUPS = "RDSD_GROUPS";   // группы (виды) показателей; t2364163
+	Const C_NSI_PFORM = "PFORM";   // формы отчётов; t1796420
 	// запрос-генератор значений для EXTRA_FIELDS / EXTRA_NAMES (источник справочника)
 	
 	_AnalyzTepHyperlink: COpenHyperlink; // CUrlHyperlink
