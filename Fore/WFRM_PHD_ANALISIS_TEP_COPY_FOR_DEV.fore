@@ -283,7 +283,11 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// ---------- новая схема: весь SQL собирается в форме и передаётся одной строкой в отчёт ----------
 	Const C_PARAM_P_SQL = "P_SQL";
 	Const C_PARAM_P_TECH = "P_TECH";   // технические имена столбцов (строка через |)
-	Const C_FILTER_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH";
+	// Декларативный список фильтров: "поле|параметр|вид" (IN / DATE / LIKE)
+	Function filtersDefs: String;
+	Begin
+		Return "D.PLANT|PLANT|IN;D.ZLIB_INDC|ZLIB_INDC|IN;D.CALYEAR|CALYEAR|IN;TBL.ZPHD_STAT|ZPHD_STAT|IN;" + "D.ZTYPEIND|ZTYPEIND|IN;D.VENDOR|VENDOR|IN;D.SOLD_TO|SOLD_TO|IN;D.ZHRGRPMO|ZHRGRPMO|IN;" + "D.PROFIT_CTR|PROFIT_CTR|IN;D.COSTCENTER|COSTCENTER|IN;D.ZORGUNIT|ZORGUNIT|IN;D.ZPH_USR2|ZPH_USR2|IN;" + "D.ACTTYPE|ACTTYPE|IN;D.ZEQUI|ZEQUI|IN;D.ZCLSVOBOR|ZCLSVOBOR|IN;D.MATERIAL|MATERIAL|IN;" + "D.ZFUNC_LOC|ZFUNC_LOC|IN;D.ZSIU_FLD|ZSIU_FLD|IN;D.POSID|POSID|IN;D.ZLIB_INFS|ZLIB_INFS|IN;" + "D.PERIOD_TYPE|PERIOD_TYPE|IN;D.ZPHD_DOG|ZPHD_DOG|IN;D.ZPHD_USL1|ZPHD_USL1|IN;D.ZDEBITOR|ZDEBITOR|IN;" + "D.ZPH_ESO2|ZPH_ESO2|IN;D.ZPHD_SK|ZPHD_SK|IN;D.UCVOLTLEVL|UCVOLTLEVL|IN;D.ZUCVOLTTR|ZUCVOLTTR|IN;" + "D.Z_CL_NAPR|Z_CL_NAPR|IN;D.ZSIU_TY|ZSIU_TY|IN;D.ZDOGLINK|ZDOGLINK|IN;D.ZBUR_LU|ZBUR_LU|IN;" + "D.ZBUR_AREA|ZBUR_AREA|IN;D.ZSKV_KUST|ZSKV_KUST|IN;D.Z_SKV_GEO|Z_SKV_GEO|IN;D.ZBUR_PLST|ZBUR_PLST|IN;" + "D.ZPH_TEHK|ZPH_TEHK|IN;D.ZPH_OPLST|ZPH_OPLST|IN;D.ZPHD_COMM|ZPHD_COMM|IN;D.ZBUR_BEG|ZBUR_BEG|DATE;" + "D.ZPILOT|ZPILOT|IN;D.ZSKV_ST|ZSKV_ST|IN;D.ZGEN_POD|ZGEN_POD|IN;D.ZGEN_ZAK|ZGEN_ZAK|IN;" + "D.ZSHIFR|ZSHIFR|IN;D.ZOBJEM|ZOBJEM|IN;D.ZPHD_SR|ZPHD_SR|IN;D.ZPHD_GRSR|ZPHD_GRSR|IN;" + "D.ZGAZ_TYPE|ZGAZ_TYPE|IN;D.ZAVIATYPE|ZAVIATYPE|IN;D.ZPHD_NCH|ZPHD_NCH|IN;D.ZPHD_SPR|ZPHD_SPR|IN;" + "D.ZINDTXT1|ZINDTXT1|LIKE;";
+	End Function filtersDefs;
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
 	// ВРЕМЕННО: True — не ограничивать выбор СП по BUS_AREA пользователя (для отладки)
 	Const C_IGNORE_PLANT_RIGHTS = True;
@@ -1895,10 +1899,52 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End Try;
 	End Function paramLiterals;
 
+
+	/// <summary>Декларативная сборка блока фильтров по C_FILTERS</summary>
+	Function buildFilterSql: String;
+	Var
+		defs: Array Of String;
+		parts: Array Of String;
+		i: Integer;
+		res, entry, field, paramId, kind: String;
+	Begin
+		res := "";
+		defs := filtersDefs.Split(";");
+		For i := 0 To defs.Length - 1 Do
+			entry := String.Trim(defs[i] As String);
+			If entry.IsEmpty Then
+				Continue;
+			End If;
+			parts := entry.Split("|");
+			If parts.Length < 2 Then
+				Continue;
+			End If;
+			field := parts[0] As String;
+			paramId := parts[1] As String;
+			kind := "IN";
+			If parts.Length > 2 Then
+				kind := parts[2] As String;
+			End If;
+			If kind = "DATE" Then
+				res := res + "        AND (TO_DATE(" + field + ", 'YYYY-MM-DD')" + C_CRLF
+					+ "                IN (TO_DATE(:" + paramId + ", 'YYYY-MM-DD')) OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+			Else
+				If kind = "LIKE" Then
+					res := res + "        AND (" + field + " ILIKE '%' || :" + paramId + " || '%' OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+				Else
+					res := res + "        AND (" + field + " IN (:" + paramId + ") OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+				End If;
+			End If;
+		End For;
+		Return res;
+	End Function buildFilterSql;
+
 	Function buildSql: String;
 	Var
 		sql, text, tempId, tempText, refCols: String;
 		sqlLines: Array Of String;
+		defs, parts: Array Of String;
+		entry: String;
 		cols, groups, techs, captions: StringList;
 		refsTech: String;
 		extraCaps: String;
@@ -1923,60 +1969,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		+ "      ON D.""KEY"" = TBL.KEY_CONNECT AND TBL.plant = D.plant AND TBL.year = D.calyear" + C_CRLF
 		+ "    :DICT_JOINS" + C_CRLF
 		+ "    WHERE D.IS_TEMPORARY = 2" + C_CRLF
-		+ "AND (D.PLANT 		    	IN (:PLANT) 	 							OR COALESCE(:PLANT,'')='')" + C_CRLF
-		+ "        AND (D.ZLIB_INDC	    	IN (:ZLIB_INDC)  							OR COALESCE(:ZLIB_INDC,'')='')" + C_CRLF
-		+ "        AND (D.CALYEAR 	    	IN (:CALYEAR) 	 							OR COALESCE(:CALYEAR,'')='')" + C_CRLF
-		+ "        AND (TBL.ZPHD_STAT     	IN (:ZPHD_STAT)   							OR COALESCE(:ZPHD_STAT,'')='')" + C_CRLF
-		+ "        AND (D.ZTYPEIND     	IN (:ZTYPEIND)   							OR COALESCE(:ZTYPEIND,'')='')" + C_CRLF
-		+ "        AND (D.VENDOR 	    	IN (:VENDOR) 	  							OR COALESCE(:VENDOR,'')='')" + C_CRLF
-		+ "        AND (D.SOLD_TO 	    	IN (:SOLD_TO) 	  							OR COALESCE(:SOLD_TO,'')='')" + C_CRLF
-		+ "        AND (D.ZHRGRPMO       	IN (:ZHRGRPMO) 	  						OR COALESCE(:ZHRGRPMO,'')='')" + C_CRLF
-		+ "        AND (D.PROFIT_CTR     	IN (:PROFIT_CTR)  							OR COALESCE(:PROFIT_CTR,'')='')" + C_CRLF
-		+ "        AND (D.COSTCENTER     IN (:COSTCENTER)  						OR COALESCE(:COSTCENTER,'')='')" + C_CRLF
-		+ "        AND (D.ZORGUNIT 	    	IN (:ZORGUNIT) 	  						OR COALESCE(:ZORGUNIT,'')='')" + C_CRLF
-		+ "        AND (D.ZPH_USR2 	    	IN (:ZPH_USR2) 	  						OR COALESCE(:ZPH_USR2,'')='')" + C_CRLF
-		+ "        AND (D.ACTTYPE  	    	IN (:ACTTYPE) 	  							OR COALESCE(:ACTTYPE,'')='')" + C_CRLF
-		+ "        AND (D.ZEQUI 		    	IN (:ZEQUI) 	  								OR COALESCE(:ZEQUI,'')='')" + C_CRLF
-		+ "        AND (D.ZCLSVOBOR      	IN (:ZCLSVOBOR)   							OR COALESCE(:ZCLSVOBOR,'')='')" + C_CRLF
-		+ "        AND (D.MATERIAL 	    	IN (:MATERIAL) 	  						OR COALESCE(:MATERIAL,'')='')" + C_CRLF
-		+ "        AND (D.ZFUNC_LOC 	    	IN (:ZFUNC_LOC)   							OR COALESCE(:ZFUNC_LOC,'')='')" + C_CRLF
-		+ "        AND (D.ZSIU_FLD 	    	IN (:ZSIU_FLD)    							OR COALESCE(:ZSIU_FLD,'')='')" + C_CRLF
-		+ "        AND (D.POSID 		    	IN (:POSID) 	  								OR COALESCE(:POSID,'')='')" + C_CRLF
-		+ "        AND (D.ZLIB_INFS 	    	IN (:ZLIB_INFS)   							OR COALESCE(:ZLIB_INFS,'')='')" + C_CRLF
-		+ "        AND (D.PERIOD_TYPE    IN (:PERIOD_TYPE) 						OR COALESCE(:PERIOD_TYPE,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_DOG 	    	IN (:ZPHD_DOG) 	  						OR COALESCE(:ZPHD_DOG,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_USL1 	    	IN (:ZPHD_USL1)   							OR COALESCE(:ZPHD_USL1,'')='')" + C_CRLF
-		+ "        AND (D.ZDEBITOR 	    	IN (:ZDEBITOR) 	  						OR COALESCE(:ZDEBITOR,'')='')" + C_CRLF
-		+ "        AND (D.ZPH_ESO2 	    	IN (:ZPH_ESO2) 	  						OR COALESCE(:ZPH_ESO2,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_SK 	    	IN (:ZPHD_SK) 	  							OR COALESCE(:ZPHD_SK,'')='')" + C_CRLF
-		+ "        AND (D.UCVOLTLEVL     	IN (:UCVOLTLEVL)  							OR COALESCE(:UCVOLTLEVL,'')='')" + C_CRLF
-		+ "        AND (D.ZUCVOLTTR      	IN (:ZUCVOLTTR)   							OR COALESCE(:ZUCVOLTTR,'')='')" + C_CRLF
-		+ "        AND (D.Z_CL_NAPR      	IN (:Z_CL_NAPR)   							OR COALESCE(:Z_CL_NAPR,'')='')" + C_CRLF
-		+ "        AND (D.ZSIU_TY 	    	IN (:ZSIU_TY)     							OR COALESCE(:ZSIU_TY,'')='')" + C_CRLF
-		+ "        AND (D.ZDOGLINK 	    	IN (:ZDOGLINK) 	  						OR COALESCE(:ZDOGLINK,'')='')" + C_CRLF
-		+ "        AND (D.ZBUR_LU 	    	IN (:ZBUR_LU) 	  							OR COALESCE(:ZBUR_LU,'')='')" + C_CRLF
-		+ "        AND (D.ZBUR_AREA      	IN (:ZBUR_AREA)   							OR COALESCE(:ZBUR_AREA,'')='')" + C_CRLF
-		+ "        AND (D.ZSKV_KUST 	   	IN (:ZSKV_KUST)   							OR COALESCE(:ZSKV_KUST,'')='')" + C_CRLF
-		+ "        AND (D.Z_SKV_GEO 	  	IN (:Z_SKV_GEO)   							OR COALESCE(:Z_SKV_GEO,'')='')" + C_CRLF
-		+ "        AND (D.ZBUR_PLST 	   	IN (:ZBUR_PLST)   							OR COALESCE(:ZBUR_PLST,'')='')" + C_CRLF
-		+ "        AND (D.ZPH_TEHK 	   	IN (:ZPH_TEHK) 	  						OR COALESCE(:ZPH_TEHK,'')='')" + C_CRLF
-		+ "        AND (D.ZPH_OPLST 	    	IN (:ZPH_OPLST)   							OR COALESCE(:ZPH_OPLST,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_COMM      IN (:ZPHD_COMM)   						OR COALESCE(:ZPHD_COMM,'')='')" + C_CRLF
-		+ "        AND (TO_DATE(D.ZBUR_BEG, 'YYYY-MM-DD')" + C_CRLF
-		+ "							IN (TO_DATE(:ZBUR_BEG, 'YYYY-MM-DD')) 	OR COALESCE(:ZBUR_BEG,'')='')" + C_CRLF
-		+ "        AND (D.ZPILOT 	    		IN (:ZPILOT) 	  							OR COALESCE(:ZPILOT,'')='')" + C_CRLF
-		+ "        AND (D.ZSKV_ST 	    	IN (:ZSKV_ST) 	  							OR COALESCE(:ZSKV_ST,'')='')" + C_CRLF
-		+ "        AND (D.ZGEN_POD 	    	IN (:ZGEN_POD) 	  						OR COALESCE(:ZGEN_POD,'')='')" + C_CRLF
-		+ "        AND (D.ZGEN_ZAK 	    	IN (:ZGEN_ZAK) 	  						OR COALESCE(:ZGEN_ZAK,'')='')" + C_CRLF
-		+ "        AND (D.ZSHIFR 			IN (:ZSHIFR) 	  							OR COALESCE(:ZSHIFR,'')='')" + C_CRLF
-		+ "        AND (D.ZOBJEM 	    		IN (:ZOBJEM) 	  							OR COALESCE(:ZOBJEM,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_SR 	    	IN (:ZPHD_SR) 	  							OR COALESCE(:ZPHD_SR,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_GRSR      IN (:ZPHD_GRSR)   							OR COALESCE(:ZPHD_GRSR,'')='')" + C_CRLF
-		+ "        AND (D.ZGAZ_TYPE 	    	IN (:ZGAZ_TYPE)   							OR COALESCE(:ZGAZ_TYPE,'')='')" + C_CRLF
-		+ "        AND (D.ZAVIATYPE 	    	IN (:ZAVIATYPE)   							OR COALESCE(:ZAVIATYPE,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_NCH 	    	IN (:ZPHD_NCH) 	  						OR COALESCE(:ZPHD_NCH,'')='')" + C_CRLF
-		+ "        AND (D.ZPHD_SPR 	    	IN (:ZPHD_SPR) 	  						OR COALESCE(:ZPHD_SPR,'')='')" + C_CRLF
-		+ "	 AND (D.ZINDTXT1 	    	ILIKE '%' || :ZINDTXT1 || '%' 					OR COALESCE(:ZINDTXT1,'')='')" + C_CRLF
+		+ "        :FILTERS" + C_CRLF
 		+ ")," + C_CRLF
 		+ "Main_Data AS (" + C_CRLF
 		+ "    SELECT" + C_CRLF
@@ -2091,27 +2084,32 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			_sqlStatus := "0";
 		End If;
 		sql := String.Replace(sql, ":P_STATUS", "'" + _sqlStatus + "'");
-		Try
-			If Not IsNull(Hyperlink.ParameterManager) Then
-				params := Hyperlink.ParameterManager.Params;
-				arrNames := C_FILTER_PARAMS.Split(",");
-				For i := 0 To arrNames.Length - 1 Do
-					tempId := String.Trim(arrNames[i] As String);
-					// значения берём напрямую из отметки комбо (обработчики не нужны)
-					tempText := literalsText(paramValues(tempId));
-					// если из комбо пусто — пробуем параметр (например, текстовый ввод)
-					If tempText = "''" Then
-						tempText := paramLiterals(params, tempId);
-					End If;
-					If tempText <> "''" Then
-						logRecord(C_LOG_OP_FORM, True, "", "", "фильтр " + tempId + " = " + tempText);
-					End If;
-					sql := String.Replace(sql, ":" + tempId, tempText);
-				End For;
+		sql := String.Replace(sql, ":FILTERS", buildFilterSql);
+		// фильтры: единый декларативный список (filtersDefs) — и для SQL, и для значений
+		defs := filtersDefs.Split(";");
+		params := Null;
+		If Not IsNull(Hyperlink) And Not IsNull(Hyperlink.ParameterManager) Then
+			params := Hyperlink.ParameterManager.Params;
+		End If;
+		For i := 0 To defs.Length - 1 Do
+			entry := String.Trim(defs[i] As String);
+			If entry.IsEmpty Then
+				Continue;
 			End If;
-		Except On E2: Exception Do
-			Debug.WriteLine("[АнализТЭП/форма] фильтры в SQL: " + E2.Message);
-		End Try;
+			parts := entry.Split("|");
+			If parts.Length < 2 Then
+				Continue;
+			End If;
+			tempId := parts[1] As String;
+			tempText := literalsText(paramValues(tempId));
+			If tempText = "''" Then
+				tempText := paramLiterals(params, tempId);
+			End If;
+			If tempText <> "''" Then
+				logRecord(C_LOG_OP_FORM, True, "", "", "фильтр " + tempId + " = " + tempText);
+			End If;
+			sql := String.Replace(sql, ":" + tempId, tempText);
+		End For;
 		// пустые фильтры не нужны в запросе: строки вида "AND (D.X IN ('') OR COALESCE('','')='')" убираем
 		Try
 			sqlLines := sql.Split(C_CRLF);
