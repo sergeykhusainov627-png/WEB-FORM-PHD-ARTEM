@@ -691,112 +691,54 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	//    * не размечены: CB_ANALYTIC_SET, CB_AREA, CB_ESTIMATED_PRICES, CB_MVP_TEP, CbESO3
 	//      (в ТТ не найдены — уточнить назначение).
 	// ============================================================================================
+	/// <summary>Декларативная карта «чек-бокс = поле» (89 пар)</summary>
+	Function fieldMapDefs: String;
+	Begin
+		Return ""
+		+ "CB_ACTTYPE=ACTTYPE;CB_ACT_UNIT=ACT_UNIT;CB_COSTCENTER=COSTCENTER;CB_MATERIAL=MATERIAL;"
+		+ "CB_PERIOD_TYPE=PERIOD_TYPE;CB_PLANT=PLANT;CB_POSID=POSID;CB_PROFIT_CTR=PROFIT_CTR;"
+		+ "CB_SOLD_TO=SOLD_TO;CB_UCVOLTLEVL=UCVOLTLEVL;CB_VENDOR=VENDOR;CB_ZAVIATYPE=ZAVIATYPE;"
+		+ "CB_ZBUR_AREA=ZBUR_AREA;CB_ZBUR_BEG=ZBUR_BEG;CB_ZBUR_END=ZBUR_END;CB_ZBUR_LU=ZBUR_LU;"
+		+ "CB_ZBUR_PLST=ZBUR_PLST;CB_ZDEBITOR=ZDEBITOR;CB_ZDOGLINK=ZDOGLINK;CB_ZEQUI=ZEQUI;"
+		+ "CB_ZFUNC_LOC=ZFUNC_LOC;CB_ZGAZ_TYPE=ZGAZ_TYPE;CB_ZGEN_POD=ZGEN_POD;CB_ZGEN_ZAK=ZGEN_ZAK;"
+		+ "CB_ZHRGRPMO=ZHRGRPMO;CB_ZINDTXT1=ZINDTXT1;CB_ZLIB_INDC=ZLIB_INDC;CB_ZLIB_INFS=ZLIB_INFS;"
+		+ "CB_ZOBJEM=ZOBJEM;CB_ZORGUNIT=ZORGUNIT;CB_ZPHD_COMM=ZPHD_COMM;CB_ZPHD_DOG=ZPHD_DOG;"
+		+ "CB_ZPHD_GRSR=ZPHD_GRSR;CB_ZPHD_IS=ZPHD_IS;CB_ZPHD_KON=ZPHD_KON;CB_ZPHD_NCH=ZPHD_NCH;"
+		+ "CB_ZPHD_NOP1=ZPHD_NOP1;CB_ZPHD_PHD=ZPHD_PHD;CB_ZPHD_PRIZ=ZPHD_PRIZ;CB_ZPHD_SK=ZPHD_SK;"
+		+ "CB_ZPHD_SPR=ZPHD_SPR;CB_ZPHD_SR=ZPHD_SR;CB_DISPLAY_INFO_BY_STATUS=ZPHD_STAT;CB_CALYEAR=CALYEAR;"
+		+ "CB_ZPHD_USL1=ZPHD_USL1;CB_ZPH_ESO2=ZPH_ESO2;CB_ZPH_OPLST=ZPH_OPLST;CB_ZPH_TEHK=ZPH_TEHK;"
+		+ "CB_ZPH_USR2=ZPH_USR2;CB_ZPILOT=ZPILOT;CB_ZPKR_SUBP=ZPKR_SUBP;CB_ZSHIFR=ZSHIFR;"
+		+ "CB_ZSIU_FLD=ZSIU_FLD;CB_ZSIU_TY=ZSIU_TY;CB_ZSKV_KUST=ZSKV_KUST;CB_ZSKV_ST=ZSKV_ST;"
+		+ "CB_ZUCVOLTTR=ZUCVOLTTR;CB_Z_CL_NAPR=Z_CL_NAPR;CB_Z_SKV_GEO=Z_SKV_GEO;CbHigherInd=ZPH_HIGHER;"
+		+ "CB_ACTIVITY_TYPE=ACTVTS;CB_IND_TYPE=ID1;CB_TEP_FORM_OF_SNG=ZF_NUMB;CB_TEP_OWNER=OWNER;"
+		+ "CB_FUNCTION_OF_WOKERS=ZPH_FUNC;CB_VOLUME=ZPH_VOLUME;CB_TRUD=ZPH_TRUD;CB_COMPARABLE_PRICES=ZPH_PRICE_CP;"
+		+ "CB_CURRENT_PRICES=ZPH_PRICE_CD;CB_ACTTYPE2=ZPH_ACTTYPE2;CB_JANUARY=ZSIU_INDV_01;CB_FEBRUARY=ZSIU_INDV_02;"
+		+ "CB_MARCH=ZSIU_INDV_03;CB_APRIL=ZSIU_INDV_04;CB_MAY=ZSIU_INDV_05;CB_JUNE=ZSIU_INDV_06;"
+		+ "CB_JULY=ZSIU_INDV_07;CB_AUGUST=ZSIU_INDV_08;CB_SEPTEMBER=ZSIU_INDV_09;CB_OCTOBER=ZSIU_INDV_10;"
+		+ "CB_NOVEMBER=ZSIU_INDV_11;CB_DECEMBER=ZSIU_INDV_12;CB_FIRST_QUARTER=ZSIU_INDV_Q1;CB_SECOND_QUARTER=ZSIU_INDV_Q2;"
+		+ "CB_THIRD_QUARTER=ZSIU_INDV_Q3;CB_FOURTH_QUARTER=ZSIU_INDV_Q4;CB_SIX_MONTH=ZSIU_INDV_Q6;CB_NINE_MONTH=ZSIU_INDV_Q9;"
+		+ "CB_YEAR=ZSIU_INDV_Q0;";
+	End Function fieldMapDefs;
+
 	Sub InitOutputFieldIds;
+	Var
+		defs: Array Of String;
+		kv: Array Of String;
+		i: Integer;
 	Begin
 		If Not IsNull(_fieldIds) Then
 			Return;
 		End If;
 		_fieldIds := New Hashtable.Create;
-		// --- подтверждённые поля (контролы используются в исходном модуле) ---
-		_fieldIds.Add("CB_ACTTYPE", "ACTTYPE");
-		_fieldIds.Add("CB_ACT_UNIT", "ACT_UNIT");
-		_fieldIds.Add("CB_COSTCENTER", "COSTCENTER");
-		_fieldIds.Add("CB_MATERIAL", "MATERIAL");
-		_fieldIds.Add("CB_PERIOD_TYPE", "PERIOD_TYPE");
-		_fieldIds.Add("CB_PLANT", "PLANT");
-		_fieldIds.Add("CB_POSID", "POSID");
-		_fieldIds.Add("CB_PROFIT_CTR", "PROFIT_CTR");
-		_fieldIds.Add("CB_SOLD_TO", "SOLD_TO");
-		_fieldIds.Add("CB_UCVOLTLEVL", "UCVOLTLEVL");
-		_fieldIds.Add("CB_VENDOR", "VENDOR");
-		_fieldIds.Add("CB_ZAVIATYPE", "ZAVIATYPE");
-		_fieldIds.Add("CB_ZBUR_AREA", "ZBUR_AREA");
-		_fieldIds.Add("CB_ZBUR_BEG", "ZBUR_BEG");
-		_fieldIds.Add("CB_ZBUR_END", "ZBUR_END");
-		_fieldIds.Add("CB_ZBUR_LU", "ZBUR_LU");
-		_fieldIds.Add("CB_ZBUR_PLST", "ZBUR_PLST");
-		_fieldIds.Add("CB_ZDEBITOR", "ZDEBITOR");
-		_fieldIds.Add("CB_ZDOGLINK", "ZDOGLINK");
-		_fieldIds.Add("CB_ZEQUI", "ZEQUI");
-		_fieldIds.Add("CB_ZFUNC_LOC", "ZFUNC_LOC");
-		_fieldIds.Add("CB_ZGAZ_TYPE", "ZGAZ_TYPE");
-		_fieldIds.Add("CB_ZGEN_POD", "ZGEN_POD");
-		_fieldIds.Add("CB_ZGEN_ZAK", "ZGEN_ZAK");
-		_fieldIds.Add("CB_ZHRGRPMO", "ZHRGRPMO");
-		_fieldIds.Add("CB_ZINDTXT1", "ZINDTXT1");
-		_fieldIds.Add("CB_ZLIB_INDC", "ZLIB_INDC");
-		_fieldIds.Add("CB_ZLIB_INFS", "ZLIB_INFS");
-		_fieldIds.Add("CB_ZOBJEM", "ZOBJEM");
-		_fieldIds.Add("CB_ZORGUNIT", "ZORGUNIT");
-		_fieldIds.Add("CB_ZPHD_COMM", "ZPHD_COMM");
-		_fieldIds.Add("CB_ZPHD_DOG", "ZPHD_DOG");
-		_fieldIds.Add("CB_ZPHD_GRSR", "ZPHD_GRSR");
-		_fieldIds.Add("CB_ZPHD_IS", "ZPHD_IS");
-		_fieldIds.Add("CB_ZPHD_KON", "ZPHD_KON");
-		_fieldIds.Add("CB_ZPHD_NCH", "ZPHD_NCH");
-		_fieldIds.Add("CB_ZPHD_NOP1", "ZPHD_NOP1");
-		_fieldIds.Add("CB_ZPHD_PHD", "ZPHD_PHD");
-		_fieldIds.Add("CB_ZPHD_PRIZ", "ZPHD_PRIZ");
-		_fieldIds.Add("CB_ZPHD_SK", "ZPHD_SK");
-		_fieldIds.Add("CB_ZPHD_SPR", "ZPHD_SPR");
-		_fieldIds.Add("CB_ZPHD_SR", "ZPHD_SR");
-		_fieldIds.Add("CB_DISPLAY_INFO_BY_STATUS", "ZPHD_STAT");
-	_fieldIds.Add("CB_CALYEAR", "CALYEAR");
-		_fieldIds.Add("CB_ZPHD_USL1", "ZPHD_USL1");
-		_fieldIds.Add("CB_ZPH_ESO2", "ZPH_ESO2");
-		_fieldIds.Add("CB_ZPH_OPLST", "ZPH_OPLST");
-		_fieldIds.Add("CB_ZPH_TEHK", "ZPH_TEHK");
-		_fieldIds.Add("CB_ZPH_USR2", "ZPH_USR2");
-		_fieldIds.Add("CB_ZPILOT", "ZPILOT");
-		_fieldIds.Add("CB_ZPKR_SUBP", "ZPKR_SUBP");
-		_fieldIds.Add("CB_ZSHIFR", "ZSHIFR");
-		_fieldIds.Add("CB_ZSIU_FLD", "ZSIU_FLD");
-		_fieldIds.Add("CB_ZSIU_TY", "ZSIU_TY");
-		_fieldIds.Add("CB_ZSKV_KUST", "ZSKV_KUST");
-		_fieldIds.Add("CB_ZSKV_ST", "ZSKV_ST");
-		_fieldIds.Add("CB_ZUCVOLTTR", "ZUCVOLTTR");
-		_fieldIds.Add("CB_Z_CL_NAPR", "Z_CL_NAPR");
-		_fieldIds.Add("CB_Z_SKV_GEO", "Z_SKV_GEO");
-		
-		// --- поля ТТ, контролы которых в исходном модуле не использовались ---
-		// Существование этих компонентов на форме не подтверждено: ссылка на отсутствующий
-		// контрол ломает дизайнер формы («Ошибка сервера»). Когда компонент появится,
-		// раскомментируйте строку и добавьте в RefreshFieldList строку
-		// _fieldIds.Add("CbHigherInd", "ZPH_HIGHER"); // Вышестоящий ТЭП (⚠ уточнить) (компонент не подтверждён)
-		// _fieldIds.Add("CB_ACTIVITY_TYPE", "ACTVTS"); // Вид деятельности (компонент не подтверждён)
-		// _fieldIds.Add("CB_IND_TYPE", "ID1");        // Вид показателя (компонент не подтверждён)
-		// _fieldIds.Add("CB_TEP_FORM_OF_SNG", "ZF_NUMB"); // Формы отчётов (компонент не подтверждён)
-		// _fieldIds.Add("CB_TEP_OWNER", "OWNER");     // Владелец ТЭП (компонент не подтверждён)
-		// _fieldIds.Add("CB_FUNCTION_OF_WOKERS", "ZPH_FUNC"); // Функция/задача (⚠ уточнить) (компонент не подтверждён)
-		// _fieldIds.Add("CB_VOLUME", "ZPH_VOLUME");   // Объёмный (⚠ уточнить) (компонент не подтверждён)
-		// _fieldIds.Add("CB_TRUD", "ZPH_TRUD");       // Трудоёмкость (⚠ уточнить) (компонент не подтверждён)
-		// _fieldIds.Add("CB_COMPARABLE_PRICES", "ZPH_PRICE_CP"); // В сопоставимых ценах (⚠ уточнить) (компонент не подтверждён)
-		// _fieldIds.Add("CB_CURRENT_PRICES", "ZPH_PRICE_CD"); // В действующих ценах (⚠ уточнить) (компонент не подтверждён)
-		// _fieldIds.Add("CB_ACTTYPE2", "ZPH_ACTTYPE2"); // Вид работ (классификация) (⚠ уточнить) (компонент не подтверждён)
-		_fieldIds.Add("CB_JANUARY", "ZSIU_INDV_01");            // Январь
-		_fieldIds.Add("CB_FEBRUARY", "ZSIU_INDV_02");           // Февраль
-		_fieldIds.Add("CB_MARCH", "ZSIU_INDV_03");              // Март
-		_fieldIds.Add("CB_APRIL", "ZSIU_INDV_04");              // Апрель
-		_fieldIds.Add("CB_MAY", "ZSIU_INDV_05");                // Май
-		_fieldIds.Add("CB_JUNE", "ZSIU_INDV_06");               // Июнь
-		_fieldIds.Add("CB_JULY", "ZSIU_INDV_07");               // Июль
-		_fieldIds.Add("CB_AUGUST", "ZSIU_INDV_08");             // Август
-		_fieldIds.Add("CB_SEPTEMBER", "ZSIU_INDV_09");          // Сентябрь
-		_fieldIds.Add("CB_OCTOBER", "ZSIU_INDV_10");            // Октябрь
-		// _fieldIds.Add("CB_NOVEMBER", "ZSIU_INDV_11"); // Ноябрь (компонент не подтверждён)
-		_fieldIds.Add("CB_DECEMBER", "ZSIU_INDV_12");           // Декабрь
-		_fieldIds.Add("CB_FIRST_QUARTER", "ZSIU_INDV_Q1");      // I кв.
-		_fieldIds.Add("CB_SECOND_QUARTER", "ZSIU_INDV_Q2");     // II кв.
-		// _fieldIds.Add("CB_THIRD_QUARTER", "ZSIU_INDV_Q3"); // III кв. (компонент не подтверждён)
-		_fieldIds.Add("CB_FOURTH_QUARTER", "ZSIU_INDV_Q4");     // IV кв.
-		_fieldIds.Add("CB_SIX_MONTH", "ZSIU_INDV_Q6");          // 6 мес.
-		_fieldIds.Add("CB_NINE_MONTH", "ZSIU_INDV_Q9");         // 9 мес.
-		_fieldIds.Add("CB_YEAR", "ZSIU_INDV_Q0");               // Год
-		
-		// --- Идентификаторы полей-кодов для режима «Выводить коды аналитик»
-		// (ТТ, лист «Вывод полей в отчете», колонка «Поле» при «Выводить код = да»).
-		// Ключ — основной идентификатор поля; указываются только те, где код отличается от него.
+		defs := fieldMapDefs.Split(";");
+		For i := 0 To defs.Length - 1 Do
+			kv := (defs[i] As String).Split("=");
+			If kv.Length = 2 Then
+				_fieldIds.Add(kv[0] As String, kv[1] As String);
+			End If;
+		End For;
 	End Sub InitOutputFieldIds;
+
 	
 	/// <summary>Показ ошибки на форме: TextArea1 виден пользователю, исключение не всплывает</summary>
 	Sub showError(what: String; E: Exception);
@@ -941,16 +883,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// 	Перебор контролов — явным списком: IWebComponents нельзя объявлять как тип
 	/// 	(в отличие от IWebComponent), поэтому Self.Components здесь не используется.
 	/// </summary>
-	Sub RefreshFieldList;
-	Var
-		analyticSet: Variant;
+
+	/// <summary>Сбор отмеченных аналитик (боковик)</summary>
+	Sub CollectAnalytics;
 	Begin
-		If IsNull(fieldList) Then
-			fieldList := New StringList.Create;
-		End If;
-		fieldList.Clear;
-		addFieldsWithoutCheckBox;
-		
 		CollectIfChecked(CB_ACTTYPE, "CB_ACTTYPE");
 		CollectIfChecked(CB_ACT_UNIT, "CB_ACT_UNIT");
 		CollectIfChecked(CB_COSTCENTER, "CB_COSTCENTER");
@@ -1010,6 +946,11 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		CollectIfChecked(CB_ZUCVOLTTR, "CB_ZUCVOLTTR");
 		CollectIfChecked(CB_Z_CL_NAPR, "CB_Z_CL_NAPR");
 		CollectIfChecked(CB_Z_SKV_GEO, "CB_Z_SKV_GEO");
+	End Sub CollectAnalytics;
+
+	/// <summary>Сбор отмеченных периодов</summary>
+	Sub CollectPeriods;
+	Begin
 		CollectIfChecked(CB_JANUARY, "CB_JANUARY");
 		CollectIfChecked(CB_FEBRUARY, "CB_FEBRUARY");
 		CollectIfChecked(CB_MARCH, "CB_MARCH");
@@ -1027,10 +968,18 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		CollectIfChecked(CB_SIX_MONTH, "CB_SIX_MONTH");
 		CollectIfChecked(CB_NINE_MONTH, "CB_NINE_MONTH");
 		CollectIfChecked(CB_YEAR, "CB_YEAR");
-		
-		
-		
-		// Динамические колонки периодов и статусов: собираем EXTRA_FIELDS / EXTRA_NAMES / P_STATUS
+	End Sub CollectPeriods;
+
+	Sub RefreshFieldList;
+	Begin
+		If IsNull(fieldList) Then
+			fieldList := New StringList.Create;
+		End If;
+		fieldList.Clear;
+		addFieldsWithoutCheckBox;
+		CollectAnalytics;
+		CollectPeriods;
+
 		buildExtraFields;
 		
 		// Режим «Выводить коды аналитик»: к выбранным полям добавляются их поля-коды,
@@ -1325,7 +1274,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// <summary>Значения параметра ZTYPEIND (выбранные типы данных) списком строк</summary>
 	Function getSelectedTypeIds: StringList;
 	Var
-		params: IHashtable;
+		params, repl: IHashtable;
 		value: Variant;
 		arr: Array;
 		list: StringList;
@@ -1370,42 +1319,34 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Function getSelectedTypeIds;
 
 	/// <summary>Колонки одного типа данных: значение и статус по каждому периоду, оба набора</summary>
-	Sub addExtraForType(exprs: StringList; names: StringList; techs: StringList; typeId: String; typeName: String; hasStatus: Boolean);
+
+	/// <summary>Колонки одного набора (период / с начала года / корректировки) по типу данных</summary>
+	Sub addColumnsForSet(exprs, names, techs: StringList; conds, caps: StringList; agg: String; typeId, typeName, capSuffix, extraFilter: String; hasStatus: Boolean);
 	Var
 		i: Integer;
 		caption: String;
 	Begin
+		For i := 0 To caps.Count - 1 Do
+			caption := caps.Item(i) As String;
+			addExtraColumn(exprs, names, techs, agg, conds.Item(i) As String, typeId,
+				caption + capSuffix + " (" + typeName + ")", caption + capSuffix + " (" + typeName + ")", extraFilter);
+			If hasStatus Then
+				addExtraColumn(exprs, names, techs, "MAX(zphd_stat)", conds.Item(i) As String, typeId,
+					caption + capSuffix + ". Статус (" + typeName + ")", caption + capSuffix + ". Статус (" + typeName + ")", extraFilter);
+			End If;
+		End For;
+	End Sub addColumnsForSet;
+
+	Sub addExtraForType(exprs: StringList; names: StringList; techs: StringList; typeId: String; typeName: String; hasStatus: Boolean);
+	Begin
 		// 1) за период: ZSIU_INDV
-		For i := 0 To extraCaptions.Count - 1 Do
-			caption := extraCaptions.Item(i) As String;
-			addExtraColumn(exprs, names, techs, "SUM(zsiu_indv)", extraConds.Item(i) As String, typeId,
-				caption + " (" + typeName + ")", caption + " (" + typeName + ")", "");
-			If hasStatus Then
-				addExtraColumn(exprs, names, techs, "MAX(zphd_stat)", extraConds.Item(i) As String, typeId,
-					caption + ". Статус (" + typeName + ")", caption + ". Статус (" + typeName + ")", "");
-			End If;
-		End For;
+		addColumnsForSet(exprs, names, techs, extraConds, extraCaptions, "SUM(zsiu_indv)", typeId, typeName, "", "", hasStatus);
 		// 2) с начала года: ZVALUE_SNG
-		For i := 0 To extraYtdCaptions.Count - 1 Do
-			caption := extraYtdCaptions.Item(i) As String;
-			addExtraColumn(exprs, names, techs, "SUM(zvalue_sng)", extraYtdConds.Item(i) As String, typeId,
-				caption + ". С нач.года (" + typeName + ")", caption + ". С нач.года (" + typeName + ")", "");
-			If hasStatus Then
-				addExtraColumn(exprs, names, techs, "MAX(zphd_stat)", extraYtdConds.Item(i) As String, typeId,
-					caption + ". С нач.года. Статус (" + typeName + ")", caption + ". С нач.года. Статус (" + typeName + ")", "");
-			End If;
-		End For;
+		addColumnsForSet(exprs, names, techs, extraYtdConds, extraYtdCaptions, "SUM(zvalue_sng)", typeId, typeName, ". С нач.года", "", hasStatus);
 		// 3) корректировки: ZSIU_INDV с ZLIB_INFS = 'KOROUND'
-		For i := 0 To extraCorrCaptions.Count - 1 Do
-			caption := extraCorrCaptions.Item(i) As String;
-			addExtraColumn(exprs, names, techs, "SUM(zsiu_indv)", extraCorrConds.Item(i) As String, typeId,
-				caption + " (Коррект.) (" + typeName + ")", caption + " (Коррект.) (" + typeName + ")", "zlib_infs = 'KOROUND'");
-			If hasStatus Then
-				addExtraColumn(exprs, names, techs, "MAX(zphd_stat)", extraCorrConds.Item(i) As String, typeId,
-					caption + ". Статус (Коррект.) (" + typeName + ")", caption + ". Статус (Коррект.) (" + typeName + ")", "zlib_infs = 'KOROUND'");
-			End If;
-		End For;
+		addColumnsForSet(exprs, names, techs, extraCorrConds, extraCorrCaptions, "SUM(zsiu_indv)", typeId, typeName, " (Коррект.)", "zlib_infs = 'KOROUND'", hasStatus);
 	End Sub addExtraForType;
+
 
 	/// <summary>Одна динамическая колонка: выражение для EXTRA_FIELDS и псевдоним для EXTRA_NAMES</summary>
 	Sub addExtraColumn(exprs: StringList; names: StringList; techs: StringList; agg: String; cond: String; typeId: String; alias: String; name: String; extraFilter: String);
@@ -1901,6 +1842,20 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 	/// <summary>Декларативная сборка блока фильтров по C_FILTERS</summary>
+
+	/// <summary>Подстановка всех плейсхолдеров :МЕТКА из карты</summary>
+	Sub applyReplacements(Var sql: String; repl: IHashtable);
+	Var
+		key: Variant;
+	Begin
+		If IsNull(repl) Or IsNull(sql) Then
+			Return;
+		End If;
+		For Each key In repl.Keys Do
+			sql := String.Replace(sql, ":" + (key As String), repl.Item(key) As String);
+		End For;
+	End Sub applyReplacements;
+
 	Function buildFilterSql: String;
 	Var
 		defs: Array Of String;
@@ -1997,14 +1952,25 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 		_analyticTech := listTextSep(techs, "|");
 		// оптимизация: в src выбираем только колонки, используемые далее
+		// один проход по выбранным аналитикам: колонки src, пары наименований и нужные соединения
 		srcD := "";
 		srcNames := "";
+		joins := "";
+		usedAliases := New StringList.Create;
 		For i := 0 To techs.Count - 1 Do
 			fld := techs.Item(i) As String;
 			If fld.EndsWith("_name") Then
 				expr := nameColumnExpr(fld);
 				If Not expr.IsEmpty Then
 					srcNames := srcNames + "           " + expr + " AS " + fld + "," + C_CRLF;
+					pos := expr.IndexOf(".");
+					If pos > 0 Then
+						alias := expr.SubString(0, pos);
+						If usedAliases.IndexOf(alias) < 0 Then
+							usedAliases.Add(alias);
+							joins := joins + dictJoinText(alias);
+						End If;
+					End If;
 				End If;
 			Else
 				If Not isSrcBaseField(fld) Then
@@ -2012,26 +1978,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				End If;
 			End If;
 		End For;
-		sql := String.Replace(sql, ":ANALYTIC_D_COLUMNS", srcD);
-		sql := String.Replace(sql, ":NAME_COLUMNS", srcNames);
-		// соединения со справочниками — только для выводимых пар наименований
-		joins := "";
-		usedAliases := New StringList.Create;
-		For i := 0 To techs.Count - 1 Do
-			fld := techs.Item(i) As String;
-			If fld.EndsWith("_name") Then
-				expr := nameColumnExpr(fld);
-				pos := expr.IndexOf(".");
-				If pos > 0 Then
-					alias := expr.SubString(0, pos);
-					If usedAliases.IndexOf(alias) < 0 Then
-						usedAliases.Add(alias);
-						joins := joins + dictJoinText(alias);
-					End If;
-				End If;
-			End If;
-		End For;
-		sql := String.Replace(sql, ":DICT_JOINS", joins);
 		// CTE Forms_Agg нужен только для колонки «Формы ТЭП СНГ»
 		formsCte := "";
 		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
@@ -2043,14 +1989,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				+ "    GROUP BY ZLIB_INDC, GJAHR, PLANT" + C_CRLF
 				+ ")," + C_CRLF;
 		End If;
-		sql := String.Replace(sql, ":FORMS_AGG_CTE", formsCte);
-		sql := String.Replace(sql, ":ANALYTIC_COLS", listTextSep(cols, ", "));
-		sql := String.Replace(sql, ":ANALYTIC_GROUPS", listTextSep(groups, ", "));
 		logRecord(C_LOG_OP_FORM, True, "", "", "ANALYTIC_COLS = " + listTextSep(cols, ", "));
 		If _sqlExtraFields.IsEmpty Then
 			_sqlExtraFields := "1 AS ""Нет данных""";
 		End If;
-		sql := String.Replace(sql, ":EXTRA_FIELDS", _sqlExtraFields);
 		// Справочные колонки — по чек-боксам «Вид деятельности» и «Формы ТЭП СНГ»
 		refCols := "";
 		refsTech := "";
@@ -2064,7 +2006,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			refsTech := refsTech + "|forms_text";
 			refCols := refCols + "        (SELECT f.forms_text FROM Forms_Agg f WHERE f.ZLIB_INDC = v.zlib_indc AND f.GJAHR = v.calyear AND f.PLANT = v.plant LIMIT 1) AS ""Формы ТЭП СНГ""," + C_CRLF;
 		End If;
-		sql := String.Replace(sql, ":REF_COLUMNS", refCols);
 
 
 		// Технические имена всех столбцов результата (для первой строки листа в отчёте)
@@ -2083,8 +2024,19 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If _sqlStatus.IsEmpty Then
 			_sqlStatus := "0";
 		End If;
-		sql := String.Replace(sql, ":P_STATUS", "'" + _sqlStatus + "'");
-		sql := String.Replace(sql, ":FILTERS", buildFilterSql);
+		// все подстановки — через одну карту (порядок не важен)
+		repl := New Hashtable.Create;
+		repl.Add("ANALYTIC_D_COLUMNS", srcD);
+		repl.Add("NAME_COLUMNS", srcNames);
+		repl.Add("DICT_JOINS", joins);
+		repl.Add("FORMS_AGG_CTE", formsCte);
+		repl.Add("ANALYTIC_COLS", listTextSep(cols, ", "));
+		repl.Add("ANALYTIC_GROUPS", listTextSep(groups, ", "));
+		repl.Add("EXTRA_FIELDS", _sqlExtraFields);
+		repl.Add("REF_COLUMNS", refCols);
+		repl.Add("P_STATUS", "'" + _sqlStatus + "'");
+		repl.Add("FILTERS", buildFilterSql);
+		applyReplacements(sql, repl);
 		// фильтры: единый декларативный список (filtersDefs) — и для SQL, и для значений
 		defs := filtersDefs.Split(";");
 		params := Null;
