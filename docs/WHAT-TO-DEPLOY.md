@@ -15,7 +15,7 @@
 
 | Файл | Размер | Строк | SHA-256 |
 |---|---:|---:|---|
-| `Fore/WFRM_PHD_ANALISIS_TEP_COPY_FOR_DEV.fore` | 112 478 Б | 2 666 | `c9fc8735bdb986a012aa1c9489213175e1d8f00285185581be446694344219e7` |
+| `Fore/WFRM_PHD_ANALISIS_TEP_COPY_FOR_DEV.fore` | 108 859 Б | 2 597 | `e1d51241183046f6bec89c9fa4587e48bb058f767abaaae6f5ec047911b806fb` |
 | `Fore/report/MOD_MAIN_ANALYSIS_TEP.fore` | 12 572 Б | 409 | `301d00ff80b3fbc29211c2a0bdbf5955ebcef8b09ef3d7168eb791d2a25dfd1c` |
 
 Проверить скачанный файл: `Get-FileHash <файл> -Algorithm SHA256` — хеш должен совпасть.

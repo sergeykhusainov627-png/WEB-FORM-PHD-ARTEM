@@ -346,7 +346,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	_analyticTech: String;
 	_sqlStatus: String;
 		extraCaptions: StringList;
-	extraYtdPeriods: StringList;
 	extraYtdConds: StringList;
 	extraYtdCaptions: StringList;
 	extraCorrPeriods: StringList;
@@ -948,27 +947,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		CollectIfChecked(CB_Z_SKV_GEO, "CB_Z_SKV_GEO");
 	End Sub CollectAnalytics;
 
-	/// <summary>Сбор отмеченных периодов</summary>
-	Sub CollectPeriods;
-	Begin
-		CollectIfChecked(CB_JANUARY, "CB_JANUARY");
-		CollectIfChecked(CB_FEBRUARY, "CB_FEBRUARY");
-		CollectIfChecked(CB_MARCH, "CB_MARCH");
-		CollectIfChecked(CB_APRIL, "CB_APRIL");
-		CollectIfChecked(CB_MAY, "CB_MAY");
-		CollectIfChecked(CB_JUNE, "CB_JUNE");
-		CollectIfChecked(CB_JULY, "CB_JULY");
-		CollectIfChecked(CB_AUGUST, "CB_AUGUST");
-		CollectIfChecked(CB_SEPTEMBER, "CB_SEPTEMBER");
-		CollectIfChecked(CB_OCTOBER, "CB_OCTOBER");
-		CollectIfChecked(CB_DECEMBER, "CB_DECEMBER");
-		CollectIfChecked(CB_FIRST_QUARTER, "CB_FIRST_QUARTER");
-		CollectIfChecked(CB_SECOND_QUARTER, "CB_SECOND_QUARTER");
-		CollectIfChecked(CB_FOURTH_QUARTER, "CB_FOURTH_QUARTER");
-		CollectIfChecked(CB_SIX_MONTH, "CB_SIX_MONTH");
-		CollectIfChecked(CB_NINE_MONTH, "CB_NINE_MONTH");
-		CollectIfChecked(CB_YEAR, "CB_YEAR");
-	End Sub CollectPeriods;
 
 	Sub RefreshFieldList;
 	Begin
@@ -978,7 +956,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		fieldList.Clear;
 		addFieldsWithoutCheckBox;
 		CollectAnalytics;
-		CollectPeriods;
 
 		buildExtraFields;
 		
@@ -1063,7 +1040,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If Not cb.Checked Then
 			Return;
 		End If;
-		extraYtdPeriods.Add(periodNum.ToString);
 		extraYtdConds.Add(cond);
 		extraYtdCaptions.Add(caption);
 	End Sub addYtdPeriodIfChecked;
@@ -1106,9 +1082,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If IsNull(extraYtdCaptions) Then
 			extraYtdCaptions := New StringList.Create;
 		End If;
-		If IsNull(extraYtdPeriods) Then
-			extraYtdPeriods := New StringList.Create;
-		End If;
 		If IsNull(extraCorrConds) Then
 			extraCorrConds := New StringList.Create;
 		End If;
@@ -1120,7 +1093,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 		extraConds.Clear;
 		extraCaptions.Clear;
-		extraYtdPeriods.Clear;
 		extraYtdConds.Clear;
 		extraYtdCaptions.Clear;
 		extraCorrPeriods.Clear;
@@ -1900,7 +1872,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		sqlLines: Array Of String;
 		defs, parts: Array Of String;
 		entry: String;
-		cols, groups, techs, captions: StringList;
+		cols, groups, techs: StringList;
 		refsTech: String;
 		extraCaps: String;
 		srcD, srcNames, fld, expr, joins, alias, formsCte: String;
@@ -1943,12 +1915,11 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		cols := New StringList.Create;
 		groups := New StringList.Create;
 		techs := New StringList.Create;
-		captions := New StringList.Create;
-		fillColumns(cols, groups, techs, captions);
+		fillColumns(cols, groups, techs);
 		If cols.Count = 0 Then
-			addDim(cols, groups, techs, captions, "zlib_indc", "Код показателя");
-			addDim(cols, groups, techs, captions, "calyear", "Год");
-			addDim(cols, groups, techs, captions, "plant", "СП");
+			addDim(cols, groups, techs, "zlib_indc", "Код показателя");
+			addDim(cols, groups, techs, "calyear", "Год");
+			addDim(cols, groups, techs, "plant", "СП");
 		End If;
 		_analyticTech := listTextSep(techs, "|");
 		// оптимизация: в src выбираем только колонки, используемые далее
@@ -2157,143 +2128,104 @@ Begin
 	End Try;
 End Sub setField;
 
+	Sub setRegularPeriods(value: Boolean);
+	Begin
+		setField(CB_JANUARY, value);
+		setField(CB_FEBRUARY, value);
+		setField(CB_MARCH, value);
+		setField(CB_APRIL, value);
+		setField(CB_MAY, value);
+		setField(CB_JUNE, value);
+		setField(CB_JULY, value);
+		setField(CB_AUGUST, value);
+		setField(CB_SEPTEMBER, value);
+		setField(CB_OCTOBER, value);
+		setField(CB_NOVEMBER, value);
+		setField(CB_DECEMBER, value);
+		setField(CB_FIRST_QUARTER, value);
+		setField(CB_SECOND_QUARTER, value);
+		setField(CB_SIX_MONTH, value);
+		setField(CB_THIRD_QUARTER, value);
+		setField(CB_NINE_MONTH, value);
+		setField(CB_FOURTH_QUARTER, value);
+		setField(CB_YEAR, value);
+	End Sub setRegularPeriods;
+
+	Sub setYtdPeriods(value: Boolean);
+	Begin
+		setField(CB_JANUARY_YEAR_TO_DATE, value);
+		setField(CB_FEBRUARY_YEAR_TO_DATE, value);
+		setField(CB_MARCH_YEAR_TO_DATE, value);
+		setField(CB_APRIL_YEAR_TO_DATE, value);
+		setField(CB_MAY_YEAR_TO_DATE, value);
+		setField(CB_JUNE_YEAR_TO_DATE, value);
+		setField(CB_JULY_YEAR_TO_DATE, value);
+		setField(CB_AUGUST_YEAR_TO_DATE, value);
+		setField(CB_SEPTEMBER_YEAR_TO_DATE, value);
+		setField(CB_OCTOBER_YEAR_TO_DATE, value);
+		setField(CB_NOVEMBER_YEAR_TO_DATE, value);
+		setField(CB_DECEMBER_YEAR_TO_DATE, value);
+		setField(CB_FIRST_QUARTER_YEAR_TO_DATE, value);
+		setField(CB_SECOND_QUARTER_YEAR_TO_DATE, value);
+		setField(CB_THIRD_QUARTER_YEAR_TO_DATE, value);
+		setField(CB_NINE_MONTH_YEAR_TO_DATE, value);
+		setField(CB_FOURTH_QUARTER_YEAR_TO_DATE, value);
+		setField(CB_YEAR_YEAR_TO_DATE, value);
+		setField(B_SIX_MONTH_YEAR_TO_DATE, value);
+	End Sub setYtdPeriods;
+
+	Sub setCorrPeriods(value: Boolean);
+	Begin
+		setField(CB_JANUARY_CORR, value);
+		setField(CB_FEBRUARY_CORR, value);
+		setField(CB_MARCH_CORR, value);
+		setField(CB_APRIL_CORR, value);
+		setField(CB_MAY_CORR, value);
+		setField(CB_JUNE_CORR, value);
+		setField(CB_JULY_CORR, value);
+		setField(CB_AUGUST_CORR, value);
+		setField(CB_SEPTEMBER_CORR, value);
+		setField(CB_OCTOBER_CORR, value);
+		setField(CB_NOVEMBER_CORR, value);
+		setField(CB_DECEMBER_CORR, value);
+		setField(CB_FIRST_QUARTER_CORR, value);
+		setField(CB_SECOND_QUARTER_CORR, value);
+		setField(CB_SIX_MONTH_CORR, value);
+		setField(CB_THIRD_QUARTER_CORR, value);
+		setField(CB_NINE_MONTH_CORR, value);
+		setField(CB_FOURTH_QUARTER_CORR, value);
+		setField(CB_YEAR_CORR, value);
+	End Sub setCorrPeriods;
+
+
 	Sub BTN_KEYFIGURESOnClick;
 	Begin
-		setField(CB_JANUARY, True);
-		setField(CB_FEBRUARY, True);
-		setField(CB_MARCH, True);
-		setField(CB_APRIL, True);
-		setField(CB_MAY, True);
-		setField(CB_JUNE, True);
-		setField(CB_JULY, True);
-		setField(CB_AUGUST, True);
-		setField(CB_SEPTEMBER, True);
-		setField(CB_OCTOBER, True);
-		setField(CB_NOVEMBER, True);
-		setField(CB_DECEMBER, True);
-		setField(CB_FIRST_QUARTER, True);
-		setField(CB_SECOND_QUARTER, True);
-		setField(CB_THIRD_QUARTER, True);
-		setField(CB_FOURTH_QUARTER, True);
-		setField(CB_SIX_MONTH, True);
-		setField(CB_NINE_MONTH, True);
-		setField(CB_YEAR, True);
+		setRegularPeriods(True);
 	End Sub BTN_KEYFIGURESOnClick;
 
 	Sub FIELDS_NONSOnClick;
 	Begin
-		setField(CB_JANUARY, False);
-		setField(CB_FEBRUARY, False);
-		setField(CB_MARCH, False);
-		setField(CB_APRIL, False);
-		setField(CB_MAY, False);
-		setField(CB_JUNE, False);
-		setField(CB_JULY, False);
-		setField(CB_AUGUST, False);
-		setField(CB_SEPTEMBER, False);
-		setField(CB_OCTOBER, False);
-		setField(CB_NOVEMBER, False);
-		setField(CB_DECEMBER, False);
-		setField(CB_FIRST_QUARTER, False);
-		setField(CB_SECOND_QUARTER, False);
-		setField(CB_THIRD_QUARTER, False);
-		setField(CB_FOURTH_QUARTER, False);
-		setField(CB_SIX_MONTH, False);
-		setField(CB_NINE_MONTH, False);
-		setField(CB_YEAR, False);
+		setRegularPeriods(False);
 	End Sub FIELDS_NONSOnClick;
 
 	Sub BTN_KEYFIGURES2OnClick;
 	Begin
-	setField(CB_JANUARY_YEAR_TO_DATE, True);
-		setField(CB_FEBRUARY_YEAR_TO_DATE, True);
-		setField(CB_MARCH_YEAR_TO_DATE, True);
-		setField(CB_APRIL_YEAR_TO_DATE, True);
-		setField(CB_MAY_YEAR_TO_DATE, True);
-		setField(CB_JUNE_YEAR_TO_DATE, True);
-		setField(CB_JULY_YEAR_TO_DATE, True);
-		setField(CB_AUGUST_YEAR_TO_DATE, True);
-		setField(CB_SEPTEMBER_YEAR_TO_DATE, True);
-		setField(CB_OCTOBER_YEAR_TO_DATE, True);
-		setField(CB_NOVEMBER_YEAR_TO_DATE, True);
-		setField(CB_DECEMBER_YEAR_TO_DATE, True);
-		setField(CB_FIRST_QUARTER_YEAR_TO_DATE, True);
-		setField(CB_SECOND_QUARTER_YEAR_TO_DATE, True);
-		setField(CB_THIRD_QUARTER_YEAR_TO_DATE, True);
-		setField(CB_FOURTH_QUARTER_YEAR_TO_DATE, True);
-		setField(B_SIX_MONTH_YEAR_TO_DATE, True);
-		setField(CB_NINE_MONTH_YEAR_TO_DATE, True);
-		setField(CB_YEAR_YEAR_TO_DATE, True);
-		
+		setYtdPeriods(True);
 	End Sub BTN_KEYFIGURES2OnClick;
 
 	Sub FIELDS_NONS2OnClick;
 	Begin
-		setField(CB_JANUARY_YEAR_TO_DATE, False);
-		setField(CB_FEBRUARY_YEAR_TO_DATE, False);
-		setField(CB_MARCH_YEAR_TO_DATE, False);
-		setField(CB_APRIL_YEAR_TO_DATE, False);
-		setField(CB_MAY_YEAR_TO_DATE, False);
-		setField(CB_JUNE_YEAR_TO_DATE, False);
-		setField(CB_JULY_YEAR_TO_DATE, False);
-		setField(CB_AUGUST_YEAR_TO_DATE, False);
-		setField(CB_SEPTEMBER_YEAR_TO_DATE, False);
-		setField(CB_OCTOBER_YEAR_TO_DATE, False);
-		setField(CB_NOVEMBER_YEAR_TO_DATE, False);
-		setField(CB_DECEMBER_YEAR_TO_DATE, False);
-		setField(CB_FIRST_QUARTER_YEAR_TO_DATE, False);
-		setField(CB_SECOND_QUARTER_YEAR_TO_DATE, False);
-		setField(CB_THIRD_QUARTER_YEAR_TO_DATE, False);
-		setField(CB_FOURTH_QUARTER_YEAR_TO_DATE, False);
-		setField(B_SIX_MONTH_YEAR_TO_DATE, False);
-		setField(CB_NINE_MONTH_YEAR_TO_DATE, False);
-		setField(CB_YEAR_YEAR_TO_DATE, False);
+		setYtdPeriods(False);
 	End Sub FIELDS_NONS2OnClick;
 
 	Sub BTN_KEYFIGURES3OnClick;
 	Begin
-		setField(CB_JANUARY_CORR, True);
-		setField(CB_FEBRUARY_CORR, True);
-		setField(CB_MARCH_CORR, True);
-		setField(CB_APRIL_CORR, True);
-		setField(CB_MAY_CORR, True);
-		setField(CB_JUNE_CORR, True);
-		setField(CB_JULY_CORR, True);
-		setField(CB_AUGUST_CORR, True);
-		setField(CB_SEPTEMBER_CORR, True);
-		setField(CB_OCTOBER_CORR, True);
-		setField(CB_NOVEMBER_CORR, True);
-		setField(CB_DECEMBER_CORR, True);
-		setField(CB_FIRST_QUARTER_CORR, True);
-		setField(CB_SECOND_QUARTER_CORR, True);
-		setField(CB_THIRD_QUARTER_CORR, True);
-		setField(CB_FOURTH_QUARTER_CORR, True);
-		setField(CB_SIX_MONTH_CORR, True);
-		setField(CB_NINE_MONTH_CORR, True);
-		setField(CB_YEAR_CORR, True);
+		setCorrPeriods(True);
 	End Sub BTN_KEYFIGURES3OnClick;
 
 	Sub BTN_FIELDS_NONS3OnClick;
 	Begin
-		setField(CB_JANUARY_CORR, False);
-		setField(CB_FEBRUARY_CORR, False);
-		setField(CB_MARCH_CORR, False);
-		setField(CB_APRIL_CORR, False);
-		setField(CB_MAY_CORR, False);
-		setField(CB_JUNE_CORR, False);
-		setField(CB_JULY_CORR, False);
-		setField(CB_AUGUST_CORR, False);
-		setField(CB_SEPTEMBER_CORR, False);
-		setField(CB_OCTOBER_CORR, False);
-		setField(CB_NOVEMBER_CORR, False);
-		setField(CB_DECEMBER_CORR, False);
-		setField(CB_FIRST_QUARTER_CORR, False);
-		setField(CB_SECOND_QUARTER_CORR, False);
-		setField(CB_THIRD_QUARTER_CORR, False);
-		setField(CB_FOURTH_QUARTER_CORR, False);
-		setField(CB_SIX_MONTH_CORR, False);
-		setField(CB_NINE_MONTH_CORR, False);
-		setField(CB_YEAR_CORR, False);
+		setCorrPeriods(False);
 	End Sub BTN_FIELDS_NONS3OnClick;
 
 	/// <summary>Соединение с БД (для подсчёта строк собранного запроса)</summary>
@@ -2395,12 +2327,11 @@ End Sub setField;
 	// ================= декларативная сборка списков SELECT (по образцу WFRM_PRX_PKR_PLN) =================
 
 	/// <summary>Колонка-измерение: SELECT (с алиасом), GROUP BY, техническое имя</summary>
-	Sub addDim(cols, groups, tech, names: StringList; field, caption: String);
+	Sub addDim(cols, groups, tech: StringList; field, caption: String);
 	Begin
 		cols.Add(field + " AS """ + caption + """");
 		groups.Add(field);
 		tech.Add(field);
-		names.Add(caption);
 	End Sub addDim;
 
 
@@ -2410,7 +2341,7 @@ End Sub setField;
 	/// 	Аналитика по чек-боксу: поле боковика и (при выводе кодов) пара «ключ, наименование».
 	/// 	Технические поля (ZSIU_INDV_*, служебные) в вывод не попадают.
 	/// </summary>
-	Sub addDimPair(cols, groups, tech, names: StringList; cb: IWebCheckBox; controlName: String);
+	Sub addDimPair(cols, groups, tech: StringList; cb: IWebCheckBox; controlName: String);
 	Var
 		field, fld, caption: String;
 	Begin
@@ -2434,93 +2365,93 @@ End Sub setField;
 		If caption.IsEmpty Then
 			caption := fld;
 		End If;
-		addDim(cols, groups, tech, names, fld, caption);
+		addDim(cols, groups, tech, fld, caption);
 		If (Not IsNull(CB_DISPLAY_CODE_ANALYT)) And CB_DISPLAY_CODE_ANALYT.Checked Then
 			If String.Contains(C_NAME_FIELDS, "," + fld + "_name,") Then
-				addDim(cols, groups, tech, names, fld + "_name", caption + " (наименование)");
+				addDim(cols, groups, tech, fld + "_name", caption + " (наименование)");
 			End If;
 		End If;
 	End Sub addDimPair;
 
 	/// <summary>Декларативная сборка списка аналитик: cols — SELECT, groups — GROUP BY, tech — тех.имена</summary>
-	Sub fillColumns(cols, groups, tech, names: StringList);
+	Sub fillColumns(cols, groups, tech: StringList);
 	Begin
-		addDimPair(cols, groups, tech, names, CB_ACTTYPE, "CB_ACTTYPE");
-		addDimPair(cols, groups, tech, names, CB_ACT_UNIT, "CB_ACT_UNIT");
-		addDimPair(cols, groups, tech, names, CB_COSTCENTER, "CB_COSTCENTER");
-		addDimPair(cols, groups, tech, names, CB_MATERIAL, "CB_MATERIAL");
-		addDimPair(cols, groups, tech, names, CB_PERIOD_TYPE, "CB_PERIOD_TYPE");
-		addDimPair(cols, groups, tech, names, CB_PLANT, "CB_PLANT");
-		addDimPair(cols, groups, tech, names, CB_POSID, "CB_POSID");
-		addDimPair(cols, groups, tech, names, CB_PROFIT_CTR, "CB_PROFIT_CTR");
-		addDimPair(cols, groups, tech, names, CB_SOLD_TO, "CB_SOLD_TO");
-		addDimPair(cols, groups, tech, names, CB_UCVOLTLEVL, "CB_UCVOLTLEVL");
-		addDimPair(cols, groups, tech, names, CB_VENDOR, "CB_VENDOR");
-		addDimPair(cols, groups, tech, names, CB_ZAVIATYPE, "CB_ZAVIATYPE");
-		addDimPair(cols, groups, tech, names, CB_ZBUR_AREA, "CB_ZBUR_AREA");
-		addDimPair(cols, groups, tech, names, CB_ZBUR_BEG, "CB_ZBUR_BEG");
-		addDimPair(cols, groups, tech, names, CB_ZBUR_END, "CB_ZBUR_END");
-		addDimPair(cols, groups, tech, names, CB_ZBUR_LU, "CB_ZBUR_LU");
-		addDimPair(cols, groups, tech, names, CB_ZBUR_PLST, "CB_ZBUR_PLST");
-		addDimPair(cols, groups, tech, names, CB_ZDEBITOR, "CB_ZDEBITOR");
-		addDimPair(cols, groups, tech, names, CB_ZDOGLINK, "CB_ZDOGLINK");
-		addDimPair(cols, groups, tech, names, CB_ZEQUI, "CB_ZEQUI");
-		addDimPair(cols, groups, tech, names, CB_ZFUNC_LOC, "CB_ZFUNC_LOC");
-		addDimPair(cols, groups, tech, names, CB_ZGAZ_TYPE, "CB_ZGAZ_TYPE");
-		addDimPair(cols, groups, tech, names, CB_ZGEN_POD, "CB_ZGEN_POD");
-		addDimPair(cols, groups, tech, names, CB_ZGEN_ZAK, "CB_ZGEN_ZAK");
-		addDimPair(cols, groups, tech, names, CB_ZHRGRPMO, "CB_ZHRGRPMO");
-		addDimPair(cols, groups, tech, names, CB_ZINDTXT1, "CB_ZINDTXT1");
-		addDimPair(cols, groups, tech, names, CB_ZLIB_INDC, "CB_ZLIB_INDC");
-		addDimPair(cols, groups, tech, names, CB_ZLIB_INFS, "CB_ZLIB_INFS");
-		addDimPair(cols, groups, tech, names, CB_ZOBJEM, "CB_ZOBJEM");
-		addDimPair(cols, groups, tech, names, CB_ZORGUNIT, "CB_ZORGUNIT");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_COMM, "CB_ZPHD_COMM");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_DOG, "CB_ZPHD_DOG");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_GRSR, "CB_ZPHD_GRSR");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_IS, "CB_ZPHD_IS");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_KON, "CB_ZPHD_KON");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_NCH, "CB_ZPHD_NCH");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_NOP1, "CB_ZPHD_NOP1");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_PHD, "CB_ZPHD_PHD");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_PRIZ, "CB_ZPHD_PRIZ");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_SK, "CB_ZPHD_SK");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_SPR, "CB_ZPHD_SPR");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_SR, "CB_ZPHD_SR");
-		addDimPair(cols, groups, tech, names, CB_CALYEAR, "CB_CALYEAR");
-		addDimPair(cols, groups, tech, names, CB_DISPLAY_INFO_BY_STATUS, "CB_DISPLAY_INFO_BY_STATUS");
-		addDimPair(cols, groups, tech, names, CB_ZPHD_USL1, "CB_ZPHD_USL1");
-		addDimPair(cols, groups, tech, names, CB_ZPH_ESO2, "CB_ZPH_ESO2");
-		addDimPair(cols, groups, tech, names, CB_ZPH_OPLST, "CB_ZPH_OPLST");
-		addDimPair(cols, groups, tech, names, CB_ZPH_TEHK, "CB_ZPH_TEHK");
-		addDimPair(cols, groups, tech, names, CB_ZPH_USR2, "CB_ZPH_USR2");
-		addDimPair(cols, groups, tech, names, CB_ZPILOT, "CB_ZPILOT");
-		addDimPair(cols, groups, tech, names, CB_ZPKR_SUBP, "CB_ZPKR_SUBP");
-		addDimPair(cols, groups, tech, names, CB_ZSHIFR, "CB_ZSHIFR");
-		addDimPair(cols, groups, tech, names, CB_ZSIU_FLD, "CB_ZSIU_FLD");
-		addDimPair(cols, groups, tech, names, CB_ZSIU_TY, "CB_ZSIU_TY");
-		addDimPair(cols, groups, tech, names, CB_ZSKV_KUST, "CB_ZSKV_KUST");
-		addDimPair(cols, groups, tech, names, CB_ZSKV_ST, "CB_ZSKV_ST");
-		addDimPair(cols, groups, tech, names, CB_ZUCVOLTTR, "CB_ZUCVOLTTR");
-		addDimPair(cols, groups, tech, names, CB_Z_CL_NAPR, "CB_Z_CL_NAPR");
-		addDimPair(cols, groups, tech, names, CB_Z_SKV_GEO, "CB_Z_SKV_GEO");
-		addDimPair(cols, groups, tech, names, CB_JANUARY, "CB_JANUARY");
-		addDimPair(cols, groups, tech, names, CB_FEBRUARY, "CB_FEBRUARY");
-		addDimPair(cols, groups, tech, names, CB_MARCH, "CB_MARCH");
-		addDimPair(cols, groups, tech, names, CB_APRIL, "CB_APRIL");
-		addDimPair(cols, groups, tech, names, CB_MAY, "CB_MAY");
-		addDimPair(cols, groups, tech, names, CB_JUNE, "CB_JUNE");
-		addDimPair(cols, groups, tech, names, CB_JULY, "CB_JULY");
-		addDimPair(cols, groups, tech, names, CB_AUGUST, "CB_AUGUST");
-		addDimPair(cols, groups, tech, names, CB_SEPTEMBER, "CB_SEPTEMBER");
-		addDimPair(cols, groups, tech, names, CB_OCTOBER, "CB_OCTOBER");
-		addDimPair(cols, groups, tech, names, CB_DECEMBER, "CB_DECEMBER");
-		addDimPair(cols, groups, tech, names, CB_FIRST_QUARTER, "CB_FIRST_QUARTER");
-		addDimPair(cols, groups, tech, names, CB_SECOND_QUARTER, "CB_SECOND_QUARTER");
-		addDimPair(cols, groups, tech, names, CB_FOURTH_QUARTER, "CB_FOURTH_QUARTER");
-		addDimPair(cols, groups, tech, names, CB_SIX_MONTH, "CB_SIX_MONTH");
-		addDimPair(cols, groups, tech, names, CB_NINE_MONTH, "CB_NINE_MONTH");
-		addDimPair(cols, groups, tech, names, CB_YEAR, "CB_YEAR");
+		addDimPair(cols, groups, tech, CB_ACTTYPE, "CB_ACTTYPE");
+		addDimPair(cols, groups, tech, CB_ACT_UNIT, "CB_ACT_UNIT");
+		addDimPair(cols, groups, tech, CB_COSTCENTER, "CB_COSTCENTER");
+		addDimPair(cols, groups, tech, CB_MATERIAL, "CB_MATERIAL");
+		addDimPair(cols, groups, tech, CB_PERIOD_TYPE, "CB_PERIOD_TYPE");
+		addDimPair(cols, groups, tech, CB_PLANT, "CB_PLANT");
+		addDimPair(cols, groups, tech, CB_POSID, "CB_POSID");
+		addDimPair(cols, groups, tech, CB_PROFIT_CTR, "CB_PROFIT_CTR");
+		addDimPair(cols, groups, tech, CB_SOLD_TO, "CB_SOLD_TO");
+		addDimPair(cols, groups, tech, CB_UCVOLTLEVL, "CB_UCVOLTLEVL");
+		addDimPair(cols, groups, tech, CB_VENDOR, "CB_VENDOR");
+		addDimPair(cols, groups, tech, CB_ZAVIATYPE, "CB_ZAVIATYPE");
+		addDimPair(cols, groups, tech, CB_ZBUR_AREA, "CB_ZBUR_AREA");
+		addDimPair(cols, groups, tech, CB_ZBUR_BEG, "CB_ZBUR_BEG");
+		addDimPair(cols, groups, tech, CB_ZBUR_END, "CB_ZBUR_END");
+		addDimPair(cols, groups, tech, CB_ZBUR_LU, "CB_ZBUR_LU");
+		addDimPair(cols, groups, tech, CB_ZBUR_PLST, "CB_ZBUR_PLST");
+		addDimPair(cols, groups, tech, CB_ZDEBITOR, "CB_ZDEBITOR");
+		addDimPair(cols, groups, tech, CB_ZDOGLINK, "CB_ZDOGLINK");
+		addDimPair(cols, groups, tech, CB_ZEQUI, "CB_ZEQUI");
+		addDimPair(cols, groups, tech, CB_ZFUNC_LOC, "CB_ZFUNC_LOC");
+		addDimPair(cols, groups, tech, CB_ZGAZ_TYPE, "CB_ZGAZ_TYPE");
+		addDimPair(cols, groups, tech, CB_ZGEN_POD, "CB_ZGEN_POD");
+		addDimPair(cols, groups, tech, CB_ZGEN_ZAK, "CB_ZGEN_ZAK");
+		addDimPair(cols, groups, tech, CB_ZHRGRPMO, "CB_ZHRGRPMO");
+		addDimPair(cols, groups, tech, CB_ZINDTXT1, "CB_ZINDTXT1");
+		addDimPair(cols, groups, tech, CB_ZLIB_INDC, "CB_ZLIB_INDC");
+		addDimPair(cols, groups, tech, CB_ZLIB_INFS, "CB_ZLIB_INFS");
+		addDimPair(cols, groups, tech, CB_ZOBJEM, "CB_ZOBJEM");
+		addDimPair(cols, groups, tech, CB_ZORGUNIT, "CB_ZORGUNIT");
+		addDimPair(cols, groups, tech, CB_ZPHD_COMM, "CB_ZPHD_COMM");
+		addDimPair(cols, groups, tech, CB_ZPHD_DOG, "CB_ZPHD_DOG");
+		addDimPair(cols, groups, tech, CB_ZPHD_GRSR, "CB_ZPHD_GRSR");
+		addDimPair(cols, groups, tech, CB_ZPHD_IS, "CB_ZPHD_IS");
+		addDimPair(cols, groups, tech, CB_ZPHD_KON, "CB_ZPHD_KON");
+		addDimPair(cols, groups, tech, CB_ZPHD_NCH, "CB_ZPHD_NCH");
+		addDimPair(cols, groups, tech, CB_ZPHD_NOP1, "CB_ZPHD_NOP1");
+		addDimPair(cols, groups, tech, CB_ZPHD_PHD, "CB_ZPHD_PHD");
+		addDimPair(cols, groups, tech, CB_ZPHD_PRIZ, "CB_ZPHD_PRIZ");
+		addDimPair(cols, groups, tech, CB_ZPHD_SK, "CB_ZPHD_SK");
+		addDimPair(cols, groups, tech, CB_ZPHD_SPR, "CB_ZPHD_SPR");
+		addDimPair(cols, groups, tech, CB_ZPHD_SR, "CB_ZPHD_SR");
+		addDimPair(cols, groups, tech, CB_CALYEAR, "CB_CALYEAR");
+		addDimPair(cols, groups, tech, CB_DISPLAY_INFO_BY_STATUS, "CB_DISPLAY_INFO_BY_STATUS");
+		addDimPair(cols, groups, tech, CB_ZPHD_USL1, "CB_ZPHD_USL1");
+		addDimPair(cols, groups, tech, CB_ZPH_ESO2, "CB_ZPH_ESO2");
+		addDimPair(cols, groups, tech, CB_ZPH_OPLST, "CB_ZPH_OPLST");
+		addDimPair(cols, groups, tech, CB_ZPH_TEHK, "CB_ZPH_TEHK");
+		addDimPair(cols, groups, tech, CB_ZPH_USR2, "CB_ZPH_USR2");
+		addDimPair(cols, groups, tech, CB_ZPILOT, "CB_ZPILOT");
+		addDimPair(cols, groups, tech, CB_ZPKR_SUBP, "CB_ZPKR_SUBP");
+		addDimPair(cols, groups, tech, CB_ZSHIFR, "CB_ZSHIFR");
+		addDimPair(cols, groups, tech, CB_ZSIU_FLD, "CB_ZSIU_FLD");
+		addDimPair(cols, groups, tech, CB_ZSIU_TY, "CB_ZSIU_TY");
+		addDimPair(cols, groups, tech, CB_ZSKV_KUST, "CB_ZSKV_KUST");
+		addDimPair(cols, groups, tech, CB_ZSKV_ST, "CB_ZSKV_ST");
+		addDimPair(cols, groups, tech, CB_ZUCVOLTTR, "CB_ZUCVOLTTR");
+		addDimPair(cols, groups, tech, CB_Z_CL_NAPR, "CB_Z_CL_NAPR");
+		addDimPair(cols, groups, tech, CB_Z_SKV_GEO, "CB_Z_SKV_GEO");
+		addDimPair(cols, groups, tech, CB_JANUARY, "CB_JANUARY");
+		addDimPair(cols, groups, tech, CB_FEBRUARY, "CB_FEBRUARY");
+		addDimPair(cols, groups, tech, CB_MARCH, "CB_MARCH");
+		addDimPair(cols, groups, tech, CB_APRIL, "CB_APRIL");
+		addDimPair(cols, groups, tech, CB_MAY, "CB_MAY");
+		addDimPair(cols, groups, tech, CB_JUNE, "CB_JUNE");
+		addDimPair(cols, groups, tech, CB_JULY, "CB_JULY");
+		addDimPair(cols, groups, tech, CB_AUGUST, "CB_AUGUST");
+		addDimPair(cols, groups, tech, CB_SEPTEMBER, "CB_SEPTEMBER");
+		addDimPair(cols, groups, tech, CB_OCTOBER, "CB_OCTOBER");
+		addDimPair(cols, groups, tech, CB_DECEMBER, "CB_DECEMBER");
+		addDimPair(cols, groups, tech, CB_FIRST_QUARTER, "CB_FIRST_QUARTER");
+		addDimPair(cols, groups, tech, CB_SECOND_QUARTER, "CB_SECOND_QUARTER");
+		addDimPair(cols, groups, tech, CB_FOURTH_QUARTER, "CB_FOURTH_QUARTER");
+		addDimPair(cols, groups, tech, CB_SIX_MONTH, "CB_SIX_MONTH");
+		addDimPair(cols, groups, tech, CB_NINE_MONTH, "CB_NINE_MONTH");
+		addDimPair(cols, groups, tech, CB_YEAR, "CB_YEAR");
 	End Sub fillColumns;
 
 
