@@ -3116,6 +3116,63 @@ End Sub setField;
 	End Function countRows;
 
 	/// <summary>Показывает в TextArea1 количество найденных строк и ссылку на отчёт</summary>
+
+	/// <summary>Отладочный текст отметки одного измерения (для TextArea1)</summary>
+	Function selectionDebugText(paramId: String; combo: IWebDimensionCombo): String;
+	Begin
+		If IsNull(combo) Then
+			Return "";
+		End If;
+		Try
+			If IsNull(combo.Selection) Then
+				Return "";
+			End If;
+			If combo.Selection.SelectedCount = 0 Then
+				Return "";
+			End If;
+			Return paramId + " [" + combo.Selection.SelectedCount.ToString + "]: " + combo.Selection.ToString + C_CRLF;
+		Except On E: Exception Do
+			Return paramId + ": ошибка чтения отметки (" + E.Message + ")" + C_CRLF;
+		End Try;
+	End Function selectionDebugText;
+
+	/// <summary>Отладочный текст отметок всех фильтров (для TextArea1)</summary>
+	Function selectionsDebugText: String;
+	Var
+		res: String;
+		i: Integer;
+		dimSel: IDimSelection;
+		arr: Array;
+	Begin
+		res := "";
+		Try
+		res := res + selectionDebugText("PLANT", D_PLANT);
+		res := res + selectionDebugText("CALYEAR", D_CALYEAR);
+		res := res + selectionDebugText("ZLIB_INDC", D_ZLIB_INDC);
+		res := res + selectionDebugText("ZPHD_STAT", D_ZPHD_STAT);
+		res := res + selectionDebugText("ZTYPEIND", D_ZTYPEIND);
+		res := res + selectionDebugText("VENDOR", D_VENDOR);
+		res := res + selectionDebugText("SOLD_TO", D_SOLD_TO);
+		res := res + selectionDebugText("ZHRGRPMO", D_ZHRGRPMO);
+		res := res + selectionDebugText("PROFIT_CTR", D_PROFIT_CTR);
+		res := res + selectionDebugText("COSTCENTER", D_COSTCENTER);
+		res := res + selectionDebugText("ZORGUNIT", D_ZORGUNIT);
+		res := res + selectionDebugText("ZPH_USR2", D_ZPH_USR2);
+		res := res + selectionDebugText("ACTTYPE", D_ACTTYPE);
+		res := res + selectionDebugText("ZEQUI", D_ZEQUI);
+		res := res + selectionDebugText("ZCLSVOBOR", D_ZCLSVOBOR);
+		res := res + selectionDebugText("MATERIAL", D_MATERIAL);
+		res := res + selectionDebugText("ZFUNC_LOC", D_ZFUNC_LOC);
+		res := res + selectionDebugText("ZSIU_FLD", D_ZSIU_FLD);
+		res := res + selectionDebugText("POSID", D_POSID);
+		res := res + selectionDebugText("ZLIB_INFS", D_ZLIB_INFS);
+		res := res + selectionDebugText("PERIOD_TYPE", D_PERIOD_TYPE);
+		Except On E: Exception Do
+			Return res + "ошибка чтения отметок: " + E.Message + C_CRLF;
+		End Try;
+		Return res;
+	End Function selectionsDebugText;
+
 	Sub showFound(sql: String);
 	Var
 		text: String;
@@ -3128,7 +3185,8 @@ End Sub setField;
 			text := "Строк в результате: " + cnt.ToString;
 		End If;
 		If Not IsNull(TextArea1) Then
-			TextArea1.Text := text + C_CRLF + Hyperlink.Action;
+			// отладка: отметки фильтров — в начале текста (потом уберём)
+			TextArea1.Text := selectionsDebugText + text + C_CRLF + Hyperlink.Action;
 		End If;
 		Debug.WriteLine("[АнализТЭП/форма] " + text);
 	End Sub showFound;
