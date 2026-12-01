@@ -714,28 +714,51 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Sub D_ZCLSVOBOROnSelectionChange;
 
 	Sub D_MATERIALOnSelectionChange;
+	Var
+		dim: IDimInstance;
+		sel: IDimSelection;
+		attrs: IDimAttributesInstance;
+		attr: IDimAttributeInstance;
+		vals: Array Of Variant;
+		i, idx: Integer;
+		ok: Boolean;
 	Begin
-		UpdateOpenDefHlinkFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
-		Hyperlink.SetParamValueFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
-		// страховка: если по атрибуту MATERIAL значение не встало — подставляем ключи выбора
+		// Альтернативный способ получения отметки справочника материалов:
+		// значения атрибута MATERIAL берём напрямую из справочника по отметке комбо
+		ok := False;
 		Try
-			If IsNull(D_MATERIAL.Selection) Then
+			sel := D_MATERIAL.Selection;
+			If IsNull(sel) Or (sel.SelectedCount = 0) Then
+				Hyperlink.SetParamValue("MATERIAL", "");
 				Return;
 			End If;
-			If D_MATERIAL.Selection.SelectedCount = 0 Then
-				Return;
+			dim := MetabaseClass.Active.ItemByIdNamespace(C_NSI_RDSD_MATERIAL,
+				MetabaseClass.Active.GetObjectKeyById(C_NSI_NAMESPACE_ID)).Open(Null) As IDimInstance;
+			attrs := dim.Attributes;
+			attr := attrs.FindById("MATERIAL");
+			If IsNull(attr) Then
+				attr := attrs.FindById("CODE");
 			End If;
-			If String.Trim(Hyperlink.ParameterManager.Params.Item("MATERIAL") As String).IsEmpty Then
-				Hyperlink.SetParamValue("MATERIAL", D_MATERIAL.Selection.ToVariant);
-				Debug.WriteLine("[АнализТЭП/форма] MATERIAL: атрибут не сработал, взяты ключи выбора");
+			If IsNull(attr) Then
+				Debug.WriteLine("[АнализТЭП/форма] MATERIAL: атрибут MATERIAL/CODE в справочнике не найден");
+			Else
+				vals := New Variant[sel.SelectedCount];
+				For i := 0 To sel.SelectedCount - 1 Do
+					idx := sel.Element(i);
+					vals[i] := attr.Value(idx);
+				End For;
+				Hyperlink.SetParamValue("MATERIAL", vals);
+				ok := True;
+				logRecord(C_LOG_OP_FORM, True, "", "", "MATERIAL: значений из справочника — " + sel.SelectedCount.ToString);
 			End If;
 		Except On E: Exception Do
-			Try
-				Hyperlink.SetParamValue("MATERIAL", D_MATERIAL.Selection.ToVariant);
-			Except On E2: Exception Do
-				Debug.WriteLine("[АнализТЭП/форма] MATERIAL: " + E2.Message);
-			End Try;
+			Debug.WriteLine("[АнализТЭП/форма] MATERIAL (альтернативный способ): " + E.Message);
 		End Try;
+		If Not ok Then
+			// старый путь — через привязку атрибута в параметре
+			UpdateOpenDefHlinkFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
+			Hyperlink.SetParamValueFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
+		End If;
 	End Sub D_MATERIALOnSelectionChange;
 
 	Sub D_ZFUNC_LOCOnSelectionChange;
