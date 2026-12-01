@@ -336,7 +336,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_PARAM_P_SQL = "P_SQL";
 	Const C_PARAM_P_TECH = "P_TECH";   // технические имена столбцов (строка через |)
 	Const C_FILTER_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH";
-	Const C_LINK_PARAMS = "PLANT,CALYEAR,ZLIB_INDC,ZPHD_STAT,ZTYPEIND,VENDOR,SOLD_TO,ZHRGRPMO,PROFIT_CTR,COSTCENTER,ZORGUNIT,ZPH_USR2,ACTTYPE,ZEQUI,ZCLSVOBOR,MATERIAL,ZFUNC_LOC,ZSIU_FLD,POSID,ZLIB_INFS,PERIOD_TYPE,ZPHD_DOG,ZPHD_USL1,ZDEBITOR,ZPH_ESO2,ZPHD_SK,UCVOLTLEVL,ZUCVOLTTR,Z_CL_NAPR,ZSIU_TY,ZDOGLINK,ZBUR_LU,ZBUR_AREA,ZSKV_KUST,Z_SKV_GEO,ZBUR_PLST,ZPH_TEHK,ZPH_OPLST,ZPILOT,ZSKV_ST,ZGEN_POD,ZGEN_ZAK,ZSHIFR,ZOBJEM,ZPHD_SR,ZPHD_GRSR,ZGAZ_TYPE,ZAVIATYPE,ZPHD_SPR,ZINDTXT1,ZBUR_BEG,ZPHD_COMM,ZPHD_NCH,ZBUR_END,ZPKR_SUBP";
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
 	// ВРЕМЕННО: True — не ограничивать выбор СП по BUS_AREA пользователя (для отладки)
 	Const C_IGNORE_PLANT_RIGHTS = True;
@@ -386,7 +385,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// --- «Поля для вывода»: таблицы соответствия «имя чек-бокса -> идентификатор поля отчёта» ---
 	// Текст последней ошибки (диагностика: показывается в TextArea1)	
 	_lastError: String;
-	extraPeriods: StringList;
 	extraConds: StringList;
 	_sqlExtraFields: String;
 	_sqlSqlLength: Integer;
@@ -394,10 +392,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	_sqlTech: String;
 	_sqlExtraTech: String;
 	_analyticTech: String;
-	_sqlNames: String;
-	_analyticNames: String;
-	_sqlExtraCaptions: String;
-	_sqlExtraNames: String;
 	_sqlStatus: String;
 		extraCaptions: StringList;
 	extraYtdPeriods: StringList;
@@ -407,7 +401,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	extraCorrConds: StringList;
 	extraCorrCaptions: StringList;
 	_fieldIds: IHashtable;
-	_codeIds: IHashtable;
 	
 	/// <summary>
 	/// 	Гиперссылка
@@ -714,51 +707,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Sub D_ZCLSVOBOROnSelectionChange;
 
 	Sub D_MATERIALOnSelectionChange;
-	Var
-		dim: IDimInstance;
-		sel: IDimSelection;
-		attrs: IDimAttributesInstance;
-		attr: IDimAttributeInstance;
-		vals: Array Of Variant;
-		i, idx: Integer;
-		ok: Boolean;
 	Begin
-		// Альтернативный способ получения отметки справочника материалов:
-		// значения атрибута MATERIAL берём напрямую из справочника по отметке комбо
-		ok := False;
-		Try
-			sel := D_MATERIAL.Selection;
-			If IsNull(sel) Or (sel.SelectedCount = 0) Then
-				Hyperlink.SetParamValue("MATERIAL", "");
-				Return;
-			End If;
-			dim := MetabaseClass.Active.ItemByIdNamespace(C_NSI_RDSD_MATERIAL,
-				MetabaseClass.Active.GetObjectKeyById(C_NSI_NAMESPACE_ID)).Open(Null) As IDimInstance;
-			attrs := dim.Attributes;
-			attr := attrs.FindById("MATERIAL");
-			If IsNull(attr) Then
-				attr := attrs.FindById("CODE");
-			End If;
-			If IsNull(attr) Then
-				Debug.WriteLine("[АнализТЭП/форма] MATERIAL: атрибут MATERIAL/CODE в справочнике не найден");
-			Else
-				vals := New Variant[sel.SelectedCount];
-				For i := 0 To sel.SelectedCount - 1 Do
-					idx := sel.Element(i);
-					vals[i] := attr.Value(idx);
-				End For;
-				Hyperlink.SetParamValue("MATERIAL", vals);
-				ok := True;
-				logRecord(C_LOG_OP_FORM, True, "", "", "MATERIAL: значений из справочника — " + sel.SelectedCount.ToString);
-			End If;
-		Except On E: Exception Do
-			Debug.WriteLine("[АнализТЭП/форма] MATERIAL (альтернативный способ): " + E.Message);
-		End Try;
-		If Not ok Then
-			// старый путь — через привязку атрибута в параметре
-			UpdateOpenDefHlinkFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
-			Hyperlink.SetParamValueFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
-		End If;
+		UpdateOpenDefHlinkFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
+		Hyperlink.SetParamValueFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
 	End Sub D_MATERIALOnSelectionChange;
 
 	Sub D_ZFUNC_LOCOnSelectionChange;
@@ -1485,7 +1436,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			Return;
 		End If;
 		_fieldIds := New Hashtable.Create;
-		_codeIds := New Hashtable.Create;
 		// --- подтверждённые поля (контролы используются в исходном модуле) ---
 		_fieldIds.Add("CB_ACTTYPE", "ACTTYPE");
 		_fieldIds.Add("CB_ACT_UNIT", "ACT_UNIT");
@@ -1585,10 +1535,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		// --- Идентификаторы полей-кодов для режима «Выводить коды аналитик»
 		// (ТТ, лист «Вывод полей в отчете», колонка «Поле» при «Выводить код = да»).
 		// Ключ — основной идентификатор поля; указываются только те, где код отличается от него.
-		_codeIds.Add("PLANT", "PLANT");
-		_codeIds.Add("SOLD_TO", "SOLD_TO");
-		_codeIds.Add("ZPH_USR2", "ZPH_USR2");
-		_codeIds.Add("PERIOD_TYPE", "PERIOD_TYPE");
 	End Sub InitOutputFieldIds;
 	
 	/// <summary>Показ ошибки на форме: TextArea1 виден пользователю, исключение не всплывает</summary>
@@ -1921,7 +1867,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			Return;
 		End If;
 		// номер периода нужен для фильтрации строк генератора, cond/caption — для запасного пути
-		extraPeriods.Add(periodNum.ToString);
 		extraConds.Add(cond);
 		extraCaptions.Add(caption);
 	End Sub addPeriodIfChecked;
@@ -1972,9 +1917,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If IsNull(extraCaptions) Then
 			extraCaptions := New StringList.Create;
 		End If;
-		If IsNull(extraPeriods) Then
-			extraPeriods := New StringList.Create;
-		End If;
 		If IsNull(extraYtdConds) Then
 			extraYtdConds := New StringList.Create;
 		End If;
@@ -1993,7 +1935,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If IsNull(extraCorrPeriods) Then
 			extraCorrPeriods := New StringList.Create;
 		End If;
-		extraPeriods.Clear;
 		extraConds.Clear;
 		extraCaptions.Clear;
 		extraYtdPeriods.Clear;
@@ -2067,7 +2008,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		addCorrPeriodIfChecked(CB_YEAR_CORR, 19, "period IN (19)", "Год");
 		// защита от пустого параметра: хотя бы один период
 		If extraConds.Count = 0 Then
-			extraPeriods.Add("19");
 			extraConds.Add("period IN (19)");
 			extraCaptions.Add("Год");
 		End If;
@@ -2087,8 +2027,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		// строки для сборки текста SQL (новая схема — параметры запроса больше не используются)
 		_sqlExtraFields := listTextSep(exprs, ", ");
 		_sqlExtraTech := listTextSep(techs, "|");
-		_sqlExtraCaptions := String.Replace(listTextSep(names, "|"), """", "");
-		_sqlExtraNames := listTextSep(names, ", ");
 		If hasStatus Then
 			_sqlStatus := "1"; Else _sqlStatus := "0";
 		End If;
@@ -2308,47 +2246,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 	End Sub setParamOrRemove;
 	
-	/// <summary>
-	/// 	Массив идентификаторов выбранных аналитик в НИЖНЕМ регистре. В таком виде значения
-	/// 	подставляются в текст запроса QRY_PHD_MULT_DATA_COPY1 (параметр ANALYTIC_SET, тип «массив»):
-	/// 	запрос строит список колонок по этому параметру, поэтому невыбранные поля в отчёт не попадают.
-	/// 	Периоды (ZSIU_INDV_*) в массив не входят — это не аналитики запроса, а фиксированные колонки отчёта.
-	/// 	Возвращает Null, если аналитик не выбрано ни одной (пустой SELECT недопустим).
-	/// </summary>
-	Function analyticSetArray: Array Of String;
-	Var
-		arr: Array Of String;
-		fieldId: String;
-		i, count: Integer;
-	Begin
-		If IsNull(fieldList) Then
-			Return New String[0];
-		End If;
-		count := 0;
-		For i := 0 To fieldList.Count - 1 Do
-			fieldId := fieldList.Item(i) As String;
-			If Not fieldId.StartsWith("ZSIU_INDV_") Then
-				If Not String.Contains(C_EXCLUDE_ANALYTICS, "," + fieldId + ",") Then
-					count := count + 1;
-				End If;
-			End If;
-		End For;
-		If count = 0 Then
-			Return New String[0];
-		End If;
-		arr := New String[count];
-		count := 0;
-		For i := 0 To fieldList.Count - 1 Do
-			fieldId := fieldList.Item(i) As String;
-			If Not fieldId.StartsWith("ZSIU_INDV_") Then
-				If Not String.Contains(C_EXCLUDE_ANALYTICS, "," + fieldId + ",") Then
-					arr[count] := String.ToLower(fieldId);
-					count := count + 1;
-				End If;
-			End If;
-		End For;
-		Return arr;
-	End Function analyticSetArray;
 		/// <summary>Состояния чек-боксов «Поля для вывода» по умолчанию (ТТ, лист «СЭ - поля для вывода»)</summary>
 	Sub initOutputDefaults;
 	Begin
@@ -2582,7 +2479,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		sqlLines: Array Of String;
 		cols, groups, techs, captions: StringList;
 		refsTech: String;
-		refsNames, extraCaps: String;
+		extraCaps: String;
 		srcD, srcNames, fld, expr, joins, alias, formsCte: String;
 		usedAliases: StringList;
 		keptLines: StringList;
@@ -2684,7 +2581,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			addDim(cols, groups, techs, captions, "plant", "СП");
 		End If;
 		_analyticTech := listTextSep(techs, "|");
-		_analyticNames := listTextSep(captions, "|");
 		// оптимизация: в src выбираем только колонки, используемые далее
 		srcD := "";
 		srcNames := "";
@@ -2739,41 +2635,22 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If _sqlExtraFields.IsEmpty Then
 			_sqlExtraFields := "1 AS ""Нет данных""";
 		End If;
-		If _sqlExtraNames.IsEmpty Then
-			_sqlExtraNames := """Нет данных""";
-		End If;
 		sql := String.Replace(sql, ":EXTRA_FIELDS", _sqlExtraFields);
-		sql := String.Replace(sql, ":EXTRA_NAMES", _sqlExtraNames);
 		// Справочные колонки — по чек-боксам «Вид деятельности» и «Формы ТЭП СНГ»
 		refCols := "";
 		refsTech := "";
-		refsNames := "";
 		If (Not IsNull(CB_ACTIVITY_TYPE)) And CB_ACTIVITY_TYPE.Checked Then
 			refsTech := refsTech + "|ACTVTS";
-			refsNames := refsNames + "|Код вида деятельности";
 			refCols := refCols + "        (SELECT t.ACTVTS FROM " + nsiTable(C_NSI_RDSD_INDS) + " t WHERE t.CODE = v.zlib_indc AND now() BETWEEN t.DATE_FROM AND t.DATE_TO LIMIT 1) AS ""Код вида деятельности""," + C_CRLF;
 			refsTech := refsTech + "|SNAME";
-			refsNames := refsNames + "|Наименование вида деятельности";
 			refCols := refCols + "        (SELECT t.SNAME FROM " + nsiTable(C_NSI_RDSD_INDS) + " t WHERE t.CODE = v.zlib_indc AND now() BETWEEN t.DATE_FROM AND t.DATE_TO LIMIT 1) AS ""Наименование вида деятельности""," + C_CRLF;
 		End If;
 		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
 			refsTech := refsTech + "|forms_text";
-			refsNames := refsNames + "|Формы ТЭП СНГ";
 			refCols := refCols + "        (SELECT f.forms_text FROM Forms_Agg f WHERE f.ZLIB_INDC = v.zlib_indc AND f.GJAHR = v.calyear AND f.PLANT = v.plant LIMIT 1) AS ""Формы ТЭП СНГ""," + C_CRLF;
 		End If;
 		sql := String.Replace(sql, ":REF_COLUMNS", refCols);
 
-		// Наименования всех столбцов результата (вторая строка листа)
-		_sqlNames := _analyticNames;
-		If Not refsNames.IsEmpty Then
-			_sqlNames := _sqlNames + refsNames;
-		End If;
-		If Not _sqlExtraCaptions.IsEmpty Then
-			If Not _sqlNames.IsEmpty Then
-				_sqlNames := _sqlNames + "|";
-			End If;
-			_sqlNames := _sqlNames + _sqlExtraCaptions;
-		End If;
 
 		// Технические имена всех столбцов результата (для первой строки листа в отчёте)
 		// порядок: аналитики | справочные | динамические
@@ -2837,86 +2714,11 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// 	формирует ссылку (по кнопке, а не на каждое изменение).
 	/// </summary>
 
-	/// <summary>
-	/// 	Универсально: значение параметра берётся из отметки комбо по атрибуту справочника.
-	/// 	Не зависит от привязки атрибута в обработчике OnSelectionChange.
-	/// </summary>
-	Function setParamFromCombo(paramId: String; combo: IWebDimensionCombo; attrId: String): Boolean;
-	Var
-		dim: IDimInstance;
-		sel: IDimSelection;
-		attrs: IDimAttributesInstance;
-		attr: IDimAttributeInstance;
-		vals: Array Of Variant;
-		i, idx: Integer;
-	Begin
-		If IsNull(combo) Then
-			Return False;
-		End If;
-		sel := combo.Selection;
-		If IsNull(sel) Then
-			Return False;
-		End If;
-		If sel.SelectedCount = 0 Then
-			Hyperlink.SetParamValue(paramId, "");
-			Return True;
-		End If;
-		dim := combo.DimInstance;
-		If IsNull(dim) Then
-			Return False;
-		End If;
-		attrs := dim.Attributes;
-		attr := attrs.FindById(attrId);
-		If IsNull(attr) Then
-			Debug.WriteLine("[АнализТЭП/форма] " + paramId + ": атрибут " + attrId + " не найден");
-			Return False;
-		End If;
-		vals := New Variant[sel.SelectedCount];
-		For i := 0 To sel.SelectedCount - 1 Do
-			idx := sel.Element(i);
-			vals[i] := attr.Value(idx);
-		End For;
-		Hyperlink.SetParamValue(paramId, vals);
-		Return True;
-	End Function setParamFromCombo;
 
-	/// <summary>Синхронизация всех фильтров из отметок комбо перед построением запроса</summary>
-	Sub syncFilterParams;
-	Begin
-		Try
-			setParamFromCombo("PLANT", D_PLANT, "CODE");
-			setParamFromCombo("CALYEAR", D_CALYEAR, "NAME");
-			setParamFromCombo("ZLIB_INDC", D_ZLIB_INDC, "CODE");
-			setParamFromCombo("ZPHD_STAT", D_ZPHD_STAT, "ZPHD_STAT");
-			setParamFromCombo("ZTYPEIND", D_ZTYPEIND, "ID");
-			setParamFromCombo("VENDOR", D_VENDOR, "VENDOR");
-			setParamFromCombo("SOLD_TO", D_SOLD_TO, "CODE");
-			setParamFromCombo("ZHRGRPMO", D_ZHRGRPMO, "ZHRGRPMO");
-			setParamFromCombo("PROFIT_CTR", D_PROFIT_CTR, "PROFIT_CTR");
-			setParamFromCombo("COSTCENTER", D_COSTCENTER, "COSTCENTER");
-			setParamFromCombo("ZORGUNIT", D_ZORGUNIT, "ZORGU");
-			setParamFromCombo("ZPH_USR2", D_ZPH_USR2, "ZPH_USR2");
-			setParamFromCombo("ACTTYPE", D_ACTTYPE, "ACTTYPE");
-			setParamFromCombo("ZEQUI", D_ZEQUI, "ZEQUI");
-			setParamFromCombo("ZCLSVOBOR", D_ZCLSVOBOR, "ZCLSVOBOR");
-			If Not setParamFromCombo("MATERIAL", D_MATERIAL, "MATERIAL") Then
-				setParamFromCombo("MATERIAL", D_MATERIAL, "CODE");
-			End If;
-			setParamFromCombo("ZFUNC_LOC", D_ZFUNC_LOC, "ZFUNC_LOC");
-			setParamFromCombo("ZSIU_FLD", D_ZSIU_FLD, "ZSIU_FLD");
-			setParamFromCombo("POSID", D_POSID, "POSID");
-			setParamFromCombo("PERIOD_TYPE", D_PERIOD_TYPE, "ID");
-			logRecord(C_LOG_OP_FORM, True, "", "", "фильтры синхронизированы из отметок комбо");
-		Except On E: Exception Do
-			Debug.WriteLine("[АнализТЭП/форма] syncFilterParams: " + E.Message);
-		End Try;
-	End Sub syncFilterParams;
 
 	Sub applyAll;
 	Begin
 		Try
-			// параметры фильтров берём прямо из отметок комбо (не зависим от OnSelectionChange)
-			syncFilterParams;
 			RefreshFieldList;
 			SafeGenerate;
 		Except On E: Exception Do
@@ -3195,61 +2997,7 @@ End Sub setField;
 
 	/// <summary>Показывает в TextArea1 количество найденных строк и ссылку на отчёт</summary>
 
-	/// <summary>Отладочный текст отметки одного измерения (для TextArea1)</summary>
-	Function selectionDebugText(paramId: String; combo: IWebDimensionCombo): String;
-	Begin
-		If IsNull(combo) Then
-			Return "";
-		End If;
-		Try
-			If IsNull(combo.Selection) Then
-				Return "";
-			End If;
-			If combo.Selection.SelectedCount = 0 Then
-				Return "";
-			End If;
-			Return paramId + " [" + combo.Selection.SelectedCount.ToString + "]: " + combo.Selection.ToString + C_CRLF;
-		Except On E: Exception Do
-			Return paramId + ": ошибка чтения отметки (" + E.Message + ")" + C_CRLF;
-		End Try;
-	End Function selectionDebugText;
 
-	/// <summary>Отладочный текст отметок всех фильтров (для TextArea1)</summary>
-	Function selectionsDebugText: String;
-	Var
-		res: String;
-		i: Integer;
-		dimSel: IDimSelection;
-		arr: Array;
-	Begin
-		res := "";
-		Try
-		res := res + selectionDebugText("PLANT", D_PLANT);
-		res := res + selectionDebugText("CALYEAR", D_CALYEAR);
-		res := res + selectionDebugText("ZLIB_INDC", D_ZLIB_INDC);
-		res := res + selectionDebugText("ZPHD_STAT", D_ZPHD_STAT);
-		res := res + selectionDebugText("ZTYPEIND", D_ZTYPEIND);
-		res := res + selectionDebugText("VENDOR", D_VENDOR);
-		res := res + selectionDebugText("SOLD_TO", D_SOLD_TO);
-		res := res + selectionDebugText("ZHRGRPMO", D_ZHRGRPMO);
-		res := res + selectionDebugText("PROFIT_CTR", D_PROFIT_CTR);
-		res := res + selectionDebugText("COSTCENTER", D_COSTCENTER);
-		res := res + selectionDebugText("ZORGUNIT", D_ZORGUNIT);
-		res := res + selectionDebugText("ZPH_USR2", D_ZPH_USR2);
-		res := res + selectionDebugText("ACTTYPE", D_ACTTYPE);
-		res := res + selectionDebugText("ZEQUI", D_ZEQUI);
-		res := res + selectionDebugText("ZCLSVOBOR", D_ZCLSVOBOR);
-		res := res + selectionDebugText("MATERIAL", D_MATERIAL);
-		res := res + selectionDebugText("ZFUNC_LOC", D_ZFUNC_LOC);
-		res := res + selectionDebugText("ZSIU_FLD", D_ZSIU_FLD);
-		res := res + selectionDebugText("POSID", D_POSID);
-		res := res + selectionDebugText("ZLIB_INFS", D_ZLIB_INFS);
-		res := res + selectionDebugText("PERIOD_TYPE", D_PERIOD_TYPE);
-		Except On E: Exception Do
-			Return res + "ошибка чтения отметок: " + E.Message + C_CRLF;
-		End Try;
-		Return res;
-	End Function selectionsDebugText;
 
 	Sub showFound(sql: String);
 	Var
@@ -3263,8 +3011,7 @@ End Sub setField;
 			text := "Строк в результате: " + cnt.ToString;
 		End If;
 		If Not IsNull(TextArea1) Then
-			// отладка: отметки фильтров — в начале текста (потом уберём)
-			TextArea1.Text := selectionsDebugText + text + C_CRLF + Hyperlink.Action;
+			TextArea1.Text := text + C_CRLF + Hyperlink.Action;
 		End If;
 		Debug.WriteLine("[АнализТЭП/форма] " + text);
 	End Sub showFound;
