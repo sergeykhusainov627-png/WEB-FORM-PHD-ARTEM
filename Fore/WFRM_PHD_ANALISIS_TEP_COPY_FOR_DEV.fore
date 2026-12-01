@@ -255,6 +255,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// карта «параметр фильтра = комбо»
 		
 	_comboMap: IHashtable;
+		
 	
 	// Значения с основных справочников
 	// Значения с раздела "Основные данные"
@@ -807,12 +808,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Sub logLong;
 	
 	/// <summary>Текст ошибки с модулем/формой и номером строки (e.Source, e.Line)</summary>
+	/// <summary>Текст ошибки для журнала (на базе errText)</summary>
 	Function logErrText(E: Exception): String;
 	Begin
-		If IsNull(E) Then
-			Return "ОШИБКА без описания";
-		End If;
-		Return "ОШИБКА: " + E.Message + " [модуль: " + E.Source + ", строка: " + E.Line.ToString + "]";
+		Return "ОШИБКА: " + errText(E);
 	End Function logErrText;
 	
 	/// <summary>Обрезает текст до длины поля журнала</summary>
@@ -1664,6 +1663,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Function comboByParam;
 
 	/// <summary>Атрибут отметки для параметра фильтра</summary>
+	/// <summary>Атрибут отметки для параметра фильтра</summary>
 	Function paramAttr(paramId: String): String;
 	Var
 		defs: Array Of String;
@@ -1679,6 +1679,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End For;
 		Return "";
 	End Function paramAttr;
+
+
 
 	/// <summary>Значения параметра фильтра из отметки комбо</summary>
 	Function paramValues(paramId: String): Variant;
@@ -1795,7 +1797,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Function buildSql: String;
 	Var
-		sql, text, tempId, tempText, refCols: String;
+		sql, tempId, tempText, refCols: String;
 		sqlLines: Array Of String;
 		defs, parts: Array Of String;
 		entry: String;
@@ -1805,7 +1807,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		usedAliases: StringList;
 		keptLines: StringList;
 		pos, leftParamCount, i2: Integer;
-		arrNames: Array Of String;
 		params: IHashtable;
 		i: Integer;
 	Begin
@@ -2037,10 +2038,14 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 
-Function errText(E: Exception): String;
-Begin
-	Return E.Message + " [" + E.Source + ", строка " + E.Line.ToString + "]";
-End Function errText;
+	/// <summary>Текст ошибки: сообщение + источник + строка</summary>
+	Function errText(E: Exception): String;
+	Begin
+		If IsNull(E) Then
+			Return "ОШИБКА без описания";
+		End If;
+		Return E.Message + " [" + E.Source + ", строка " + E.Line.ToString + "]";
+	End Function errText;
 
 Sub setField(cb: IWebCheckBox; checked: Boolean);
 Begin
