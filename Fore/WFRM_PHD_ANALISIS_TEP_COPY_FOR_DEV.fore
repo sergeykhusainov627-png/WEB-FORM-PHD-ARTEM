@@ -244,6 +244,13 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		
 	MB: IMETABASE;
 	hlink: ITabHyperlink;
+
+		
+	// кэш карт для nameColumnExpr / dictJoinText
+		
+	_nameExprs: IHashtable;
+		
+	_joinTexts: IHashtable;
 	
 	// Значения с основных справочников
 	p_calyear: Variant;
@@ -561,30 +568,23 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub D_CALYEAROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("CALYEAR", D_CALYEAR.Selection, "NAME");
-		Hyperlink.SetParamValueFromSelection("CALYEAR", D_CALYEAR.Selection, "NAME");
-		
+		selChanged("CALYEAR", D_CALYEAR, "NAME");
 	End Sub D_CALYEAROnSelectionChange;
 
-	Sub D_PLANTOnSelectionChange;
-		
+
+	/// <summary>Общий обработчик смены отметки: отметка -> параметр гиперссылки и отчёта</summary>
+	Sub selChanged(paramId: String; combo: IWebDimensionCombo; attrId: String);
 	Begin
-		
-		
-		//tst := D_PLANT.Selection.AttributeToVariant(D_PLANT.DimInstance.Attributes.FindById("CODE").Attribute); // Извлелечение данных из отметки
-	
-		
-		
-		
-		
-		
-		//getCollectionValues(D_PLANT); // was 
-			
-			 
-		
-		UpdateOpenDefHlinkFromSelection("PLANT", D_PLANT.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("PLANT", D_PLANT.Selection, "CODE");
-		
+		If IsNull(combo) Then
+			Return;
+		End If;
+		UpdateOpenDefHlinkFromSelection(paramId, combo.Selection, attrId);
+		Hyperlink.SetParamValueFromSelection(paramId, combo.Selection, attrId);
+	End Sub selChanged;
+
+	Sub D_PLANTOnSelectionChange;
+	Begin
+		selChanged("PLANT", D_PLANT, "CODE");
 	End Sub D_PLANTOnSelectionChange;
 	
 	Function getCollectionValues(dim: IWebDimensionCombo): StringList;
@@ -628,106 +628,87 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	
 	Sub D_ZLIB_INDCOnSelectionChange;
 	Begin
-		
-		
-		UpdateOpenDefHlinkFromSelection("ZLIB_INDC", D_ZLIB_INDC.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZLIB_INDC", D_ZLIB_INDC.Selection, "CODE");
+		selChanged("ZLIB_INDC", D_ZLIB_INDC, "CODE");
 	End Sub D_ZLIB_INDCOnSelectionChange;
 
 	Sub D_ZTYPEINDOnSelectionChange;
-	Begin	
-		UpdateOpenDefHlinkFromSelection("ZTYPEIND", D_ZTYPEIND.Selection, "ID");
-		Hyperlink.SetParamValueFromSelection("ZTYPEIND", D_ZTYPEIND.Selection, "ID");
+	Begin
+		selChanged("ZTYPEIND", D_ZTYPEIND, "ID");
 	End Sub D_ZTYPEINDOnSelectionChange;
 
 	Sub D_ZPHD_STATOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_STAT", D_ZPHD_STAT.Selection, "ZPHD_STAT");
-		Hyperlink.SetParamValueFromSelection("ZPHD_STAT", D_ZPHD_STAT.Selection, "ZPHD_STAT");
+		selChanged("ZPHD_STAT", D_ZPHD_STAT, "ZPHD_STAT");
 	End Sub D_ZPHD_STATOnSelectionChange;
 
 	Sub D_VENDOROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("VENDOR", D_VENDOR.Selection, "VENDOR");
-		Hyperlink.SetParamValueFromSelection("VENDOR", D_VENDOR.Selection, "VENDOR");
+		selChanged("VENDOR", D_VENDOR, "VENDOR");
 	End Sub D_VENDOROnSelectionChange;
 
 	Sub D_SOLD_TOOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("SOLD_TO", D_SOLD_TO.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("SOLD_TO", D_SOLD_TO.Selection, "CODE");
+		selChanged("SOLD_TO", D_SOLD_TO, "CODE");
 	End Sub D_SOLD_TOOnSelectionChange;
 
 	Sub D_ZHRGRPMOOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZHRGRPMO", D_ZHRGRPMO.Selection, "ZHRGRPMO");
-		Hyperlink.SetParamValueFromSelection("ZHRGRPMO", D_ZHRGRPMO.Selection, "ZHRGRPMO");
+		selChanged("ZHRGRPMO", D_ZHRGRPMO, "ZHRGRPMO");
 	End Sub D_ZHRGRPMOOnSelectionChange;
 
 	Sub D_PROFIT_CTROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("PROFIT_CTR", D_PROFIT_CTR.Selection, "PROFIT_CTR");
-		Hyperlink.SetParamValueFromSelection("PROFIT_CTR", D_PROFIT_CTR.Selection, "PROFIT_CTR");
+		selChanged("PROFIT_CTR", D_PROFIT_CTR, "PROFIT_CTR");
 	End Sub D_PROFIT_CTROnSelectionChange;
 
 	Sub D_COSTCENTEROnSelectionChange;
-	Begin	
-		UpdateOpenDefHlinkFromSelection("COSTCENTER", D_COSTCENTER.Selection, "COSTCENTER");
-		Hyperlink.SetParamValueFromSelection("COSTCENTER", D_COSTCENTER.Selection, "COSTCENTER");
+	Begin
+		selChanged("COSTCENTER", D_COSTCENTER, "COSTCENTER");
 	End Sub D_COSTCENTEROnSelectionChange;
 		
 	Sub D_ZORGUNITOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZORGUNIT", D_ZORGUNIT.Selection, "ZORGU");
-		Hyperlink.SetParamValueFromSelection("ZORGUNIT", D_ZORGUNIT.Selection, "ZORGU");
+		selChanged("ZORGUNIT", D_ZORGUNIT, "ZORGU");
 	End Sub D_ZORGUNITOnSelectionChange;
 
 	Sub D_ZPH_USR2OnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPH_USR2", D_ZPH_USR2.Selection, "ZPH_USR2");
-		Hyperlink.SetParamValueFromSelection("ZPH_USR2", D_ZPH_USR2.Selection, "ZPH_USR2");
+		selChanged("ZPH_USR2", D_ZPH_USR2, "ZPH_USR2");
 	End Sub D_ZPH_USR2OnSelectionChange;
 
 	Sub D_ACTTYPEOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ACTTYPE", D_ACTTYPE.Selection, "ACTTYPE");
-		Hyperlink.SetParamValueFromSelection("ACTTYPE", D_ACTTYPE.Selection, "ACTTYPE");
+		selChanged("ACTTYPE", D_ACTTYPE, "ACTTYPE");
 	End Sub D_ACTTYPEOnSelectionChange;
 
 	Sub D_ZEQUIOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZEQUI", D_ZEQUI.Selection, "ZEQUI");
-		Hyperlink.SetParamValueFromSelection("ZEQUI", D_ZEQUI.Selection, "ZEQUI");
+		selChanged("ZEQUI", D_ZEQUI, "ZEQUI");
 	End Sub D_ZEQUIOnSelectionChange;
 
 	Sub D_ZCLSVOBOROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZCLSVOBOR", D_ZCLSVOBOR.Selection, "ZCLSVOBOR");
-		Hyperlink.SetParamValueFromSelection("ZCLSVOBOR", D_ZCLSVOBOR.Selection, "ZCLSVOBOR");
+		selChanged("ZCLSVOBOR", D_ZCLSVOBOR, "ZCLSVOBOR");
 	End Sub D_ZCLSVOBOROnSelectionChange;
 
 	Sub D_MATERIALOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
-		Hyperlink.SetParamValueFromSelection("MATERIAL", D_MATERIAL.Selection, "MATERIAL");
+		selChanged("MATERIAL", D_MATERIAL, "MATERIAL");
 	End Sub D_MATERIALOnSelectionChange;
 
 	Sub D_ZFUNC_LOCOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZFUNC_LOC", D_ZFUNC_LOC.Selection, "ZFUNC_LOC");
-		Hyperlink.SetParamValueFromSelection("ZFUNC_LOC", D_ZFUNC_LOC.Selection, "ZFUNC_LOC");
+		selChanged("ZFUNC_LOC", D_ZFUNC_LOC, "ZFUNC_LOC");
 	End Sub D_ZFUNC_LOCOnSelectionChange;
 
 	Sub D_ZSIU_FLDOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZSIU_FLD", D_ZSIU_FLD.Selection, "ZSIU_FLD");
-		Hyperlink.SetParamValueFromSelection("ZSIU_FLD", D_ZSIU_FLD.Selection, "ZSIU_FLD");
+		selChanged("ZSIU_FLD", D_ZSIU_FLD, "ZSIU_FLD");
 	End Sub D_ZSIU_FLDOnSelectionChange;
 
 	Sub D_POSIDOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("POSID", D_POSID.Selection, "POSID");
-		Hyperlink.SetParamValueFromSelection("POSID", D_POSID.Selection, "POSID");
+		selChanged("POSID", D_POSID, "POSID");
 	End Sub D_POSIDOnSelectionChange;
 
 	Sub D_ZLIB_INFSOnSelectionChange;
@@ -738,8 +719,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub D_PERIOD_TYPEOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("PERIOD_TYPE", D_PERIOD_TYPE.Selection, "ID");
-		Hyperlink.SetParamValueFromSelection("PERIOD_TYPE", D_PERIOD_TYPE.Selection, "ID");
+		selChanged("PERIOD_TYPE", D_PERIOD_TYPE, "ID");
 	End Sub D_PERIOD_TYPEOnSelectionChange;
 
 	// Энергоснабжение
@@ -3176,266 +3156,140 @@ End Sub setField;
 		addDimPair(cols, groups, tech, names, CB_YEAR, "CB_YEAR");
 	End Sub fillColumns;
 
+
+	/// <summary>Карта «поле_наименование» -> выражение справочника (строится один раз)</summary>
+	Function nameExprsMap: IHashtable;
+	Begin
+		If Not IsNull(_nameExprs) Then
+			Return _nameExprs;
+		End If;
+		_nameExprs := New Hashtable.Create;
+		_nameExprs.Add("vendor_name", "n_rdsd_vendor.TXTMD");
+		_nameExprs.Add("sold_to_name", "n_rdsd_soldto.NAME");
+		_nameExprs.Add("zhrgrpmo_name", "n_rdsd_zhrgrpmo.NAME");
+		_nameExprs.Add("profit_ctr_name", "n_rdsd_profit_ctr.NAME");
+		_nameExprs.Add("acttype_name", "n_rdsd_acttype.NAME");
+		_nameExprs.Add("zequi_name", "n_rdsd_zequi.NAME");
+		_nameExprs.Add("zclsvobor_name", "n_rdsd_zclsvobor.NAME");
+		_nameExprs.Add("material_name", "n_rdsd_material.NAME");
+		_nameExprs.Add("zfunc_loc_name", "n_rdsd_zfunc_loc.NAME");
+		_nameExprs.Add("zsiu_fld_name", "n_rdsd_zsiu_fld.NAME");
+		_nameExprs.Add("posid_name", "n_rdsd_posid.NAME");
+		_nameExprs.Add("zlib_infs_name", "n_rdsd_infosystem.NAME");
+		_nameExprs.Add("zphd_usl1_name", "n_shortcut_to_rdsd_soldto_3.NAME");
+		_nameExprs.Add("zdebitor_name", "n_shortcut_to_rdsd_soldto.NAME");
+		_nameExprs.Add("zph_eso2_name", "n_shortcut_to_rdsd_soldto_2.NAME");
+		_nameExprs.Add("zph_epok_name", "n_shortcut_to_rdsd_soldto_4.NAME");
+		_nameExprs.Add("zphd_sk_name", "n_shortcut_to_rdsd_soldto_5.NAME");
+		_nameExprs.Add("ucvoltlevl_name", "n_rdsd_ucvoltlevl.NAME");
+		_nameExprs.Add("zucvolttr_name", "n_shortcut_to_rdsd_ucvoltlevl.NAME");
+		_nameExprs.Add("z_cl_napr_name", "n_rdsd_z_cl_napr.NAME");
+		_nameExprs.Add("zsiu_ty_name", "n_rdsd_zsiu_ty.NAME");
+		_nameExprs.Add("zbur_lu_name", "n_rdsd_zbur_lu.NAME");
+		_nameExprs.Add("zbur_area_name", "n_rdsd_zbur_area.NAME");
+		_nameExprs.Add("zbur_plst_name", "n_rdsd_zbur_plst.ZBUR_PLST");
+		_nameExprs.Add("zskv_st_name", "n_rdsd_zskv_st.NAME");
+		_nameExprs.Add("zgen_pod_name", "n_shortcut_to_rdsd_soldto_7.NAME");
+		_nameExprs.Add("zgen_zak_name", "n_shortcut_to_rdsd_soldto_6.NAME");
+		_nameExprs.Add("zpkr_subp_name", "n_shortcut_to_rdsd_soldto_8.NAME");
+		_nameExprs.Add("zphd_sr_name", "n_rdsd_zphd_sr.NAME");
+		_nameExprs.Add("zphd_grsr_name", "n_rdsd_zphd_grsr.NAME");
+		_nameExprs.Add("zgaz_type_name", "n_rdsd_zgaz_type.NAME");
+		_nameExprs.Add("zaviatype_name", "n_rdsd_zaviatype.NAME");
+		_nameExprs.Add("plant_name", "n_plant.TXTMD");
+		_nameExprs.Add("period_type_name", "n_period_type.NAME");
+		_nameExprs.Add("zlib_indc_name", "n_inds.SNAME");
+		Return _nameExprs;
+	End Function nameExprsMap;
+
 	/// <summary>Выражение колонки-наименования справочника для поля <field>_name</summary>
 	Function nameColumnExpr(fld: String): String;
 	Begin
-		If fld = "vendor_name" Then
-			Return "n_rdsd_vendor.TXTMD";
+		If IsNull(fld) Or fld.IsEmpty Then
+			Return "";
 		End If;
-		If fld = "sold_to_name" Then
-			Return "n_rdsd_soldto.NAME";
+		If Not nameExprsMap.ContainsKey(fld) Then
+			Return "";
 		End If;
-		If fld = "zhrgrpmo_name" Then
-			Return "n_rdsd_zhrgrpmo.NAME";
-		End If;
-		If fld = "profit_ctr_name" Then
-			Return "n_rdsd_profit_ctr.NAME";
-		End If;
-		If fld = "acttype_name" Then
-			Return "n_rdsd_acttype.NAME";
-		End If;
-		If fld = "zequi_name" Then
-			Return "n_rdsd_zequi.NAME";
-		End If;
-		If fld = "zclsvobor_name" Then
-			Return "n_rdsd_zclsvobor.NAME";
-		End If;
-		If fld = "material_name" Then
-			Return "n_rdsd_material.NAME";
-		End If;
-		If fld = "zfunc_loc_name" Then
-			Return "n_rdsd_zfunc_loc.NAME";
-		End If;
-		If fld = "zsiu_fld_name" Then
-			Return "n_rdsd_zsiu_fld.NAME";
-		End If;
-		If fld = "posid_name" Then
-			Return "n_rdsd_posid.NAME";
-		End If;
-		If fld = "zlib_infs_name" Then
-			Return "n_rdsd_infosystem.NAME";
-		End If;
-		If fld = "zphd_usl1_name" Then
-			Return "n_shortcut_to_rdsd_soldto_3.NAME";
-		End If;
-		If fld = "zdebitor_name" Then
-			Return "n_shortcut_to_rdsd_soldto.NAME";
-		End If;
-		If fld = "zph_eso2_name" Then
-			Return "n_shortcut_to_rdsd_soldto_2.NAME";
-		End If;
-		If fld = "zph_epok_name" Then
-			Return "n_shortcut_to_rdsd_soldto_4.NAME";
-		End If;
-		If fld = "zphd_sk_name" Then
-			Return "n_shortcut_to_rdsd_soldto_5.NAME";
-		End If;
-		If fld = "ucvoltlevl_name" Then
-			Return "n_rdsd_ucvoltlevl.NAME";
-		End If;
-		If fld = "zucvolttr_name" Then
-			Return "n_shortcut_to_rdsd_ucvoltlevl.NAME";
-		End If;
-		If fld = "z_cl_napr_name" Then
-			Return "n_rdsd_z_cl_napr.NAME";
-		End If;
-		If fld = "zsiu_ty_name" Then
-			Return "n_rdsd_zsiu_ty.NAME";
-		End If;
-		If fld = "zbur_lu_name" Then
-			Return "n_rdsd_zbur_lu.NAME";
-		End If;
-		If fld = "zbur_area_name" Then
-			Return "n_rdsd_zbur_area.NAME";
-		End If;
-		If fld = "zbur_plst_name" Then
-			Return "n_rdsd_zbur_plst.ZBUR_PLST";
-		End If;
-		If fld = "zskv_st_name" Then
-			Return "n_rdsd_zskv_st.NAME";
-		End If;
-		If fld = "zgen_pod_name" Then
-			Return "n_shortcut_to_rdsd_soldto_7.NAME";
-		End If;
-		If fld = "zgen_zak_name" Then
-			Return "n_shortcut_to_rdsd_soldto_6.NAME";
-		End If;
-		If fld = "zpkr_subp_name" Then
-			Return "n_shortcut_to_rdsd_soldto_8.NAME";
-		End If;
-		If fld = "zphd_sr_name" Then
-			Return "n_rdsd_zphd_sr.NAME";
-		End If;
-		If fld = "zphd_grsr_name" Then
-			Return "n_rdsd_zphd_grsr.NAME";
-		End If;
-		If fld = "zgaz_type_name" Then
-			Return "n_rdsd_zgaz_type.NAME";
-		End If;
-		If fld = "zaviatype_name" Then
-			Return "n_rdsd_zaviatype.NAME";
-		End If;
-		If fld = "plant_name" Then
-			Return "n_plant.TXTMD";
-		End If;
-		If fld = "period_type_name" Then
-			Return "n_period_type.NAME";
-		End If;
-		If fld = "zlib_indc_name" Then
-			Return "n_inds.SNAME";
-		End If;
-		Return "";
+		Return nameExprsMap.Item(fld) As String;
 	End Function nameColumnExpr;
+
+
+
+	/// <summary>Карта «псевдоним справочника» -> текст LEFT JOIN (строится один раз)</summary>
+	Function joinTextsMap: IHashtable;
+	Begin
+		If Not IsNull(_joinTexts) Then
+			Return _joinTexts;
+		End If;
+		_joinTexts := New Hashtable.Create;
+		_joinTexts.Add("n_rdsd_vendor", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_VENDOR) + "   n_rdsd_vendor" + C_CRLF + "       ON n_rdsd_vendor.vendor = D.vendor" + C_CRLF);
+		_joinTexts.Add("n_rdsd_soldto", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_rdsd_soldto" + C_CRLF + "       ON n_rdsd_soldto.code = D.sold_to" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zhrgrpmo", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZHRGRPMO) + "   n_rdsd_zhrgrpmo" + C_CRLF + "       ON n_rdsd_zhrgrpmo.zhrgrpmo = D.zhrgrpmo" + C_CRLF);
+		_joinTexts.Add("n_rdsd_profit_ctr", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PROFIT_CTR) + "   n_rdsd_profit_ctr" + C_CRLF + "       ON n_rdsd_profit_ctr.profit_ctr = D.profit_ctr" + C_CRLF);
+		_joinTexts.Add("n_rdsd_acttype", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTTYPE) + "   n_rdsd_acttype" + C_CRLF + "       ON n_rdsd_acttype.acttype = D.acttype" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_acttype.datefrom AND n_rdsd_acttype.dateto" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zequi", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZEQUI) + "   n_rdsd_zequi" + C_CRLF + "       ON n_rdsd_zequi.zequi = D.zequi" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_zequi.datefrom AND n_rdsd_zequi.dateto" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zclsvobor", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZCLSVOBOR) + "   n_rdsd_zclsvobor" + C_CRLF + "       ON n_rdsd_zclsvobor.zclsvobor = D.zclsvobor" + C_CRLF);
+		_joinTexts.Add("n_rdsd_material", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_MATERIAL) + "   n_rdsd_material" + C_CRLF + "       ON n_rdsd_material.material = D.material" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zfunc_loc", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZFUNC_LOC) + "   n_rdsd_zfunc_loc" + C_CRLF + "       ON n_rdsd_zfunc_loc.zfunc_loc = D.zfunc_loc" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_zfunc_loc.datefrom::date AND n_rdsd_zfunc_loc.dateto::date" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zsiu_fld", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_FLD) + "   n_rdsd_zsiu_fld" + C_CRLF + "       ON n_rdsd_zsiu_fld.zsiu_fld = D.zsiu_fld" + C_CRLF);
+		_joinTexts.Add("n_rdsd_posid", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_POSID) + "   n_rdsd_posid" + C_CRLF + "       ON n_rdsd_posid.posid = D.posid" + C_CRLF);
+		_joinTexts.Add("n_rdsd_infosystem", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INFOSYSTEM) + "   n_rdsd_infosystem" + C_CRLF + "       ON n_rdsd_infosystem.code_value = D.zlib_infs" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_3", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_3" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_3.code = D.zphd_usl1" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto.code = D.zdebitor" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_2", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_2" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_2.code = D.zph_eso2" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_4", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_4" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_4.code = D.zph_epok" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_5", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_5" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_5.code = D.zphd_sk" + C_CRLF);
+		_joinTexts.Add("n_rdsd_ucvoltlevl", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_rdsd_ucvoltlevl" + C_CRLF + "       ON n_rdsd_ucvoltlevl.ucvoltlevl = D.ucvoltlevl" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_ucvoltlevl", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_shortcut_to_rdsd_ucvoltlevl" + C_CRLF + "       ON n_shortcut_to_rdsd_ucvoltlevl.ucvoltlevl = D.zucvolttr" + C_CRLF);
+		_joinTexts.Add("n_rdsd_z_cl_napr", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_Z_CL_NAPR) + "   n_rdsd_z_cl_napr" + C_CRLF + "       ON n_rdsd_z_cl_napr.z_cl_napr = D.z_cl_napr" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zsiu_ty", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_TY) + "   n_rdsd_zsiu_ty" + C_CRLF + "       ON n_rdsd_zsiu_ty.zsiu_ty = D.zsiu_ty" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zbur_lu", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_LU) + "   n_rdsd_zbur_lu" + C_CRLF + "       ON n_rdsd_zbur_lu.code = D.zbur_lu" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zbur_area", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_AREA) + "   n_rdsd_zbur_area" + C_CRLF + "       ON n_rdsd_zbur_area.zbur_area = D.zbur_area" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zbur_plst", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_PLST) + "    n_rdsd_zbur_plst" + C_CRLF + "       ON n_rdsd_zbur_plst.zbur_plst = D.zbur_plst" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zph_tehk", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_TEHK) + "   n_rdsd_zph_tehk" + C_CRLF + "       ON n_rdsd_zph_tehk.code = D.name" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zskv_st", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSKV_ST) + "   n_rdsd_zskv_st" + C_CRLF + "       ON n_rdsd_zskv_st.zskv_st = D.name" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_7", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_7" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_7.code = D.zgen_pod" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_6", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_6" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_6.code = D.zgen_zak" + C_CRLF);
+		_joinTexts.Add("n_shortcut_to_rdsd_soldto_8", "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_8" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_8.code = D.zpkr_subp" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zshifr", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSHIFR) + "   n_rdsd_zshifr" + C_CRLF + "       ON n_rdsd_zshifr.zshifr = D.name" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zobjem", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZOBJEM) + "   n_rdsd_zobjem" + C_CRLF + "       ON n_rdsd_zobjem.zobjem = D.name" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zphd_sr", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_SR) + "   n_rdsd_zphd_sr" + C_CRLF + "       ON n_rdsd_zphd_sr.zphd_sr = D.zphd_sr" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zphd_grsr", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_GRSR) + "   n_rdsd_zphd_grsr" + C_CRLF + "       ON n_rdsd_zphd_grsr.zphd_grsr = D.zphd_grsr" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zgaz_type", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZGAZ_TYPE) + "   n_rdsd_zgaz_type" + C_CRLF + "       ON n_rdsd_zgaz_type.code = D.zgaz_type" + C_CRLF);
+		_joinTexts.Add("n_rdsd_zaviatype", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZAVIATYPE) + "   n_rdsd_zaviatype" + C_CRLF + "       ON n_rdsd_zaviatype.zaviatype = D.zaviatype" + C_CRLF);
+		_joinTexts.Add("n_zph_usr0", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_USR0) + " n_zph_usr0" + C_CRLF + "    on n_zph_usr0.zph_usr0 = D.zph_usr2" + C_CRLF);
+		_joinTexts.Add("n_plant", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PLANT) + " n_plant" + C_CRLF + "       ON n_plant.plant = D.plant" + C_CRLF);
+		_joinTexts.Add("n_period_type", "    LEFT JOIN " + nsiTable(C_NSI_DIC_TYPE_PERIOD) + " n_period_type" + C_CRLF + "       ON n_period_type.id = D.period_type" + C_CRLF);
+		_joinTexts.Add("n_inds", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INDS) + " n_inds" + C_CRLF + "       ON n_inds.code = D.zlib_indc" + C_CRLF);
+		_joinTexts.Add("n_actvts", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTVTS) + " n_actvts" + C_CRLF + "       ON n_actvts.code_value = n_inds.actvts" + C_CRLF);
+		_joinTexts.Add("n_owners", "    LEFT JOIN " + nsiTable(C_NSI_RDSD_OWNERS) + " n_owners" + C_CRLF + "       ON n_owners.""KEY"" = n_inds.owner" + C_CRLF);
+		Return _joinTexts;
+	End Function joinTextsMap;
 
 	/// <summary>Текст LEFT JOIN справочника по псевдониму (только нужные соединения)</summary>
 	Function dictJoinText(alias: String): String;
 	Begin
-		If alias = "n_rdsd_vendor" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_VENDOR) + "   n_rdsd_vendor" + C_CRLF + "       ON n_rdsd_vendor.vendor = D.vendor" + C_CRLF;
+		If IsNull(alias) Or alias.IsEmpty Then
+			Return "";
 		End If;
-		If alias = "n_rdsd_soldto" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_rdsd_soldto" + C_CRLF + "       ON n_rdsd_soldto.code = D.sold_to" + C_CRLF;
+		If Not joinTextsMap.ContainsKey(alias) Then
+			Return "";
 		End If;
-		If alias = "n_rdsd_zhrgrpmo" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZHRGRPMO) + "   n_rdsd_zhrgrpmo" + C_CRLF + "       ON n_rdsd_zhrgrpmo.zhrgrpmo = D.zhrgrpmo" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_profit_ctr" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PROFIT_CTR) + "   n_rdsd_profit_ctr" + C_CRLF + "       ON n_rdsd_profit_ctr.profit_ctr = D.profit_ctr" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_acttype" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTTYPE) + "   n_rdsd_acttype" + C_CRLF + "       ON n_rdsd_acttype.acttype = D.acttype" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_acttype.datefrom AND n_rdsd_acttype.dateto" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zequi" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZEQUI) + "   n_rdsd_zequi" + C_CRLF + "       ON n_rdsd_zequi.zequi = D.zequi" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_zequi.datefrom AND n_rdsd_zequi.dateto" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zclsvobor" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZCLSVOBOR) + "   n_rdsd_zclsvobor" + C_CRLF + "       ON n_rdsd_zclsvobor.zclsvobor = D.zclsvobor" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_material" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_MATERIAL) + "   n_rdsd_material" + C_CRLF + "       ON n_rdsd_material.material = D.material" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zfunc_loc" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZFUNC_LOC) + "   n_rdsd_zfunc_loc" + C_CRLF + "       ON n_rdsd_zfunc_loc.zfunc_loc = D.zfunc_loc" + C_CRLF + "      AND to_date(D.calyear || '-01-01', 'YYYY-MM-DD')" + C_CRLF + "          BETWEEN n_rdsd_zfunc_loc.datefrom::date AND n_rdsd_zfunc_loc.dateto::date" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zsiu_fld" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_FLD) + "   n_rdsd_zsiu_fld" + C_CRLF + "       ON n_rdsd_zsiu_fld.zsiu_fld = D.zsiu_fld" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_posid" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_POSID) + "   n_rdsd_posid" + C_CRLF + "       ON n_rdsd_posid.posid = D.posid" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_infosystem" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INFOSYSTEM) + "   n_rdsd_infosystem" + C_CRLF + "       ON n_rdsd_infosystem.code_value = D.zlib_infs" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_3" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_3" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_3.code = D.zphd_usl1" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto.code = D.zdebitor" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_2" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_2" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_2.code = D.zph_eso2" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_4" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_4" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_4.code = D.zph_epok" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_5" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_5" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_5.code = D.zphd_sk" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_ucvoltlevl" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_rdsd_ucvoltlevl" + C_CRLF + "       ON n_rdsd_ucvoltlevl.ucvoltlevl = D.ucvoltlevl" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_ucvoltlevl" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL) + "   n_shortcut_to_rdsd_ucvoltlevl" + C_CRLF + "       ON n_shortcut_to_rdsd_ucvoltlevl.ucvoltlevl = D.zucvolttr" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_z_cl_napr" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_Z_CL_NAPR) + "   n_rdsd_z_cl_napr" + C_CRLF + "       ON n_rdsd_z_cl_napr.z_cl_napr = D.z_cl_napr" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zsiu_ty" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSIU_TY) + "   n_rdsd_zsiu_ty" + C_CRLF + "       ON n_rdsd_zsiu_ty.zsiu_ty = D.zsiu_ty" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zbur_lu" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_LU) + "   n_rdsd_zbur_lu" + C_CRLF + "       ON n_rdsd_zbur_lu.code = D.zbur_lu" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zbur_area" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_AREA) + "   n_rdsd_zbur_area" + C_CRLF + "       ON n_rdsd_zbur_area.zbur_area = D.zbur_area" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zbur_plst" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZBUR_PLST) + "    n_rdsd_zbur_plst" + C_CRLF + "       ON n_rdsd_zbur_plst.zbur_plst = D.zbur_plst" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zph_tehk" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_TEHK) + "   n_rdsd_zph_tehk" + C_CRLF + "       ON n_rdsd_zph_tehk.code = D.name" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zskv_st" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSKV_ST) + "   n_rdsd_zskv_st" + C_CRLF + "       ON n_rdsd_zskv_st.zskv_st = D.name" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_7" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_7" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_7.code = D.zgen_pod" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_6" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_6" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_6.code = D.zgen_zak" + C_CRLF;
-		End If;
-		If alias = "n_shortcut_to_rdsd_soldto_8" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8) + "   n_shortcut_to_rdsd_soldto_8" + C_CRLF + "       ON n_shortcut_to_rdsd_soldto_8.code = D.zpkr_subp" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zshifr" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZSHIFR) + "   n_rdsd_zshifr" + C_CRLF + "       ON n_rdsd_zshifr.zshifr = D.name" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zobjem" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZOBJEM) + "   n_rdsd_zobjem" + C_CRLF + "       ON n_rdsd_zobjem.zobjem = D.name" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zphd_sr" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_SR) + "   n_rdsd_zphd_sr" + C_CRLF + "       ON n_rdsd_zphd_sr.zphd_sr = D.zphd_sr" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zphd_grsr" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPHD_GRSR) + "   n_rdsd_zphd_grsr" + C_CRLF + "       ON n_rdsd_zphd_grsr.zphd_grsr = D.zphd_grsr" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zgaz_type" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZGAZ_TYPE) + "   n_rdsd_zgaz_type" + C_CRLF + "       ON n_rdsd_zgaz_type.code = D.zgaz_type" + C_CRLF;
-		End If;
-		If alias = "n_rdsd_zaviatype" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZAVIATYPE) + "   n_rdsd_zaviatype" + C_CRLF + "       ON n_rdsd_zaviatype.zaviatype = D.zaviatype" + C_CRLF;
-		End If;
-		If alias = "n_zph_usr0" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ZPH_USR0) + " n_zph_usr0" + C_CRLF + "    on n_zph_usr0.zph_usr0 = D.zph_usr2" + C_CRLF;
-		End If;
-		If alias = "n_plant" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_PLANT) + " n_plant" + C_CRLF + "       ON n_plant.plant = D.plant" + C_CRLF;
-		End If;
-		If alias = "n_period_type" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_DIC_TYPE_PERIOD) + " n_period_type" + C_CRLF + "       ON n_period_type.id = D.period_type" + C_CRLF;
-		End If;
-		If alias = "n_inds" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_INDS) + " n_inds" + C_CRLF + "       ON n_inds.code = D.zlib_indc" + C_CRLF;
-		End If;
-		If alias = "n_actvts" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_ACTVTS) + " n_actvts" + C_CRLF + "       ON n_actvts.code_value = n_inds.actvts" + C_CRLF;
-		End If;
-		If alias = "n_owners" Then
-			Return "    LEFT JOIN " + nsiTable(C_NSI_RDSD_OWNERS) + " n_owners" + C_CRLF + "       ON n_owners.""KEY"" = n_inds.owner" + C_CRLF;
-		End If;
-		Return "";
+		Return joinTextsMap.Item(alias) As String;
 	End Function dictJoinText;
 
-	/// <summary>Базовые поля src (выбираются в src отдельно — не дублировать из аналитик)</summary>
+
+
+	/// <summary>Базовые поля src (выбираются отдельно — не дублировать из аналитик)</summary>
 	Function isSrcBaseField(fld: String): Boolean;
 	Begin
-		If fld = "plant" Then
-			Return True;
+		If IsNull(fld) Or fld.IsEmpty Then
+			Return False;
 		End If;
-		If fld = "calyear" Then
-			Return True;
-		End If;
-		If fld = "zlib_indc" Then
-			Return True;
-		End If;
-		If fld = "ztypeind" Then
-			Return True;
-		End If;
-		If fld = "zlib_infs" Then
-			Return True;
-		End If;
-		Return False;
+		Return String.Contains(",plant,calyear,zlib_indc,ztypeind,zlib_infs,", "," + String.ToLower(fld) + ",");
 	End Function isSrcBaseField;
+
 
 
 
