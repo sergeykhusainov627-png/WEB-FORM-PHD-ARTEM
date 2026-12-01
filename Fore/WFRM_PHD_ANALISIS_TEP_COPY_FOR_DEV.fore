@@ -1801,6 +1801,20 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 
+
+	/// <summary>Подстановка всех плейсхолдеров :МЕТКА из карты (порядок не важен)</summary>
+	Sub applyReplacements(Var sql: String; repl: IHashtable);
+	Var
+		key: Variant;
+	Begin
+		If IsNull(repl) Or IsNull(sql) Then
+			Return;
+		End If;
+		For Each key In repl.Keys Do
+			sql := String.Replace(sql, ":" + (key As String), repl.Item(key) As String);
+		End For;
+	End Sub applyReplacements;
+
 	/// <summary>Условие по виду показателя: показатели, у которых RDSD_INDS.GROUPS в отметке RDSD_GROUPS</summary>
 	Function groupFilterSql(paramId: String): String;
 	Begin
