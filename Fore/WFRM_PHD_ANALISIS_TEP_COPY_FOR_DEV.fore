@@ -1235,7 +1235,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// <summary>Значения параметра ZTYPEIND (выбранные типы данных) списком строк</summary>
 	Function getSelectedTypeIds: StringList;
 	Var
-		params, repl: IHashtable;
+		params: IHashtable;
 		value: Variant;
 		arr: Array;
 		list: StringList;
@@ -1808,6 +1808,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		keptLines: StringList;
 		pos, leftParamCount, i2: Integer;
 		params: IHashtable;
+		repl: IHashtable;
 		i: Integer;
 	Begin
 		sql := 
