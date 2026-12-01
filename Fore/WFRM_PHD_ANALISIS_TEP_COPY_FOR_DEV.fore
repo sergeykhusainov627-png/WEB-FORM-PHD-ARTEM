@@ -291,7 +291,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// Декларативный список фильтров: "поле|параметр|вид" (IN / DATE / LIKE)
 	Function filtersDefs: String;
 	Begin
-		Return "D.PLANT|PLANT|IN;D.ZLIB_INDC|ZLIB_INDC|IN;D.CALYEAR|CALYEAR|IN;TBL.ZPHD_STAT|ZPHD_STAT|IN;" + "D.ZTYPEIND|ZTYPEIND|IN;D.VENDOR|VENDOR|IN;D.SOLD_TO|SOLD_TO|IN;D.ZHRGRPMO|ZHRGRPMO|IN;" + "D.PROFIT_CTR|PROFIT_CTR|IN;D.COSTCENTER|COSTCENTER|IN;D.ZORGUNIT|ZORGUNIT|IN;D.ZPH_USR2|ZPH_USR2|IN;" + "D.ACTTYPE|ACTTYPE|IN;D.ZEQUI|ZEQUI|IN;D.ZCLSVOBOR|ZCLSVOBOR|IN;D.MATERIAL|MATERIAL|IN;" + "D.ZFUNC_LOC|ZFUNC_LOC|IN;D.ZSIU_FLD|ZSIU_FLD|IN;D.POSID|POSID|IN;D.ZLIB_INFS|ZLIB_INFS|IN;" + "D.PERIOD_TYPE|PERIOD_TYPE|IN;D.ZPHD_DOG|ZPHD_DOG|IN;D.ZPHD_USL1|ZPHD_USL1|IN;D.ZDEBITOR|ZDEBITOR|IN;" + "D.ZPH_ESO2|ZPH_ESO2|IN;D.ZPHD_SK|ZPHD_SK|IN;D.UCVOLTLEVL|UCVOLTLEVL|IN;D.ZUCVOLTTR|ZUCVOLTTR|IN;" + "D.Z_CL_NAPR|Z_CL_NAPR|IN;D.ZSIU_TY|ZSIU_TY|IN;D.ZDOGLINK|ZDOGLINK|IN;D.ZBUR_LU|ZBUR_LU|IN;" + "D.ZBUR_AREA|ZBUR_AREA|IN;D.ZSKV_KUST|ZSKV_KUST|IN;D.Z_SKV_GEO|Z_SKV_GEO|IN;D.ZBUR_PLST|ZBUR_PLST|IN;" + "D.ZPH_TEHK|ZPH_TEHK|IN;D.ZPH_OPLST|ZPH_OPLST|IN;D.ZPHD_COMM|ZPHD_COMM|IN;D.ZBUR_BEG|ZBUR_BEG|DATE;" + "D.ZPILOT|ZPILOT|IN;D.ZSKV_ST|ZSKV_ST|IN;D.ZGEN_POD|ZGEN_POD|IN;D.ZGEN_ZAK|ZGEN_ZAK|IN;" + "D.ZSHIFR|ZSHIFR|IN;D.ZOBJEM|ZOBJEM|IN;D.ZPHD_SR|ZPHD_SR|IN;D.ZPHD_GRSR|ZPHD_GRSR|IN;" + "D.ZGAZ_TYPE|ZGAZ_TYPE|IN;D.ZAVIATYPE|ZAVIATYPE|IN;D.ZPHD_NCH|ZPHD_NCH|IN;D.ZPHD_SPR|ZPHD_SPR|IN;" + "D.ZINDTXT1|ZINDTXT1|LIKE;D.ZPH_EPOK|ZPH_EPOK|IN;";
+		Return "D.PLANT|PLANT|IN;D.ZLIB_INDC|ZLIB_INDC|IN;D.CALYEAR|CALYEAR|IN;TBL.ZPHD_STAT|ZPHD_STAT|IN;" + "ACTVTS|ACTVTS|DICT;D.ZTYPEIND|ZTYPEIND|IN;D.VENDOR|VENDOR|IN;D.SOLD_TO|SOLD_TO|IN;D.ZHRGRPMO|ZHRGRPMO|IN;" + "D.PROFIT_CTR|PROFIT_CTR|IN;D.COSTCENTER|COSTCENTER|IN;D.ZORGUNIT|ZORGUNIT|IN;D.ZPH_USR2|ZPH_USR2|IN;" + "D.ACTTYPE|ACTTYPE|IN;D.ZEQUI|ZEQUI|IN;D.ZCLSVOBOR|ZCLSVOBOR|IN;D.MATERIAL|MATERIAL|IN;" + "D.ZFUNC_LOC|ZFUNC_LOC|IN;D.ZSIU_FLD|ZSIU_FLD|IN;D.POSID|POSID|IN;D.ZLIB_INFS|ZLIB_INFS|IN;" + "D.PERIOD_TYPE|PERIOD_TYPE|IN;D.ZPHD_DOG|ZPHD_DOG|IN;D.ZPHD_USL1|ZPHD_USL1|IN;D.ZDEBITOR|ZDEBITOR|IN;" + "D.ZPH_ESO2|ZPH_ESO2|IN;D.ZPHD_SK|ZPHD_SK|IN;D.UCVOLTLEVL|UCVOLTLEVL|IN;D.ZUCVOLTTR|ZUCVOLTTR|IN;" + "D.Z_CL_NAPR|Z_CL_NAPR|IN;D.ZSIU_TY|ZSIU_TY|IN;D.ZDOGLINK|ZDOGLINK|IN;D.ZBUR_LU|ZBUR_LU|IN;" + "D.ZBUR_AREA|ZBUR_AREA|IN;D.ZSKV_KUST|ZSKV_KUST|IN;D.Z_SKV_GEO|Z_SKV_GEO|IN;D.ZBUR_PLST|ZBUR_PLST|IN;" + "D.ZPH_TEHK|ZPH_TEHK|IN;D.ZPH_OPLST|ZPH_OPLST|IN;D.ZPHD_COMM|ZPHD_COMM|IN;D.ZBUR_BEG|ZBUR_BEG|DATE;" + "D.ZPILOT|ZPILOT|IN;D.ZSKV_ST|ZSKV_ST|IN;D.ZGEN_POD|ZGEN_POD|IN;D.ZGEN_ZAK|ZGEN_ZAK|IN;" + "D.ZSHIFR|ZSHIFR|IN;D.ZOBJEM|ZOBJEM|IN;D.ZPHD_SR|ZPHD_SR|IN;D.ZPHD_GRSR|ZPHD_GRSR|IN;" + "D.ZGAZ_TYPE|ZGAZ_TYPE|IN;D.ZAVIATYPE|ZAVIATYPE|IN;D.ZPHD_NCH|ZPHD_NCH|IN;D.ZPHD_SPR|ZPHD_SPR|IN;" + "D.ZINDTXT1|ZINDTXT1|LIKE;D.ZPH_EPOK|ZPH_EPOK|IN;ZF_NUMB|ZF_NUMB|FORM;";
 	End Function filtersDefs;
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
 	// ВРЕМЕННО: True — не ограничивать выбор СП по BUS_AREA пользователя (для отладки)
@@ -334,6 +334,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_NSI_RDSD_ZEQUI = "RDSD_ZEQUI";   // t2338354
 	Const C_NSI_RDSD_OWNERS                          = "RDSD_OWNERS";   // t2364976
 	Const C_NSI_RDSD_ACTVTS = "RDSD_ACTVTS";   // t2494391
+	Const C_NSI_PFORM = "PFORM";   // формы отчётов
 	// запрос-генератор значений для EXTRA_FIELDS / EXTRA_NAMES (источник справочника)
 	
 	_AnalyzTepHyperlink: COpenHyperlink; // CUrlHyperlink
@@ -373,8 +374,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	
 
 	/// <summary>
-	/// 	Привязка справочника «ЭСО покуп.» к DimensionCombo1:
-	/// 	SHORTCUT_TO_RDSD_SOLDTO_4 (ключ — CODE), фильтр по полю боковика ZPH_EPOK.
+	/// 	Привязка справочников к комбо-фильтрам (по документам ТТ «Анализ и выгрузка данных ТЭП»):
+	/// 	DimensionCombo1  — ЭСО покуп.      → SHORTCUT_TO_RDSD_SOLDTO_4 (ключ CODE), поле ZPH_EPOK
+	/// 	DimensionCombo9  — Вид деятельности → RDSD_ACTVTS (значение SNAME) через RDSD_INDS.ACTVTS
+	/// 	DimensionCombo11 — Формы отчётов    → PFORM (номер формы ZF_NUMB в TBL_ZIDNFORM)
 	/// </summary>
 	Sub bindFilterCombos;
 	Var
@@ -393,7 +396,22 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Except On E1: Exception Do
 			Debug.WriteLine("[АнализТЭП/форма] DimensionCombo1 (ЭСО покуп.): " + errText(E1));
 		End Try;
+		Try
+			If Not IsNull(DimensionCombo9) And IsNull(DimensionCombo9.DimInstance) Then
+				DimensionCombo9.DimInstance := mb.ItemByIdNamespace(C_NSI_RDSD_ACTVTS, baKey).Open(Null) As IDimInstance;
+			End If;
+		Except On E2: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] DimensionCombo9 (Вид деятельности): " + errText(E2));
+		End Try;
+		Try
+			If Not IsNull(DimensionCombo11) And IsNull(DimensionCombo11.DimInstance) Then
+				DimensionCombo11.DimInstance := mb.ItemByIdNamespace(C_NSI_PFORM, baKey).Open(Null) As IDimInstance;
+			End If;
+		Except On E3: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] DimensionCombo11 (Формы отчётов): " + errText(E3));
+		End Try;
 	End Sub bindFilterCombos;
+
 
 
 	Sub initialization;
@@ -1594,7 +1612,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Function paramAttrDefs: String;
 	Begin
 		Return ""
-		+ "ACTTYPE=ACTTYPE;ZPH_EPOK=CODE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=;ZBUR_END=;ZLIB_INFS=;ZPKR_SUB"
+		+ "ACTTYPE=ACTTYPE;ACTVTS=SNAME;ZF_NUMB=ZF_NUMB;ZPH_EPOK=CODE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=;ZBUR_END=;ZLIB_INFS=;ZPKR_SUB"
 		+ "P=;MATERIAL=MATERIAL;PERIOD_TYPE=ID;PLANT=CODE;POSID=POSID;PROFIT_CTR=PROFIT_CTR;SOLD_TO=C"
 		+ "ODE;UCVOLTLEVL=UCVOLTLEVL;VENDOR=VENDOR;ZAVIATYPE=ZAVIATYPE;ZBUR_AREA=ZBUR_AREA;ZBUR_LU=CO"
 		+ "DE;ZBUR_PLST=ZBUR_PLST;ZCLSVOBOR=ZCLSVOBOR;ZDEBITOR=CODE;ZDOGLINK=ZDOGLINK;ZEQUI=ZEQUI;ZFU"
@@ -1622,6 +1640,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		_comboMap.Add("ZPKR_SUBP", D_ZPKR_SUBP);
 		_comboMap.Add("MATERIAL", D_MATERIAL);
 		_comboMap.Add("PERIOD_TYPE", D_PERIOD_TYPE);
+		_comboMap.Add("ACTVTS", DimensionCombo9);
+		_comboMap.Add("ZF_NUMB", DimensionCombo11);
 		_comboMap.Add("PLANT", D_PLANT);
 		_comboMap.Add("POSID", D_POSID);
 		_comboMap.Add("PROFIT_CTR", D_PROFIT_CTR);
@@ -1768,7 +1788,24 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 
-	/// <summary>Декларативная сборка блока фильтров по filtersDefs (виды: IN / DATE / LIKE)</summary>
+
+	/// <summary>Условие по виду деятельности: код показателя из RDSD_INDS с отметкой ACTVTS</summary>
+	Function dictFilterSql(paramId: String): String;
+	Begin
+		Return "        AND (D.ZLIB_INDC IN (SELECT i.CODE FROM " + nsiTable(C_NSI_RDSD_INDS)
+			+ " i WHERE i.ACTVTS IN (:" + paramId + "))" + C_CRLF
+			+ "                OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+	End Function dictFilterSql;
+
+	/// <summary>Условие по формам отчётов: существует форма ZF_NUMB для показателя/года/СП</summary>
+	Function formFilterSql(paramId: String): String;
+	Begin
+		Return "        AND (EXISTS (SELECT 1 FROM TBL_ZIDNFORM f WHERE f.ZLIB_INDC = D.zlib_indc"
+			+ " AND f.GJAHR = D.calyear AND f.PLANT = D.plant AND f.ZF_NUMB IN (:" + paramId + "))" + C_CRLF
+			+ "                OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+	End Function formFilterSql;
+
+	/// <summary>Декларативная сборка блока фильтров по filtersDefs (виды: IN / DATE / LIKE / DICT / FORM)</summary>
 	Function buildFilterSql: String;
 	Var
 		defs: Array Of String;
@@ -1793,19 +1830,28 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			If parts.Length > 2 Then
 				kind := parts[2] As String;
 			End If;
-			If kind = "DATE" Then
-				res := res + "        AND (TO_DATE(" + field + ", 'YYYY-MM-DD')" + C_CRLF
-					+ "                IN (TO_DATE(:" + paramId + ", 'YYYY-MM-DD')) OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+			If kind = "DICT" Then
+				res := res + dictFilterSql(paramId);
 			Else
-				If kind = "LIKE" Then
-					res := res + "        AND (" + field + " ILIKE '%' || :" + paramId + " || '%' OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+				If kind = "FORM" Then
+					res := res + formFilterSql(paramId);
 				Else
-					res := res + "        AND (" + field + " IN (:" + paramId + ") OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+					If kind = "DATE" Then
+						res := res + "        AND (TO_DATE(" + field + ", 'YYYY-MM-DD')" + C_CRLF
+							+ "                IN (TO_DATE(:" + paramId + ", 'YYYY-MM-DD')) OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+					Else
+						If kind = "LIKE" Then
+							res := res + "        AND (" + field + " ILIKE '%' || :" + paramId + " || '%' OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+						Else
+							res := res + "        AND (" + field + " IN (:" + paramId + ") OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
+						End If;
+					End If;
 				End If;
 			End If;
 		End For;
 		Return res;
 	End Function buildFilterSql;
+
 
 
 
