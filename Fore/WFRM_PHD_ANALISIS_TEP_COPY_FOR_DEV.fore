@@ -2836,9 +2836,87 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// 	Применение изменений: пересобирает список полей и динамических колонок и
 	/// 	формирует ссылку (по кнопке, а не на каждое изменение).
 	/// </summary>
+
+	/// <summary>
+	/// 	Универсально: значение параметра берётся из отметки комбо по атрибуту справочника.
+	/// 	Не зависит от привязки атрибута в обработчике OnSelectionChange.
+	/// </summary>
+	Function setParamFromCombo(paramId: String; combo: IWebDimensionCombo; attrId: String): Boolean;
+	Var
+		dim: IDimInstance;
+		sel: IDimSelection;
+		attrs: IDimAttributesInstance;
+		attr: IDimAttributeInstance;
+		vals: Array Of Variant;
+		i, idx: Integer;
+	Begin
+		If IsNull(combo) Then
+			Return False;
+		End If;
+		sel := combo.Selection;
+		If IsNull(sel) Then
+			Return False;
+		End If;
+		If sel.SelectedCount = 0 Then
+			Hyperlink.SetParamValue(paramId, "");
+			Return True;
+		End If;
+		dim := combo.DimInstance;
+		If IsNull(dim) Then
+			Return False;
+		End If;
+		attrs := dim.Attributes;
+		attr := attrs.FindById(attrId);
+		If IsNull(attr) Then
+			Debug.WriteLine("[АнализТЭП/форма] " + paramId + ": атрибут " + attrId + " не найден");
+			Return False;
+		End If;
+		vals := New Variant[sel.SelectedCount];
+		For i := 0 To sel.SelectedCount - 1 Do
+			idx := sel.Element(i);
+			vals[i] := attr.Value(idx);
+		End For;
+		Hyperlink.SetParamValue(paramId, vals);
+		Return True;
+	End Function setParamFromCombo;
+
+	/// <summary>Синхронизация всех фильтров из отметок комбо перед построением запроса</summary>
+	Sub syncFilterParams;
+	Begin
+		Try
+			setParamFromCombo("PLANT", D_PLANT, "CODE");
+			setParamFromCombo("CALYEAR", D_CALYEAR, "NAME");
+			setParamFromCombo("ZLIB_INDC", D_ZLIB_INDC, "CODE");
+			setParamFromCombo("ZPHD_STAT", D_ZPHD_STAT, "ZPHD_STAT");
+			setParamFromCombo("ZTYPEIND", D_ZTYPEIND, "ID");
+			setParamFromCombo("VENDOR", D_VENDOR, "VENDOR");
+			setParamFromCombo("SOLD_TO", D_SOLD_TO, "CODE");
+			setParamFromCombo("ZHRGRPMO", D_ZHRGRPMO, "ZHRGRPMO");
+			setParamFromCombo("PROFIT_CTR", D_PROFIT_CTR, "PROFIT_CTR");
+			setParamFromCombo("COSTCENTER", D_COSTCENTER, "COSTCENTER");
+			setParamFromCombo("ZORGUNIT", D_ZORGUNIT, "ZORGU");
+			setParamFromCombo("ZPH_USR2", D_ZPH_USR2, "ZPH_USR2");
+			setParamFromCombo("ACTTYPE", D_ACTTYPE, "ACTTYPE");
+			setParamFromCombo("ZEQUI", D_ZEQUI, "ZEQUI");
+			setParamFromCombo("ZCLSVOBOR", D_ZCLSVOBOR, "ZCLSVOBOR");
+			If Not setParamFromCombo("MATERIAL", D_MATERIAL, "MATERIAL") Then
+				setParamFromCombo("MATERIAL", D_MATERIAL, "CODE");
+			End If;
+			setParamFromCombo("ZFUNC_LOC", D_ZFUNC_LOC, "ZFUNC_LOC");
+			setParamFromCombo("ZSIU_FLD", D_ZSIU_FLD, "ZSIU_FLD");
+			setParamFromCombo("POSID", D_POSID, "POSID");
+			setParamFromCombo("PERIOD_TYPE", D_PERIOD_TYPE, "ID");
+			logRecord(C_LOG_OP_FORM, True, "", "", "фильтры синхронизированы из отметок комбо");
+		Except On E: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] syncFilterParams: " + E.Message);
+		End Try;
+	End Sub syncFilterParams;
+
 	Sub applyAll;
 	Begin
 		Try
+			// параметры фильтров берём прямо из отметок комбо (не зависим от OnSelectionChange)
+			syncFilterParams;
 			RefreshFieldList;
 			SafeGenerate;
 		Except On E: Exception Do
