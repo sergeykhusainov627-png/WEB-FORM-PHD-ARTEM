@@ -253,76 +253,18 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	_joinTexts: IHashtable;
 	
 	// Значения с основных справочников
-	p_calyear: Variant;
-	p_ztypeind: Variant;
-	p_plant: Variant; 
-	p_zlib_indc: Variant;
 	// Значения с раздела "Основные данные"
-	p_vendor: Variant;
-	p_zphd_stat: Variant;
-	p_sold_to: Variant;
-	p_zhrgrpmo: Variant;
-	p_profit_ctr: Variant;
-	p_costcenter: Variant;
-	p_zorgunit: Variant;
-	p_zph_usr2: Variant;
-	p_acttype: Variant;
-	p_zequi: Variant;
-	p_zclsvobor: Variant;
-	p_material: Variant;
-	p_zfunc_loc: Variant;
-	p_zsiu_fld: Variant;
-	p_posid: Variant;
-	p_zlib_infs: Variant;
-	p_periop_type: Variant;
 	// Значения с раздела "Энергоснабжение"
-	p_zphp_dog: Variant;
-	p_zphp_usl1: Variant;
-	p_zdebitor: Variant;
-	p_zph_eso2: Variant;
-	p_zphd_sk: Variant;
-	p_ucvoltlevl: Variant;
-	p_zucvolttr: Variant;
-	p_z_cl_napr: Variant;
-	p_zsiu_ty: Variant;
-	p_zdoglink: Variant; 
 	// Значения с раздела "Геология и бурение"
-	p_zbur_lu: Variant;
-	p_zbur_area: Variant;
-	p_zskv_kust: Variant;
-	p_z_skv_geo: Variant;
-	p_zbur_plst: Variant;
-	p_zph_tehk: Variant;
-	p_zph_oplst: Variant;
-	p_zbur_beg: Variant;
-	p_zbur_end: Variant;
-	p_zpilot: Variant;
-	p_zskv_st: Variant;
 	// Значения с раздела "Кап. строительство"
-	p_zgen_pod: Variant;
-	p_zgen_zak: Variant;
-	p_zpkr_subp: Variant;
-	p_zshifr: Variant;
 	// Значения с раздела "Экология"
-	p_zobjem: Variant;
-	p_zphd_sr: Variant;
-	p_zphd_grsr: Variant;
 	// Значения с раздела "Прочие аналитики"
-	p_zgaz_type: Variant;
-	p_zaviatype: Variant;
-	p_zphd_nch: Variant;
-	p_zphd_kon: Variant;
-	p_zphd_spr: Variant;	 	
 	 
 	Const C_ANALYZ_TEP_REP_ID = "PRX_ANALYSIS_TEP";
 	// Параметры СЭ регламантного отчета с кнопкой
 	Const C_PARAM_PLANT = "PLANT";
 	Const C_PARAM_CALYEAR = "CALYEAR";
 	Const C_PARAM_ZTYPEIND = "ZTYPEIND";
-	Const C_PARAM_ZLIB_INFS = "ZLIB_INFS";
-	Const C_PARAM_ZBUR_BEG = "ZBUR_BEG";
-	Const C_PARAM_ZBUR_END = "ZBUR_END";
-	Const C_PARAM_ZPKR_SUBP = "ZPKR_SUBP";
 	// Значения по умолчанию для СЭ (ТТ, лист «Селекционный экран»)
 	Const C_DEFAULT_TYPE_IND = "0000000001";
 	Const C_ACCESS_SP_GROUP = "PHD_ADMIN";
@@ -568,23 +510,12 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub D_CALYEAROnSelectionChange;
 	Begin
-		selChanged("CALYEAR", D_CALYEAR, "NAME");
 	End Sub D_CALYEAROnSelectionChange;
 
 
-	/// <summary>Общий обработчик смены отметки: отметка -> параметр гиперссылки и отчёта</summary>
-	Sub selChanged(paramId: String; combo: IWebDimensionCombo; attrId: String);
-	Begin
-		If IsNull(combo) Then
-			Return;
-		End If;
-		UpdateOpenDefHlinkFromSelection(paramId, combo.Selection, attrId);
-		Hyperlink.SetParamValueFromSelection(paramId, combo.Selection, attrId);
-	End Sub selChanged;
 
 	Sub D_PLANTOnSelectionChange;
 	Begin
-		selChanged("PLANT", D_PLANT, "CODE");
 	End Sub D_PLANTOnSelectionChange;
 	
 	Function getCollectionValues(dim: IWebDimensionCombo): StringList;
@@ -628,159 +559,119 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	
 	Sub D_ZLIB_INDCOnSelectionChange;
 	Begin
-		selChanged("ZLIB_INDC", D_ZLIB_INDC, "CODE");
 	End Sub D_ZLIB_INDCOnSelectionChange;
 
 	Sub D_ZTYPEINDOnSelectionChange;
 	Begin
-		selChanged("ZTYPEIND", D_ZTYPEIND, "ID");
 	End Sub D_ZTYPEINDOnSelectionChange;
 
 	Sub D_ZPHD_STATOnSelectionChange;
 	Begin
-		selChanged("ZPHD_STAT", D_ZPHD_STAT, "ZPHD_STAT");
 	End Sub D_ZPHD_STATOnSelectionChange;
 
 	Sub D_VENDOROnSelectionChange;
 	Begin
-		selChanged("VENDOR", D_VENDOR, "VENDOR");
 	End Sub D_VENDOROnSelectionChange;
 
 	Sub D_SOLD_TOOnSelectionChange;
 	Begin
-		selChanged("SOLD_TO", D_SOLD_TO, "CODE");
 	End Sub D_SOLD_TOOnSelectionChange;
 
 	Sub D_ZHRGRPMOOnSelectionChange;
 	Begin
-		selChanged("ZHRGRPMO", D_ZHRGRPMO, "ZHRGRPMO");
 	End Sub D_ZHRGRPMOOnSelectionChange;
 
 	Sub D_PROFIT_CTROnSelectionChange;
 	Begin
-		selChanged("PROFIT_CTR", D_PROFIT_CTR, "PROFIT_CTR");
 	End Sub D_PROFIT_CTROnSelectionChange;
 
 	Sub D_COSTCENTEROnSelectionChange;
 	Begin
-		selChanged("COSTCENTER", D_COSTCENTER, "COSTCENTER");
 	End Sub D_COSTCENTEROnSelectionChange;
 		
 	Sub D_ZORGUNITOnSelectionChange;
 	Begin
-		selChanged("ZORGUNIT", D_ZORGUNIT, "ZORGU");
 	End Sub D_ZORGUNITOnSelectionChange;
 
 	Sub D_ZPH_USR2OnSelectionChange;
 	Begin
-		selChanged("ZPH_USR2", D_ZPH_USR2, "ZPH_USR2");
 	End Sub D_ZPH_USR2OnSelectionChange;
 
 	Sub D_ACTTYPEOnSelectionChange;
 	Begin
-		selChanged("ACTTYPE", D_ACTTYPE, "ACTTYPE");
 	End Sub D_ACTTYPEOnSelectionChange;
 
 	Sub D_ZEQUIOnSelectionChange;
 	Begin
-		selChanged("ZEQUI", D_ZEQUI, "ZEQUI");
 	End Sub D_ZEQUIOnSelectionChange;
 
 	Sub D_ZCLSVOBOROnSelectionChange;
 	Begin
-		selChanged("ZCLSVOBOR", D_ZCLSVOBOR, "ZCLSVOBOR");
 	End Sub D_ZCLSVOBOROnSelectionChange;
 
 	Sub D_MATERIALOnSelectionChange;
 	Begin
-		selChanged("MATERIAL", D_MATERIAL, "MATERIAL");
 	End Sub D_MATERIALOnSelectionChange;
 
 	Sub D_ZFUNC_LOCOnSelectionChange;
 	Begin
-		selChanged("ZFUNC_LOC", D_ZFUNC_LOC, "ZFUNC_LOC");
 	End Sub D_ZFUNC_LOCOnSelectionChange;
 
 	Sub D_ZSIU_FLDOnSelectionChange;
 	Begin
-		selChanged("ZSIU_FLD", D_ZSIU_FLD, "ZSIU_FLD");
 	End Sub D_ZSIU_FLDOnSelectionChange;
 
 	Sub D_POSIDOnSelectionChange;
 	Begin
-		selChanged("POSID", D_POSID, "POSID");
 	End Sub D_POSIDOnSelectionChange;
 
 	Sub D_ZLIB_INFSOnSelectionChange;
 	Begin
-		p_zlib_infs := D_ZLIB_INFS.Selection.ToVariant;
-		SetParamSafe(C_PARAM_ZLIB_INFS, p_zlib_infs);
 	End Sub D_ZLIB_INFSOnSelectionChange;
 
 	Sub D_PERIOD_TYPEOnSelectionChange;
 	Begin
-		selChanged("PERIOD_TYPE", D_PERIOD_TYPE, "ID");
 	End Sub D_PERIOD_TYPEOnSelectionChange;
 
 	// Энергоснабжение
 	Sub D_ZPHD_DOGOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_DOG", D_ZPHD_DOG.Selection, "ZPHD_DOG");
-		Hyperlink.SetParamValueFromSelection("ZPHD_DOG", D_ZPHD_DOG.Selection, "ZPHD_DOG");
 	End Sub D_ZPHD_DOGOnSelectionChange;
 
 	Sub D_ZPHD_USL1OnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_USL1", D_ZPHD_USL1.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZPHD_USL1", D_ZPHD_USL1.Selection, "CODE");
 	End Sub D_ZPHD_USL1OnSelectionChange;
 
 	Sub D_ZDEBITOROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZDEBITOR", D_ZDEBITOR.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZDEBITOR", D_ZDEBITOR.Selection, "CODE");
 	End Sub D_ZDEBITOROnSelectionChange;
 
 	Sub D_ZPH_ESO2OnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPH_ESO2", D_ZPH_ESO2.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZPH_ESO2", D_ZPH_ESO2.Selection, "CODE");
 	End Sub D_ZPH_ESO2OnSelectionChange;
 
 	Sub D_ZPHD_SKOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_SK", D_ZPHD_SK.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZPHD_SK", D_ZPHD_SK.Selection, "CODE");
 	End Sub D_ZPHD_SKOnSelectionChange;
 
 	Sub D_UCVOLTLEVLOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("UCVOLTLEVL", D_UCVOLTLEVL.Selection, "UCVOLTLEVL");
-		Hyperlink.SetParamValueFromSelection("UCVOLTLEVL", D_UCVOLTLEVL.Selection, "UCVOLTLEVL");
 	End Sub D_UCVOLTLEVLOnSelectionChange;
 
 	Sub D_ZUCVOLTTROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZUCVOLTTR", D_ZUCVOLTTR.Selection, "UCVOLTLEVL");
-		Hyperlink.SetParamValueFromSelection("ZUCVOLTTR", D_ZUCVOLTTR.Selection, "UCVOLTLEVL");
 	End Sub D_ZUCVOLTTROnSelectionChange;
 
 	Sub D_Z_CL_NAPROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("Z_CL_NAPR", D_Z_CL_NAPR.Selection, "Z_CL_NAPR");
-		Hyperlink.SetParamValueFromSelection("Z_CL_NAPR", D_Z_CL_NAPR.Selection, "Z_CL_NAPR");
 	End Sub D_Z_CL_NAPROnSelectionChange;
 
 	Sub D_ZSIU_TYOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZSIU_TY", D_ZSIU_TY.Selection, "ZSIU_TY");
-		Hyperlink.SetParamValueFromSelection("ZSIU_TY", D_ZSIU_TY.Selection, "ZSIU_TY");
 	End Sub D_ZSIU_TYOnSelectionChange;
 
 	Sub D_ZDOGLINKOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZDOGLINK", D_ZDOGLINK.Selection, "ZDOGLINK");
-		Hyperlink.SetParamValueFromSelection("ZDOGLINK", D_ZDOGLINK.Selection, "ZDOGLINK");
 	End Sub D_ZDOGLINKOnSelectionChange;
 	
 	Sub TextArea1OnTextChanged;
@@ -792,335 +683,269 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	
 	Sub CB_PLANTOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_PLANT, "PLANT");
 	End Sub CB_PLANTOnChange;
 
 	Sub CB_ZLIB_INDCOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZLIB_INDC, "ZLIB_INDC");
 	End Sub CB_ZLIB_INDCOnChange;
 
 	Sub CB_ZLIB_INFSOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZLIB_INFS, "ZLIB_INFS");
 	End Sub CB_ZLIB_INFSOnChange;
 
 	Sub CB_ACT_UNITOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ACT_UNIT, "ACT_UNIT");
 	End Sub CB_ACT_UNITOnChange;
 
 	Sub CB_VENDOROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_VENDOR, "VENDOR");
 	End Sub CB_VENDOROnChange;
 
 	Sub CB_SOLD_TOOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_SOLD_TO, "SOLD_TO");
 	End Sub CB_SOLD_TOOnChange;
 
 	Sub CB_COSTCENTEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_COSTCENTER, "COSTCENTER");
 	End Sub CB_COSTCENTEROnChange;
 
 	Sub CB_ZORGUNITOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZORGUNIT, "ZORGUNIT");
 	End Sub CB_ZORGUNITOnChange;
 
 	Sub CB_ZPH_USR2OnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPH_USR2, "ZPH_USR2");
 	End Sub CB_ZPH_USR2OnChange;
 
 	Sub CB_ACTTYPEOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ACTTYPE, "ACTTYPE");
 	End Sub CB_ACTTYPEOnChange;
 
 	Sub CB_ZEQUIOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZEQUI, "ZEQUI");
 	End Sub CB_ZEQUIOnChange;
 
 	Sub CB_MATERIALOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_MATERIAL, "MATERIAL");
 	End Sub CB_MATERIALOnChange;
 
 	Sub CB_PROFIT_CTROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_PROFIT_CTR, "PROFIT_CTR");
 	End Sub CB_PROFIT_CTROnChange;
 
 	Sub CB_ZFUNC_LOCOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZFUNC_LOC, "ZFUNC_LOC");
 	End Sub CB_ZFUNC_LOCOnChange;
 
 	Sub CB_ZSIU_FLDOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZSIU_FLD, "ZSIU_FLD");
 	End Sub CB_ZSIU_FLDOnChange;
 
 	Sub CB_PERIOD_TYPEOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_PERIOD_TYPE, "PERIOD_TYPE");
 	End Sub CB_PERIOD_TYPEOnChange;
 
 	Sub CB_POSIDOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_POSID, "POSID");
 	End Sub CB_POSIDOnChange;
 
 	Sub CB_ZPHD_DOGOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_DOG, "ZPHD_DOG");
 	End Sub CB_ZPHD_DOGOnChange;
 
 	Sub CB_ZPHD_USL1OnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_USL1, "ZPHD_USL1");
 	End Sub CB_ZPHD_USL1OnChange;
 
 	Sub CB_ZDEBITOROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZDEBITOR, "ZDEBITOR");
 	End Sub CB_ZDEBITOROnChange;
 
 	Sub CB_ZPH_ESO2OnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPH_ESO2, "ZPH_ESO2");
 	End Sub CB_ZPH_ESO2OnChange;
 
 	Sub CB_ZPHD_SKOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_SK, "ZPHD_SK");
 	End Sub CB_ZPHD_SKOnChange;
 
 	Sub CB_UCVOLTLEVLOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_UCVOLTLEVL, "UCVOLTLEVL");
 	End Sub CB_UCVOLTLEVLOnChange;
 
 	Sub CB_ZUCVOLTTROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZUCVOLTTR, "ZUCVOLTTR");
 	End Sub CB_ZUCVOLTTROnChange;
 
 	Sub CB_Z_CL_NAPROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_Z_CL_NAPR, "Z_CL_NAPR");
 	End Sub CB_Z_CL_NAPROnChange;
 
 	Sub CB_ZSIU_TYOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZSIU_TY, "ZSIU_TY");
 	End Sub CB_ZSIU_TYOnChange;
 
 	Sub CB_ZDOGLINKOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZDOGLINK, "ZDOGLINK");
 	End Sub CB_ZDOGLINKOnChange;
 
 	Sub CB_ZGEN_PODOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZGEN_POD, "ZGEN_POD");
 	End Sub CB_ZGEN_PODOnChange;
 
 	Sub CB_ZGEN_ZAKOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZGEN_ZAK, "ZGEN_ZAK");
 	End Sub CB_ZGEN_ZAKOnChange;
 
 	Sub CB_ZSHIFROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZSHIFR, "ZSHIFR");
 	End Sub CB_ZSHIFROnChange;
 
 	Sub CB_ZOBJEMOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZOBJEM, "ZOBJEM");
 	End Sub CB_ZOBJEMOnChange;
 
 	Sub CB_ZPHD_SROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_SR, "ZPHD_SR");
 	End Sub CB_ZPHD_SROnChange;
 	
 	
 
 	Sub CB_ZPHD_GRSROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_GRSR, "ZPHD_GRSR");
 	End Sub CB_ZPHD_GRSROnChange;
 
 	Sub CB_ZGAZ_TYPEOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZGAZ_TYPE, "ZGAZ_TYPE");
 	End Sub CB_ZGAZ_TYPEOnChange;
 
 	Sub CB_ZAVIATYPEOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZAVIATYPE, "ZAVIATYPE");
 	End Sub CB_ZAVIATYPEOnChange;
 
 	Sub CB_ZPHD_NCHOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_NCH, "ZPHD_NCH");
 	End Sub CB_ZPHD_NCHOnChange;
 
 	Sub CB_ZPHD_KONOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_KON, "ZPHD_KON");
 	End Sub CB_ZPHD_KONOnChange;
 
 	Sub CB_ZBUR_LUOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZBUR_LU, "ZBUR_LU");
 	End Sub CB_ZBUR_LUOnChange;
 
 	Sub CB_ZBUR_AREAOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZBUR_AREA, "ZBUR_AREA");
 	End Sub CB_ZBUR_AREAOnChange;
 
 	Sub CB_ZSKV_KUSTOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZSKV_KUST, "ZSKV_KUST");
 	End Sub CB_ZSKV_KUSTOnChange;
 
 	Sub CB_Z_SKV_GEOOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_Z_SKV_GEO, "Z_SKV_GEO");
 	End Sub CB_Z_SKV_GEOOnChange;
 
 	Sub CB_ZBUR_PLSTOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZBUR_PLST, "ZBUR_PLST");
 	End Sub CB_ZBUR_PLSTOnChange;
 
 	Sub CB_ZPH_TEHKOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPH_TEHK, "ZPH_TEHK");
 	End Sub CB_ZPH_TEHKOnChange;
 
 	Sub CB_ZPH_OPLSTOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPH_OPLST, "ZPH_OPLST");
 	End Sub CB_ZPH_OPLSTOnChange;
 
 	Sub CB_ZPHD_COMMOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_COMM, "ZPHD_COMM");
 	End Sub CB_ZPHD_COMMOnChange;
 
 	Sub CB_ZBUR_BEGOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZBUR_BEG, "ZBUR_BEG");
 	End Sub CB_ZBUR_BEGOnChange;
 
 	Sub CB_ZBUR_ENDOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZBUR_END, "ZBUR_END");
 	End Sub CB_ZBUR_ENDOnChange;
 	
 	Sub CB_ZPILOTOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPILOT, "ZPILOT");
 	End Sub CB_ZPILOTOnChange;
 
 	Sub CB_ZSKV_STOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZSKV_ST, "ZSKV_ST");
 	End Sub CB_ZSKV_STOnChange;
 
 	Sub CB_ZINDTXT1OnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZINDTXT1, "ZINDTXT1");
 	End Sub CB_ZINDTXT1OnChange;
 
 	Sub CB_ZPKR_SUBPOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPKR_SUBP, "ZPKR_SUBP");
 	End Sub CB_ZPKR_SUBPOnChange;
 
 	Sub CB_ZPHD_SPROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_SPR, "ZPHD_SPR");
 	End Sub CB_ZPHD_SPROnChange;
 
 	Sub CB_ZPHD_NOP1OnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_NOP1, "ZPHD_NOP1");
 	End Sub CB_ZPHD_NOP1OnChange;
 
 	Sub CB_ZPHD_ISOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_IS, "ZPHD_IS");
 	End Sub CB_ZPHD_ISOnChange;
 
 	Sub CB_ZPHD_PHDOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_PHD, "ZPHD_PHD");
 	End Sub CB_ZPHD_PHDOnChange;
 
 	Sub CB_ZPHD_PRIZOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZPHD_PRIZ, "ZPHD_PRIZ");
 	End Sub CB_ZPHD_PRIZOnChange;
 
 	// Значения ТЭП ---------------------------------------------------------->
 	Sub CB_JANUARYOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_JANUARY, "ZSIU_INDV_01");
 	End Sub CB_JANUARYOnChange;
 
 	Sub CB_FEBRUARYOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_FEBRUARY, "ZSIU_INDV_02");
 	End Sub CB_FEBRUARYOnChange;
 
 	Sub CB_MARCHOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_MARCH, "ZSIU_INDV_03");
 	End Sub CB_MARCHOnChange;
 
 	Sub CB_APRILOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_APRIL, "ZSIU_INDV_04");
 	End Sub CB_APRILOnChange;
 
 	Sub CB_MAYOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_MAY, "ZSIU_INDV_05");
 	End Sub CB_MAYOnChange;
 
 	Sub CB_JUNEOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_JUNE, "ZSIU_INDV_06");
 	End Sub CB_JUNEOnChange;
 
 	Sub CB_JULYOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_JULY, "ZSIU_INDV_07");
 	End Sub CB_JULYOnChange;
 
 	Sub CB_AUGUSTOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_AUGUST, "ZSIU_INDV_08");
 	End Sub CB_AUGUSTOnChange;
 
 	Sub CB_SEPTEMBEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_SEPTEMBER, "ZSIU_INDV_09");
 	End Sub CB_SEPTEMBEROnChange;
 
 	Sub CB_OCTOBEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_OCTOBER, "ZSIU_INDV_10");
 	End Sub CB_OCTOBEROnChange;
 
 	Sub CbNovemberOnChange;
@@ -1130,17 +955,14 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub CB_DECEMBEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_DECEMBER, "ZSIU_INDV_12");
 	End Sub CB_DECEMBEROnChange;
 
 	Sub CB_FIRST_QUARTEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_FIRST_QUARTER, "ZSIU_INDV_Q1");
 	End Sub CB_FIRST_QUARTEROnChange;
 
 	Sub CB_SECOND_QUARTEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_SECOND_QUARTER, "ZSIU_INDV_Q2");
 	End Sub CB_SECOND_QUARTEROnChange;
 
 	Sub CbThirdQuarterOnChange;
@@ -1150,169 +972,115 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub CB_FOURTH_QUARTEROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_FOURTH_QUARTER, "ZSIU_INDV_Q4");
 	End Sub CB_FOURTH_QUARTEROnChange;
 
 	Sub CB_SIX_MONTHOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_SIX_MONTH, "ZSIU_INDV_Q6");
 	End Sub CB_SIX_MONTHOnChange;
 
 	Sub CB_NINE_MONTHOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_NINE_MONTH, "ZSIU_INDV_Q9");
 	End Sub CB_NINE_MONTHOnChange;
 
 	Sub CB_YEAROnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_YEAR, "ZSIU_INDV_Q0");
 	End Sub CB_YEAROnChange;
 	// Значения ТЭП <---------------------------------------------------------
 	
 	//Геология и бурение
 	Sub D_ZBUR_LUOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZBUR_LU", D_ZBUR_LU.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZBUR_LU", D_ZBUR_LU.Selection, "CODE");
 	End Sub D_ZBUR_LUOnSelectionChange;
 
 	Sub D_ZBUR_AREAOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZBUR_AREA", D_ZBUR_AREA.Selection, "ZBUR_AREA");
-		Hyperlink.SetParamValueFromSelection("ZBUR_AREA", D_ZBUR_AREA.Selection, "ZBUR_AREA");
 	End Sub D_ZBUR_AREAOnSelectionChange;
 
 	Sub D_ZSKV_KUSTOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZSKV_KUST", D_ZSKV_KUST.Selection, "ZSKV_KUST");
-		Hyperlink.SetParamValueFromSelection("ZSKV_KUST", D_ZSKV_KUST.Selection, "ZSKV_KUST");
 	End Sub D_ZSKV_KUSTOnSelectionChange;
 
 	Sub D_Z_SKV_GEOOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("Z_SKV_GEO", D_Z_SKV_GEO.Selection, "Z_SKV_GEO");
-		Hyperlink.SetParamValueFromSelection("Z_SKV_GEO", D_Z_SKV_GEO.Selection, "Z_SKV_GEO");
 	End Sub D_Z_SKV_GEOOnSelectionChange;
 
 	Sub D_ZBUR_PLSTOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZBUR_PLST", D_ZBUR_PLST.Selection, "ZBUR_PLST");
-		Hyperlink.SetParamValueFromSelection("ZBUR_PLST", D_ZBUR_PLST.Selection, "ZBUR_PLST");
 	End Sub D_ZBUR_PLSTOnSelectionChange;
 
 	Sub D_ZPH_TEHKOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPH_TEHK", D_ZPH_TEHK.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZPH_TEHK", D_ZPH_TEHK.Selection, "CODE");
 	End Sub D_ZPH_TEHKOnSelectionChange;
 
 	Sub D_ZPH_OPLSTOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPH_OPLST", D_ZPH_OPLST.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZPH_OPLST", D_ZPH_OPLST.Selection, "CODE");
 	End Sub D_ZPH_OPLSTOnSelectionChange;
 
 	Sub D_ZBUR_BEGOnSelectionChange;
 	Begin
-		p_zbur_beg := D_ZBUR_BEG.Selection.ToVariant;
-		SetParamSafe(C_PARAM_ZBUR_BEG, p_zbur_beg);
-		// Нет привязки к параметру
 	End Sub D_ZBUR_BEGOnSelectionChange;
 
 	Sub D_ZBUR_ENDOnSelectionChange;
 	Begin
-		p_zbur_end := D_ZBUR_END.Selection.ToVariant;
-		SetParamSafe(C_PARAM_ZBUR_END, p_zbur_end);
-		// Нет привязки к параметру
 	End Sub D_ZBUR_ENDOnSelectionChange;
 
 	Sub D_ZPILOTOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPILOT", D_ZPILOT.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZPILOT", D_ZPILOT.Selection, "CODE");
 	End Sub D_ZPILOTOnSelectionChange;
 
 	Sub D_ZSKV_STOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZSKV_ST", D_ZSKV_ST.Selection, "ZSKV_ST");
-		Hyperlink.SetParamValueFromSelection("ZSKV_ST", D_ZSKV_ST.Selection, "ZSKV_ST");
 	End Sub D_ZSKV_STOnSelectionChange;
 	
 	//Кап строительство
 	Sub D_ZGEN_PODOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZGEN_POD", D_ZGEN_POD.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZGEN_POD", D_ZGEN_POD.Selection, "CODE");
 	End Sub D_ZGEN_PODOnSelectionChange;
 
 	Sub D_ZGEN_ZAKOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZGEN_ZAK", D_ZGEN_ZAK.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZGEN_ZAK", D_ZGEN_ZAK.Selection, "CODE");
 	End Sub D_ZGEN_ZAKOnSelectionChange;
 
 	Sub D_ZPKR_SUBPOnSelectionChange;
 	Begin
-		p_zpkr_subp := D_ZPKR_SUBP.Selection.ToVariant;
-		SetParamSafe(C_PARAM_ZPKR_SUBP, p_zpkr_subp);
-		
-		// Нет привязки к параметру
 	End Sub D_ZPKR_SUBPOnSelectionChange;
 
 	Sub D_ZSHIFROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZSHIFR", D_ZSHIFR.Selection, "ZSHIFR");
-		Hyperlink.SetParamValueFromSelection("ZSHIFR", D_ZSHIFR.Selection, "ZSHIFR");
 	End Sub D_ZSHIFROnSelectionChange;
 	
 	//Экология
 	Sub D_ZOBJEMOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZOBJEM", D_ZOBJEM.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZOBJEM", D_ZOBJEM.Selection, "CODE");
 	End Sub D_ZOBJEMOnSelectionChange;
 
 	Sub D_ZPHD_SROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_SR", D_ZPHD_SR.Selection, "ZPHD_SR");
-		Hyperlink.SetParamValueFromSelection("ZPHD_SR", D_ZPHD_SR.Selection, "ZPHD_SR");
 	End Sub D_ZPHD_SROnSelectionChange;
 
 	Sub D_ZPHD_GRSROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_GRSR", D_ZPHD_GRSR.Selection, "ZPHD_GRSR");
-		Hyperlink.SetParamValueFromSelection("ZPHD_GRSR", D_ZPHD_GRSR.Selection, "ZPHD_GRSR");
 	End Sub D_ZPHD_GRSROnSelectionChange;
 
 	//Прочие аналитики
 	Sub D_ZGAZ_TYPEOnSelectionChange;
-	Begin	
-		UpdateOpenDefHlinkFromSelection("ZGAZ_TYPE", D_ZGAZ_TYPE.Selection, "CODE");
-		Hyperlink.SetParamValueFromSelection("ZGAZ_TYPE", D_ZGAZ_TYPE.Selection, "CODE");
+	Begin
 	End Sub D_ZGAZ_TYPEOnSelectionChange;
 
 	Sub D_ZAVIATYPEOnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZAVIATYPE", D_ZAVIATYPE.Selection, "ZAVIATYPE");
-		Hyperlink.SetParamValueFromSelection("ZAVIATYPE", D_ZAVIATYPE.Selection, "ZAVIATYPE");
 	End Sub D_ZAVIATYPEOnSelectionChange;
 
 	Sub D_ZPHD_NCHOnSelectionChange;
 	Begin
-		p_zphd_nch := D_ZPHD_NCH.Selection.ToVariant;
-		SetParamSafe("ZPHD_NCH", p_zphd_nch);
 	End Sub D_ZPHD_NCHOnSelectionChange;
 
 	Sub D_ZPHD_KONOnSelectionChange;
 	Begin
-		p_zphd_kon := D_ZPHD_KON.Selection.ToVariant;
-		SetParamSafe("ZPHD_KON", p_zphd_kon);
 	End Sub D_ZPHD_KONOnSelectionChange;
 
 	Sub D_ZPHD_SPROnSelectionChange;
 	Begin
-		UpdateOpenDefHlinkFromSelection("ZPHD_SPR", D_ZPHD_SPR.Selection, "ZPHD_SPR");
-		Hyperlink.SetParamValueFromSelection("ZPHD_SPR", D_ZPHD_SPR.Selection, "ZPHD_SPR");
 	End Sub D_ZPHD_SPROnSelectionChange;
 
 	Sub I_ZINDTXT1OnTextChanged;
@@ -1322,18 +1090,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		setParamOrRemove("ZINDTXT1", I_ZINDTXT1.Text);
 	End Sub I_ZINDTXT1OnTextChanged;
 	
-	/// <summary>
-	/// 	Передаёт значение отметки в гиперссылку. Значение пишется в менеджер параметров
-	/// 	(CObjectParamManager), из которого строку действия собирает COpenHyperlink.Generate.
-	/// 	Ручная сборка строки не нужна: Generate всё равно пересобирает её из менеджера параметров.
-	/// </summary>
-	Sub UpdateOpenDefHlinkFromSelection(paramId: String; dimSel: IDimSelection; attrId: String = "");
-	Begin
-		If IsNull(dimSel) Then
-			Return;
-		End If;
-		Hyperlink.SetParamValueFromSelection(paramId, dimSel, attrId);
-	End Sub UpdateOpenDefHlinkFromSelection;
 	
 	/// <summary>
 	/// 	Здесь был ручной разбор строки действия (UpdateOpenDefHlink + 5 вложенных подпрограмм).
@@ -1370,20 +1126,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub CB_ZHRGRPMOOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_ZHRGRPMO, "ZHRGRPMO");
 	End Sub CB_ZHRGRPMOOnChange;
 	
-	/// <summary>
-	/// 	Обработчик чек-бокса «Поля для вывода». Идентификатор поля берётся из таблицы
-	/// 	InitOutputFieldIds по имени контрола, поэтому список всегда пересобирается целиком.
-	/// </summary>
-	Sub fillFieldListByStatusFlag(CB: IWebCheckBox; fieldName : String);
-	Begin	
-		If IsNull(CB) Then
-			Return;
-		End If;
-		RefreshFieldList;
-	End Sub fillFieldListByStatusFlag;
 	
 	/// <summary>
 	/// 	Поля, выводимые без чек-бокса. Сейчас это только «Год»: контрола CB_CALYEAR в форме нет,
@@ -1653,18 +1397,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End Try;
 	End Sub SafeGenerate;
 	
-	/// <summary>Запись параметра гиперссылки с проверкой менеджера параметров</summary>
-	Sub SetParamSafe(paramId: String; value: Variant);
-	Begin
-		Try
-			If IsNull(Hyperlink.ParameterManager) Then
-				Return;
-			End If;
-			Hyperlink.SetParamValue(paramId, value);
-		Except On E: Exception Do
-			showError("Не удалось записать параметр " + paramId, E);
-		End Try;
-	End Sub SetParamSafe;
 	
 	/// <summary>
 	/// 	Пересобирает P_FIELD_LIST по состояниям чек-боксов и генерирует гиперссылку.
@@ -2334,13 +2066,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	
 	Sub CB_DISPLAY_INFO_BY_STATUSOnChange;
 	Begin
-		fillFieldListByStatusFlag(CB_DISPLAY_INFO_BY_STATUS, "ZPHD_STAT");
 	End Sub CB_DISPLAY_INFO_BY_STATUSOnChange;
 
 	Sub CB_DISPLAY_CODE_ANALYTOnChange;
 	Begin
-		// пересобирает список полей (с кодами) и заново формирует ссылку
-		RefreshFieldList;
 	End Sub CB_DISPLAY_CODE_ANALYTOnChange;
 
 	/// <summary>Склейка строкового списка с разделителем</summary>
@@ -2369,41 +2098,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 		Return "'" + String.Replace(value, "'", "''") + "'";
 	End Function quoteLiteral;
-	/// <summary>Значение параметра гиперссылки текстом (массив — через запятую)</summary>
-	Function paramText(params: IHashtable; paramId: String): String;
-	Var
-		value: Variant;
-		arr: Array;
-		i: Integer;
-		text: String;
-	Begin
-		If IsNull(params) Then
-			Return "";
-		End If;
-		Try
-			If Not params.Contains(paramId) Then
-				Return "";
-			End If;
-			value := params.Item(paramId);
-			If IsNull(value) Then
-				Return "";
-			End If;
-			If value Is Array Then
-				arr := value As Array;
-				text := "";
-				For i := 0 To arr.Length - 1 Do
-					If i > 0 Then
-						text := text + ",";
-					End If;
-					text := text + (arr[i] As String);
-				End For;
-				Return text;
-			End If;
-			Return value As String;
-		Except On E: Exception Do
-			Return "";
-		End Try;
-	End Function paramText;
 	/// <summary>
 	/// 	Собирает полный текст SQL для отчёта (параметр P_SQL): подставляет в шаблон
 	/// 	C_SQL_TEMPLATE аналитики, динамические колонки, статусы и все фильтры СЭ.
@@ -2414,6 +2108,242 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// 	для одиночного значения — 'a'. Нужно для IN (:PARAM), где каждый элемент
 	/// 	должен быть отдельной строкой, а не одной 'a,b'.
 	/// </summary>
+
+	/// <summary>Значения отметки комбо по атрибуту (или ключи, если атрибут не задан)</summary>
+	Function selectionValues(combo: IWebDimensionCombo; attrId: String): Variant;
+	Var
+		dim: IDimInstance;
+		sel: IDimSelection;
+		attrs: IDimAttributesInstance;
+		attr: IDimAttributeInstance;
+		vals: Array Of Variant;
+		i, idx: Integer;
+	Begin
+		If IsNull(combo) Then
+			Return Null;
+		End If;
+		sel := combo.Selection;
+		If IsNull(sel) Or (sel.SelectedCount = 0) Then
+			Return Null;
+		End If;
+		If attrId.IsEmpty Then
+			Return sel.ToVariant;
+		End If;
+		dim := combo.DimInstance;
+		If IsNull(dim) Then
+			Return Null;
+		End If;
+		attrs := dim.Attributes;
+		attr := attrs.FindById(attrId);
+		If IsNull(attr) Then
+			Debug.WriteLine("[АнализТЭП/форма] атрибут " + attrId + " не найден");
+			Return sel.ToVariant;
+		End If;
+		vals := New Variant[sel.SelectedCount];
+		For i := 0 To sel.SelectedCount - 1 Do
+			idx := sel.Element(i);
+			vals[i] := attr.Value(idx);
+		End For;
+		Return vals;
+	End Function selectionValues;
+
+	/// <summary>Значения параметра фильтра напрямую из отметки комбо (без обработчиков)</summary>
+	Function paramValues(paramId: String): Variant;
+	Begin
+		If paramId = "ACTTYPE" Then
+			Return selectionValues(D_ACTTYPE, "ACTTYPE");
+		End If;
+		If paramId = "CALYEAR" Then
+			Return selectionValues(D_CALYEAR, "NAME");
+		End If;
+		If paramId = "COSTCENTER" Then
+			Return selectionValues(D_COSTCENTER, "COSTCENTER");
+		End If;
+		If paramId = "ZBUR_BEG" Then
+			Return selectionValues(D_ZBUR_BEG, "");
+		End If;
+		If paramId = "ZBUR_END" Then
+			Return selectionValues(D_ZBUR_END, "");
+		End If;
+		If paramId = "ZLIB_INFS" Then
+			Return selectionValues(D_ZLIB_INFS, "");
+		End If;
+		If paramId = "ZPKR_SUBP" Then
+			Return selectionValues(D_ZPKR_SUBP, "");
+		End If;
+		If paramId = "MATERIAL" Then
+			Return selectionValues(D_MATERIAL, "MATERIAL");
+		End If;
+		If paramId = "PERIOD_TYPE" Then
+			Return selectionValues(D_PERIOD_TYPE, "ID");
+		End If;
+		If paramId = "PLANT" Then
+			Return selectionValues(D_PLANT, "CODE");
+		End If;
+		If paramId = "POSID" Then
+			Return selectionValues(D_POSID, "POSID");
+		End If;
+		If paramId = "PROFIT_CTR" Then
+			Return selectionValues(D_PROFIT_CTR, "PROFIT_CTR");
+		End If;
+		If paramId = "SOLD_TO" Then
+			Return selectionValues(D_SOLD_TO, "CODE");
+		End If;
+		If paramId = "UCVOLTLEVL" Then
+			Return selectionValues(D_UCVOLTLEVL, "UCVOLTLEVL");
+		End If;
+		If paramId = "VENDOR" Then
+			Return selectionValues(D_VENDOR, "VENDOR");
+		End If;
+		If paramId = "ZAVIATYPE" Then
+			Return selectionValues(D_ZAVIATYPE, "ZAVIATYPE");
+		End If;
+		If paramId = "ZBUR_AREA" Then
+			Return selectionValues(D_ZBUR_AREA, "ZBUR_AREA");
+		End If;
+		If paramId = "ZBUR_LU" Then
+			Return selectionValues(D_ZBUR_LU, "CODE");
+		End If;
+		If paramId = "ZBUR_PLST" Then
+			Return selectionValues(D_ZBUR_PLST, "ZBUR_PLST");
+		End If;
+		If paramId = "ZCLSVOBOR" Then
+			Return selectionValues(D_ZCLSVOBOR, "ZCLSVOBOR");
+		End If;
+		If paramId = "ZDEBITOR" Then
+			Return selectionValues(D_ZDEBITOR, "CODE");
+		End If;
+		If paramId = "ZDOGLINK" Then
+			Return selectionValues(D_ZDOGLINK, "ZDOGLINK");
+		End If;
+		If paramId = "ZEQUI" Then
+			Return selectionValues(D_ZEQUI, "ZEQUI");
+		End If;
+		If paramId = "ZFUNC_LOC" Then
+			Return selectionValues(D_ZFUNC_LOC, "ZFUNC_LOC");
+		End If;
+		If paramId = "ZGAZ_TYPE" Then
+			Return selectionValues(D_ZGAZ_TYPE, "CODE");
+		End If;
+		If paramId = "ZGEN_POD" Then
+			Return selectionValues(D_ZGEN_POD, "CODE");
+		End If;
+		If paramId = "ZGEN_ZAK" Then
+			Return selectionValues(D_ZGEN_ZAK, "CODE");
+		End If;
+		If paramId = "ZHRGRPMO" Then
+			Return selectionValues(D_ZHRGRPMO, "ZHRGRPMO");
+		End If;
+		If paramId = "ZLIB_INDC" Then
+			Return selectionValues(D_ZLIB_INDC, "CODE");
+		End If;
+		If paramId = "ZOBJEM" Then
+			Return selectionValues(D_ZOBJEM, "CODE");
+		End If;
+		If paramId = "ZORGUNIT" Then
+			Return selectionValues(D_ZORGUNIT, "ZORGU");
+		End If;
+		If paramId = "ZPHD_DOG" Then
+			Return selectionValues(D_ZPHD_DOG, "ZPHD_DOG");
+		End If;
+		If paramId = "ZPHD_GRSR" Then
+			Return selectionValues(D_ZPHD_GRSR, "ZPHD_GRSR");
+		End If;
+		If paramId = "ZPHD_KON" Then
+			Return selectionValues(D_ZPHD_KON, "");
+		End If;
+		If paramId = "ZPHD_NCH" Then
+			Return selectionValues(D_ZPHD_NCH, "");
+		End If;
+		If paramId = "ZPHD_SK" Then
+			Return selectionValues(D_ZPHD_SK, "CODE");
+		End If;
+		If paramId = "ZPHD_SPR" Then
+			Return selectionValues(D_ZPHD_SPR, "ZPHD_SPR");
+		End If;
+		If paramId = "ZPHD_SR" Then
+			Return selectionValues(D_ZPHD_SR, "ZPHD_SR");
+		End If;
+		If paramId = "ZPHD_STAT" Then
+			Return selectionValues(D_ZPHD_STAT, "ZPHD_STAT");
+		End If;
+		If paramId = "ZPHD_USL1" Then
+			Return selectionValues(D_ZPHD_USL1, "CODE");
+		End If;
+		If paramId = "ZPH_ESO2" Then
+			Return selectionValues(D_ZPH_ESO2, "CODE");
+		End If;
+		If paramId = "ZPH_OPLST" Then
+			Return selectionValues(D_ZPH_OPLST, "CODE");
+		End If;
+		If paramId = "ZPH_TEHK" Then
+			Return selectionValues(D_ZPH_TEHK, "CODE");
+		End If;
+		If paramId = "ZPH_USR2" Then
+			Return selectionValues(D_ZPH_USR2, "ZPH_USR2");
+		End If;
+		If paramId = "ZPILOT" Then
+			Return selectionValues(D_ZPILOT, "CODE");
+		End If;
+		If paramId = "ZSHIFR" Then
+			Return selectionValues(D_ZSHIFR, "ZSHIFR");
+		End If;
+		If paramId = "ZSIU_FLD" Then
+			Return selectionValues(D_ZSIU_FLD, "ZSIU_FLD");
+		End If;
+		If paramId = "ZSIU_TY" Then
+			Return selectionValues(D_ZSIU_TY, "ZSIU_TY");
+		End If;
+		If paramId = "ZSKV_KUST" Then
+			Return selectionValues(D_ZSKV_KUST, "ZSKV_KUST");
+		End If;
+		If paramId = "ZSKV_ST" Then
+			Return selectionValues(D_ZSKV_ST, "ZSKV_ST");
+		End If;
+		If paramId = "ZTYPEIND" Then
+			Return selectionValues(D_ZTYPEIND, "ID");
+		End If;
+		If paramId = "ZUCVOLTTR" Then
+			Return selectionValues(D_ZUCVOLTTR, "UCVOLTLEVL");
+		End If;
+		If paramId = "Z_CL_NAPR" Then
+			Return selectionValues(D_Z_CL_NAPR, "Z_CL_NAPR");
+		End If;
+		If paramId = "Z_SKV_GEO" Then
+			Return selectionValues(D_Z_SKV_GEO, "Z_SKV_GEO");
+		End If;
+		Return Null;
+	End Function paramValues;
+
+	/// <summary>Список SQL-литералов из значения (массив или скаляр); пусто -> ''</summary>
+	Function literalsText(vals: Variant): String;
+	Var
+		arr: Array;
+		i: Integer;
+		res: String;
+	Begin
+		If IsNull(vals) Then
+			Return "''";
+		End If;
+		Try
+			If vals Is Array Then
+				arr := vals As Array;
+				res := "";
+				For i := 0 To arr.Length - 1 Do
+					If i > 0 Then
+						res := res + ",";
+					End If;
+					res := res + quoteLiteral(arr[i] As String);
+				End For;
+				Return res;
+			End If;
+			Return quoteLiteral(vals As String);
+		Except On E: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] literalsText: " + E.Message);
+			Return "''";
+		End Try;
+	End Function literalsText;
+
 	Function paramLiterals(params: IHashtable; paramId: String): String;
 	Var
 		value: Variant;
@@ -2655,12 +2585,16 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				arrNames := C_FILTER_PARAMS.Split(",");
 				For i := 0 To arrNames.Length - 1 Do
 					tempId := String.Trim(arrNames[i] As String);
-					// диагностика: какие фильтры реально пришли из параметров
-					tempText := paramText(params, tempId);
-					If Not tempText.IsEmpty Then
+					// значения берём напрямую из отметки комбо (обработчики не нужны)
+					tempText := literalsText(paramValues(tempId));
+					// если из комбо пусто — пробуем параметр (например, текстовый ввод)
+					If tempText = "''" Then
+						tempText := paramLiterals(params, tempId);
+					End If;
+					If tempText <> "''" Then
 						logRecord(C_LOG_OP_FORM, True, "", "", "фильтр " + tempId + " = " + tempText);
 					End If;
-					sql := String.Replace(sql, ":" + tempId, paramLiterals(params, tempId));
+					sql := String.Replace(sql, ":" + tempId, tempText);
 				End For;
 			End If;
 		Except On E2: Exception Do
