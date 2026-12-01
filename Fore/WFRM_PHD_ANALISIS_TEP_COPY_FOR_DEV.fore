@@ -306,6 +306,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_NSI_DICT_PHD_LEFT                        = "DICT_PHD_LEFT";   // t1913698
 	Const C_NSI_RDSD_ZGAZ_TYPE                       = "RDSD_ZGAZ_TYPE";   // t2290906
 	Const C_NSI_SHORTCUT_TO_RDSD_SOLDTO_8            = "SHORTCUT_TO_RDSD_SOLDTO_8";   // t2301822
+	Const C_NSI_SHORTCUT_TO_RDSD_SOLDTO_4 = "SHORTCUT_TO_RDSD_SOLDTO_4";   // ЭСО покуп.
 	Const C_NSI_RDSD_ZHRGRPMO                        = "RDSD_ZHRGRPMO";   // t2306331
 	Const C_NSI_SHORTCUT_TO_RDSD_UCVOLTLEVL          = "SHORTCUT_TO_RDSD_UCVOLTLEVL";   // t2307584
 	Const C_NSI_RDSD_ZAVIATYPE                       = "RDSD_ZAVIATYPE";   // t2307768
@@ -1569,7 +1570,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Function quoteLiteral;
 	/// <summary>
 	/// 	Собирает полный текст SQL для отчёта (параметр P_SQL): подставляет в шаблон
-	/// 	C_SQL_TEMPLATE аналитики, динамические колонки, статусы и все фильтры СЭ.
+	/// 	собирает: аналитики, динамические колонки, статусы и все фильтры СЭ.
 	/// </summary>
 
 	/// <summary>
