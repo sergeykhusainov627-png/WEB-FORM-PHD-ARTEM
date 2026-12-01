@@ -251,6 +251,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	_nameExprs: IHashtable;
 		
 	_joinTexts: IHashtable;
+		
+	// карта «параметр фильтра = комбо»
+		
+	_comboMap: IHashtable;
 	
 	// Значения с основных справочников
 	// Значения с раздела "Основные данные"
@@ -1562,172 +1566,132 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Function selectionValues;
 
 	/// <summary>Значения параметра фильтра напрямую из отметки комбо (без обработчиков)</summary>
-	Function paramValues(paramId: String): Variant;
+	/// <summary>Карта «параметр фильтра = атрибут отметки» (через ;)</summary>
+	Function paramAttrDefs: String;
 	Begin
-		If paramId = "ACTTYPE" Then
-			Return selectionValues(D_ACTTYPE, "ACTTYPE");
+		Return ""
+		+ "ACTTYPE=ACTTYPE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=;ZBUR_END=;ZLIB_INFS=;ZPKR_SUB"
+		+ "P=;MATERIAL=MATERIAL;PERIOD_TYPE=ID;PLANT=CODE;POSID=POSID;PROFIT_CTR=PROFIT_CTR;SOLD_TO=C"
+		+ "ODE;UCVOLTLEVL=UCVOLTLEVL;VENDOR=VENDOR;ZAVIATYPE=ZAVIATYPE;ZBUR_AREA=ZBUR_AREA;ZBUR_LU=CO"
+		+ "DE;ZBUR_PLST=ZBUR_PLST;ZCLSVOBOR=ZCLSVOBOR;ZDEBITOR=CODE;ZDOGLINK=ZDOGLINK;ZEQUI=ZEQUI;ZFU"
+		+ "NC_LOC=ZFUNC_LOC;ZGAZ_TYPE=CODE;ZGEN_POD=CODE;ZGEN_ZAK=CODE;ZHRGRPMO=ZHRGRPMO;ZLIB_INDC=CO"
+		+ "DE;ZOBJEM=CODE;ZORGUNIT=ZORGU;ZPHD_DOG=ZPHD_DOG;ZPHD_GRSR=ZPHD_GRSR;ZPHD_KON=;ZPHD_NCH=;ZP"
+		+ "HD_SK=CODE;ZPHD_SPR=ZPHD_SPR;ZPHD_SR=ZPHD_SR;ZPHD_STAT=ZPHD_STAT;ZPHD_USL1=CODE;ZPH_ESO2=C"
+		+ "ODE;ZPH_OPLST=CODE;ZPH_TEHK=CODE;ZPH_USR2=ZPH_USR2;ZPILOT=CODE;ZSHIFR=ZSHIFR;ZSIU_FLD=ZSIU"
+		+ "_FLD;ZSIU_TY=ZSIU_TY;ZSKV_KUST=ZSKV_KUST;ZSKV_ST=ZSKV_ST;ZTYPEIND=ID;ZUCVOLTTR=UCVOLTLEVL;"
+		+ "Z_CL_NAPR=Z_CL_NAPR;Z_SKV_GEO=Z_SKV_GEO;";
+	End Function paramAttrDefs;
+
+	/// <summary>Карта «параметр фильтра = комбо» (строится один раз)</summary>
+	Function comboMap: IHashtable;
+	Begin
+		If Not IsNull(_comboMap) Then
+			Return _comboMap;
 		End If;
-		If paramId = "CALYEAR" Then
-			Return selectionValues(D_CALYEAR, "NAME");
+		_comboMap := New Hashtable.Create;
+		_comboMap.Add("ACTTYPE", D_ACTTYPE);
+		_comboMap.Add("CALYEAR", D_CALYEAR);
+		_comboMap.Add("COSTCENTER", D_COSTCENTER);
+		_comboMap.Add("ZBUR_BEG", D_ZBUR_BEG);
+		_comboMap.Add("ZBUR_END", D_ZBUR_END);
+		_comboMap.Add("ZLIB_INFS", D_ZLIB_INFS);
+		_comboMap.Add("ZPKR_SUBP", D_ZPKR_SUBP);
+		_comboMap.Add("MATERIAL", D_MATERIAL);
+		_comboMap.Add("PERIOD_TYPE", D_PERIOD_TYPE);
+		_comboMap.Add("PLANT", D_PLANT);
+		_comboMap.Add("POSID", D_POSID);
+		_comboMap.Add("PROFIT_CTR", D_PROFIT_CTR);
+		_comboMap.Add("SOLD_TO", D_SOLD_TO);
+		_comboMap.Add("UCVOLTLEVL", D_UCVOLTLEVL);
+		_comboMap.Add("VENDOR", D_VENDOR);
+		_comboMap.Add("ZAVIATYPE", D_ZAVIATYPE);
+		_comboMap.Add("ZBUR_AREA", D_ZBUR_AREA);
+		_comboMap.Add("ZBUR_LU", D_ZBUR_LU);
+		_comboMap.Add("ZBUR_PLST", D_ZBUR_PLST);
+		_comboMap.Add("ZCLSVOBOR", D_ZCLSVOBOR);
+		_comboMap.Add("ZDEBITOR", D_ZDEBITOR);
+		_comboMap.Add("ZDOGLINK", D_ZDOGLINK);
+		_comboMap.Add("ZEQUI", D_ZEQUI);
+		_comboMap.Add("ZFUNC_LOC", D_ZFUNC_LOC);
+		_comboMap.Add("ZGAZ_TYPE", D_ZGAZ_TYPE);
+		_comboMap.Add("ZGEN_POD", D_ZGEN_POD);
+		_comboMap.Add("ZGEN_ZAK", D_ZGEN_ZAK);
+		_comboMap.Add("ZHRGRPMO", D_ZHRGRPMO);
+		_comboMap.Add("ZLIB_INDC", D_ZLIB_INDC);
+		_comboMap.Add("ZOBJEM", D_ZOBJEM);
+		_comboMap.Add("ZORGUNIT", D_ZORGUNIT);
+		_comboMap.Add("ZPHD_DOG", D_ZPHD_DOG);
+		_comboMap.Add("ZPHD_GRSR", D_ZPHD_GRSR);
+		_comboMap.Add("ZPHD_KON", D_ZPHD_KON);
+		_comboMap.Add("ZPHD_NCH", D_ZPHD_NCH);
+		_comboMap.Add("ZPHD_SK", D_ZPHD_SK);
+		_comboMap.Add("ZPHD_SPR", D_ZPHD_SPR);
+		_comboMap.Add("ZPHD_SR", D_ZPHD_SR);
+		_comboMap.Add("ZPHD_STAT", D_ZPHD_STAT);
+		_comboMap.Add("ZPHD_USL1", D_ZPHD_USL1);
+		_comboMap.Add("ZPH_ESO2", D_ZPH_ESO2);
+		_comboMap.Add("ZPH_OPLST", D_ZPH_OPLST);
+		_comboMap.Add("ZPH_TEHK", D_ZPH_TEHK);
+		_comboMap.Add("ZPH_USR2", D_ZPH_USR2);
+		_comboMap.Add("ZPILOT", D_ZPILOT);
+		_comboMap.Add("ZSHIFR", D_ZSHIFR);
+		_comboMap.Add("ZSIU_FLD", D_ZSIU_FLD);
+		_comboMap.Add("ZSIU_TY", D_ZSIU_TY);
+		_comboMap.Add("ZSKV_KUST", D_ZSKV_KUST);
+		_comboMap.Add("ZSKV_ST", D_ZSKV_ST);
+		_comboMap.Add("ZTYPEIND", D_ZTYPEIND);
+		_comboMap.Add("ZUCVOLTTR", D_ZUCVOLTTR);
+		_comboMap.Add("Z_CL_NAPR", D_Z_CL_NAPR);
+		_comboMap.Add("Z_SKV_GEO", D_Z_SKV_GEO);
+		Return _comboMap;
+	End Function comboMap;
+
+	/// <summary>Комбо по идентификатору параметра фильтра</summary>
+	Function comboByParam(paramId: String): IWebDimensionCombo;
+	Var
+		m: IHashtable;
+	Begin
+		m := comboMap;
+		If IsNull(m) Or (Not m.ContainsKey(paramId)) Then
+			Return Null;
 		End If;
-		If paramId = "COSTCENTER" Then
-			Return selectionValues(D_COSTCENTER, "COSTCENTER");
+		Try
+			Return m.Item(paramId) As IWebDimensionCombo;
+		Except On E: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] comboByParam(" + paramId + "): " + E.Message);
+			Return Null;
+		End Try;
+	End Function comboByParam;
+
+	/// <summary>Атрибут отметки для параметра фильтра</summary>
+	Function paramAttr(paramId: String): String;
+	Var
+		defs: Array Of String;
+		kv: Array Of String;
+		i: Integer;
+	Begin
+		defs := paramAttrDefs.Split(";");
+		For i := 0 To defs.Length - 1 Do
+			kv := (defs[i] As String).Split("=");
+			If (kv.Length = 2) And (kv[0] = paramId) Then
+				Return kv[1] As String;
+			End If;
+		End For;
+		Return "";
+	End Function paramAttr;
+
+	/// <summary>Значения параметра фильтра из отметки комбо</summary>
+	Function paramValues(paramId: String): Variant;
+	Var
+		combo: IWebDimensionCombo;
+	Begin
+		combo := comboByParam(paramId);
+		If IsNull(combo) Then
+			Return Null;
 		End If;
-		If paramId = "ZBUR_BEG" Then
-			Return selectionValues(D_ZBUR_BEG, "");
-		End If;
-		If paramId = "ZBUR_END" Then
-			Return selectionValues(D_ZBUR_END, "");
-		End If;
-		If paramId = "ZLIB_INFS" Then
-			Return selectionValues(D_ZLIB_INFS, "");
-		End If;
-		If paramId = "ZPKR_SUBP" Then
-			Return selectionValues(D_ZPKR_SUBP, "");
-		End If;
-		If paramId = "MATERIAL" Then
-			Return selectionValues(D_MATERIAL, "MATERIAL");
-		End If;
-		If paramId = "PERIOD_TYPE" Then
-			Return selectionValues(D_PERIOD_TYPE, "ID");
-		End If;
-		If paramId = "PLANT" Then
-			Return selectionValues(D_PLANT, "CODE");
-		End If;
-		If paramId = "POSID" Then
-			Return selectionValues(D_POSID, "POSID");
-		End If;
-		If paramId = "PROFIT_CTR" Then
-			Return selectionValues(D_PROFIT_CTR, "PROFIT_CTR");
-		End If;
-		If paramId = "SOLD_TO" Then
-			Return selectionValues(D_SOLD_TO, "CODE");
-		End If;
-		If paramId = "UCVOLTLEVL" Then
-			Return selectionValues(D_UCVOLTLEVL, "UCVOLTLEVL");
-		End If;
-		If paramId = "VENDOR" Then
-			Return selectionValues(D_VENDOR, "VENDOR");
-		End If;
-		If paramId = "ZAVIATYPE" Then
-			Return selectionValues(D_ZAVIATYPE, "ZAVIATYPE");
-		End If;
-		If paramId = "ZBUR_AREA" Then
-			Return selectionValues(D_ZBUR_AREA, "ZBUR_AREA");
-		End If;
-		If paramId = "ZBUR_LU" Then
-			Return selectionValues(D_ZBUR_LU, "CODE");
-		End If;
-		If paramId = "ZBUR_PLST" Then
-			Return selectionValues(D_ZBUR_PLST, "ZBUR_PLST");
-		End If;
-		If paramId = "ZCLSVOBOR" Then
-			Return selectionValues(D_ZCLSVOBOR, "ZCLSVOBOR");
-		End If;
-		If paramId = "ZDEBITOR" Then
-			Return selectionValues(D_ZDEBITOR, "CODE");
-		End If;
-		If paramId = "ZDOGLINK" Then
-			Return selectionValues(D_ZDOGLINK, "ZDOGLINK");
-		End If;
-		If paramId = "ZEQUI" Then
-			Return selectionValues(D_ZEQUI, "ZEQUI");
-		End If;
-		If paramId = "ZFUNC_LOC" Then
-			Return selectionValues(D_ZFUNC_LOC, "ZFUNC_LOC");
-		End If;
-		If paramId = "ZGAZ_TYPE" Then
-			Return selectionValues(D_ZGAZ_TYPE, "CODE");
-		End If;
-		If paramId = "ZGEN_POD" Then
-			Return selectionValues(D_ZGEN_POD, "CODE");
-		End If;
-		If paramId = "ZGEN_ZAK" Then
-			Return selectionValues(D_ZGEN_ZAK, "CODE");
-		End If;
-		If paramId = "ZHRGRPMO" Then
-			Return selectionValues(D_ZHRGRPMO, "ZHRGRPMO");
-		End If;
-		If paramId = "ZLIB_INDC" Then
-			Return selectionValues(D_ZLIB_INDC, "CODE");
-		End If;
-		If paramId = "ZOBJEM" Then
-			Return selectionValues(D_ZOBJEM, "CODE");
-		End If;
-		If paramId = "ZORGUNIT" Then
-			Return selectionValues(D_ZORGUNIT, "ZORGU");
-		End If;
-		If paramId = "ZPHD_DOG" Then
-			Return selectionValues(D_ZPHD_DOG, "ZPHD_DOG");
-		End If;
-		If paramId = "ZPHD_GRSR" Then
-			Return selectionValues(D_ZPHD_GRSR, "ZPHD_GRSR");
-		End If;
-		If paramId = "ZPHD_KON" Then
-			Return selectionValues(D_ZPHD_KON, "");
-		End If;
-		If paramId = "ZPHD_NCH" Then
-			Return selectionValues(D_ZPHD_NCH, "");
-		End If;
-		If paramId = "ZPHD_SK" Then
-			Return selectionValues(D_ZPHD_SK, "CODE");
-		End If;
-		If paramId = "ZPHD_SPR" Then
-			Return selectionValues(D_ZPHD_SPR, "ZPHD_SPR");
-		End If;
-		If paramId = "ZPHD_SR" Then
-			Return selectionValues(D_ZPHD_SR, "ZPHD_SR");
-		End If;
-		If paramId = "ZPHD_STAT" Then
-			Return selectionValues(D_ZPHD_STAT, "ZPHD_STAT");
-		End If;
-		If paramId = "ZPHD_USL1" Then
-			Return selectionValues(D_ZPHD_USL1, "CODE");
-		End If;
-		If paramId = "ZPH_ESO2" Then
-			Return selectionValues(D_ZPH_ESO2, "CODE");
-		End If;
-		If paramId = "ZPH_OPLST" Then
-			Return selectionValues(D_ZPH_OPLST, "CODE");
-		End If;
-		If paramId = "ZPH_TEHK" Then
-			Return selectionValues(D_ZPH_TEHK, "CODE");
-		End If;
-		If paramId = "ZPH_USR2" Then
-			Return selectionValues(D_ZPH_USR2, "ZPH_USR2");
-		End If;
-		If paramId = "ZPILOT" Then
-			Return selectionValues(D_ZPILOT, "CODE");
-		End If;
-		If paramId = "ZSHIFR" Then
-			Return selectionValues(D_ZSHIFR, "ZSHIFR");
-		End If;
-		If paramId = "ZSIU_FLD" Then
-			Return selectionValues(D_ZSIU_FLD, "ZSIU_FLD");
-		End If;
-		If paramId = "ZSIU_TY" Then
-			Return selectionValues(D_ZSIU_TY, "ZSIU_TY");
-		End If;
-		If paramId = "ZSKV_KUST" Then
-			Return selectionValues(D_ZSKV_KUST, "ZSKV_KUST");
-		End If;
-		If paramId = "ZSKV_ST" Then
-			Return selectionValues(D_ZSKV_ST, "ZSKV_ST");
-		End If;
-		If paramId = "ZTYPEIND" Then
-			Return selectionValues(D_ZTYPEIND, "ID");
-		End If;
-		If paramId = "ZUCVOLTTR" Then
-			Return selectionValues(D_ZUCVOLTTR, "UCVOLTLEVL");
-		End If;
-		If paramId = "Z_CL_NAPR" Then
-			Return selectionValues(D_Z_CL_NAPR, "Z_CL_NAPR");
-		End If;
-		If paramId = "Z_SKV_GEO" Then
-			Return selectionValues(D_Z_SKV_GEO, "Z_SKV_GEO");
-		End If;
-		Return Null;
+		Return selectionValues(combo, paramAttr(paramId));
 	End Function paramValues;
+
 
 	/// <summary>SQL-литералы из значения (массив или скаляр); пусто -> ''</summary>
 	Function literalsFromValue(value: Variant): String;
@@ -1837,7 +1801,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		entry: String;
 		cols, groups, techs: StringList;
 		refsTech: String;
-		extraCaps: String;
 		srcD, srcNames, fld, expr, joins, alias, formsCte: String;
 		usedAliases: StringList;
 		keptLines: StringList;
