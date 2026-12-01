@@ -270,7 +270,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_ACCESS_SP_GROUP = "PHD_ADMIN";
 	Const C_ACCESS_SP_GROUP_PREFIX = "PHD_CURATOR_";
 	// Суффикс идентификатора поля статуса для режима «Выводить информацию по статусам»
-	Const C_STATUS_FIELD_SUFFIX = "_STAT";
 	// Отмечать ли чек-боксы «Поля для вывода» по умолчанию (ТТ: Год, СП, ТЭП, Ед.измерения,
 	// I кв., II кв., 6 мес., III кв., 9 мес., IV кв., Год). False — вывод только по выбору пользователя.
 	Const C_APPLY_DEFAULT_CHECKED = True;
@@ -441,30 +440,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 						
 	End Sub ANALIZ_TEP_FORM_ON_SHOW;
 	
-	Sub madeLinkForMyselfTst;
-	Var
-		link: ITabHyperlink;
-		style: ITabCellStyle;	
-		openReportTab: ITabSheet;
-	Begin
-		// tst сделал ссылку сам
-		openReportTab := ReportBoxOk.Report.ActiveSheet.Sheets.FindByName("Лист2") As ITabSheet;		
-		TextArea1.Text := ReportBoxOk.Report.ActiveSheet.Name;
-		
-		
-		style := openReportTab.Cell(0, 0).Style;		
-		link := style.Hyperlink;
-		link.ActionType := TabHyperlinkActionType.OpenObject;
-		link.Action := String.Format("@{0}(PLANT={1};CALYEAR={2};ZLIB_INDC={3})", C_ANALYZ_TEP_REP_ID, "6500", "2026", "IND00005000");	
-		// link.Action := String.Format("@{0}(PLANT={1};CALYEAR={2};ZLIB_INDC={3}; ANALYTIC_SET={4})", 
-		// 																							C_ANALYZ_TEP_REP_ID, 
-		// 																							"6500", 
-		// 																							"2026", 
-		// 																							"IND00005000",
-		link.Enable := TriState.OnOption;								
-		link.Color := GxColor.FromName("Blue");		
-		openReportTab.Cell(0, 0).Value := "tst";
-	End Sub madeLinkForMyselfTst;	
 	
 	
 	{Function InitializeHlinkOpenObject(report: IPrxReport; hlinkText, hlinkAction: String): ITabHyperlink;
@@ -494,185 +469,42 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return hlink;
 	End Function InitializeHlinkOpenObject;}
 
-	/// <summary>
-	/// Назначение:
-	/// 	Обновление гиперссылки по параметру
-	/// Входные параметры:
-	/// 	paramName 			- имя параметра 
-	/// 	dimSel 				- выбранные значения из справочника
-	/// 	attrControlValue	- атрибут справочника, управляющий значением
-	/// </summary>
-	Sub UpdateHyperlinkParams(paramName: String; dimSel: IDimSelection; attrControlValue: String);
-	Begin
-		UpdateOpenDefHlinkFromSelection(String.ToUpper(paramName), D_CALYEAR.Selection, String.ToUpper(attrControlValue));
-		Hyperlink.SetParamValueFromSelection(String.ToUpper(paramName), D_CALYEAR.Selection, String.ToUpper(attrControlValue));
-	End Sub UpdateHyperlinkParams;
-
-	Sub D_CALYEAROnSelectionChange;
-	Begin
-	End Sub D_CALYEAROnSelectionChange;
 
 
 
-	Sub D_PLANTOnSelectionChange;
-	Begin
-	End Sub D_PLANTOnSelectionChange;
+
 	
-	Function getCollectionValues(dim: IWebDimensionCombo): StringList;
-	Var
-		dimValuesByAttr: StringList;
-		arrValue: Variant;
-		myArray: Array Of Variant;
-		i: Integer;
-	Begin
-		dimValuesByAttr := New StringList.Create;
+	
+	
+
+
+
+
+
+
+
 		
-		If dim.Selection.MultiSelect Then
-			
-			If dim.Selection.ToVariant Is Array Then
-				arrValue := dim.Selection.ToVariant;
-				For i:= 0 To myArray.Length -1 do
-					TextArea1.Text := myArray[i] As String;
-				End For;
-			 
-				
-			End If;
-			
-			
-			
-		End If;
-	
-		Return dimValuesByAttr;
-	End Function getCollectionValues;
-	
-	Function getAttValueByKey(dim: IWebDimensionCombo; key: Variant; attrName: String): Variant;
-	Var
-		attrValue: Variant;
-		Attr: IDimAttributeInstance;
-	Begin
-		Attr := dim.Selection.Dimension.Attributes.FindById(attrName);
-		If Not IsNull(Attr) Then
-			
-		End If;
-		Return attrValue;
-	End Function getAttValueByKey;
-	
-	Sub D_ZLIB_INDCOnSelectionChange;
-	Begin
-	End Sub D_ZLIB_INDCOnSelectionChange;
 
-	Sub D_ZTYPEINDOnSelectionChange;
-	Begin
-	End Sub D_ZTYPEINDOnSelectionChange;
 
-	Sub D_ZPHD_STATOnSelectionChange;
-	Begin
-	End Sub D_ZPHD_STATOnSelectionChange;
 
-	Sub D_VENDOROnSelectionChange;
-	Begin
-	End Sub D_VENDOROnSelectionChange;
 
-	Sub D_SOLD_TOOnSelectionChange;
-	Begin
-	End Sub D_SOLD_TOOnSelectionChange;
 
-	Sub D_ZHRGRPMOOnSelectionChange;
-	Begin
-	End Sub D_ZHRGRPMOOnSelectionChange;
 
-	Sub D_PROFIT_CTROnSelectionChange;
-	Begin
-	End Sub D_PROFIT_CTROnSelectionChange;
 
-	Sub D_COSTCENTEROnSelectionChange;
-	Begin
-	End Sub D_COSTCENTEROnSelectionChange;
-		
-	Sub D_ZORGUNITOnSelectionChange;
-	Begin
-	End Sub D_ZORGUNITOnSelectionChange;
 
-	Sub D_ZPH_USR2OnSelectionChange;
-	Begin
-	End Sub D_ZPH_USR2OnSelectionChange;
 
-	Sub D_ACTTYPEOnSelectionChange;
-	Begin
-	End Sub D_ACTTYPEOnSelectionChange;
 
-	Sub D_ZEQUIOnSelectionChange;
-	Begin
-	End Sub D_ZEQUIOnSelectionChange;
-
-	Sub D_ZCLSVOBOROnSelectionChange;
-	Begin
-	End Sub D_ZCLSVOBOROnSelectionChange;
-
-	Sub D_MATERIALOnSelectionChange;
-	Begin
-	End Sub D_MATERIALOnSelectionChange;
-
-	Sub D_ZFUNC_LOCOnSelectionChange;
-	Begin
-	End Sub D_ZFUNC_LOCOnSelectionChange;
-
-	Sub D_ZSIU_FLDOnSelectionChange;
-	Begin
-	End Sub D_ZSIU_FLDOnSelectionChange;
-
-	Sub D_POSIDOnSelectionChange;
-	Begin
-	End Sub D_POSIDOnSelectionChange;
-
-	Sub D_ZLIB_INFSOnSelectionChange;
-	Begin
-	End Sub D_ZLIB_INFSOnSelectionChange;
-
-	Sub D_PERIOD_TYPEOnSelectionChange;
-	Begin
-	End Sub D_PERIOD_TYPEOnSelectionChange;
 
 	// Энергоснабжение
-	Sub D_ZPHD_DOGOnSelectionChange;
-	Begin
-	End Sub D_ZPHD_DOGOnSelectionChange;
 
-	Sub D_ZPHD_USL1OnSelectionChange;
-	Begin
-	End Sub D_ZPHD_USL1OnSelectionChange;
 
-	Sub D_ZDEBITOROnSelectionChange;
-	Begin
-	End Sub D_ZDEBITOROnSelectionChange;
 
-	Sub D_ZPH_ESO2OnSelectionChange;
-	Begin
-	End Sub D_ZPH_ESO2OnSelectionChange;
 
-	Sub D_ZPHD_SKOnSelectionChange;
-	Begin
-	End Sub D_ZPHD_SKOnSelectionChange;
 
-	Sub D_UCVOLTLEVLOnSelectionChange;
-	Begin
-	End Sub D_UCVOLTLEVLOnSelectionChange;
 
-	Sub D_ZUCVOLTTROnSelectionChange;
-	Begin
-	End Sub D_ZUCVOLTTROnSelectionChange;
 
-	Sub D_Z_CL_NAPROnSelectionChange;
-	Begin
-	End Sub D_Z_CL_NAPROnSelectionChange;
 
-	Sub D_ZSIU_TYOnSelectionChange;
-	Begin
-	End Sub D_ZSIU_TYOnSelectionChange;
 
-	Sub D_ZDOGLINKOnSelectionChange;
-	Begin
-	End Sub D_ZDOGLINKOnSelectionChange;
 	
 	Sub TextArea1OnTextChanged;
 	Begin
@@ -681,407 +513,111 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 	
-	Sub CB_PLANTOnChange;
-	Begin
-	End Sub CB_PLANTOnChange;
 
-	Sub CB_ZLIB_INDCOnChange;
-	Begin
-	End Sub CB_ZLIB_INDCOnChange;
 
-	Sub CB_ZLIB_INFSOnChange;
-	Begin
-	End Sub CB_ZLIB_INFSOnChange;
 
-	Sub CB_ACT_UNITOnChange;
-	Begin
-	End Sub CB_ACT_UNITOnChange;
 
-	Sub CB_VENDOROnChange;
-	Begin
-	End Sub CB_VENDOROnChange;
 
-	Sub CB_SOLD_TOOnChange;
-	Begin
-	End Sub CB_SOLD_TOOnChange;
 
-	Sub CB_COSTCENTEROnChange;
-	Begin
-	End Sub CB_COSTCENTEROnChange;
 
-	Sub CB_ZORGUNITOnChange;
-	Begin
-	End Sub CB_ZORGUNITOnChange;
 
-	Sub CB_ZPH_USR2OnChange;
-	Begin
-	End Sub CB_ZPH_USR2OnChange;
 
-	Sub CB_ACTTYPEOnChange;
-	Begin
-	End Sub CB_ACTTYPEOnChange;
 
-	Sub CB_ZEQUIOnChange;
-	Begin
-	End Sub CB_ZEQUIOnChange;
 
-	Sub CB_MATERIALOnChange;
-	Begin
-	End Sub CB_MATERIALOnChange;
 
-	Sub CB_PROFIT_CTROnChange;
-	Begin
-	End Sub CB_PROFIT_CTROnChange;
 
-	Sub CB_ZFUNC_LOCOnChange;
-	Begin
-	End Sub CB_ZFUNC_LOCOnChange;
 
-	Sub CB_ZSIU_FLDOnChange;
-	Begin
-	End Sub CB_ZSIU_FLDOnChange;
 
-	Sub CB_PERIOD_TYPEOnChange;
-	Begin
-	End Sub CB_PERIOD_TYPEOnChange;
 
-	Sub CB_POSIDOnChange;
-	Begin
-	End Sub CB_POSIDOnChange;
 
-	Sub CB_ZPHD_DOGOnChange;
-	Begin
-	End Sub CB_ZPHD_DOGOnChange;
 
-	Sub CB_ZPHD_USL1OnChange;
-	Begin
-	End Sub CB_ZPHD_USL1OnChange;
 
-	Sub CB_ZDEBITOROnChange;
-	Begin
-	End Sub CB_ZDEBITOROnChange;
 
-	Sub CB_ZPH_ESO2OnChange;
-	Begin
-	End Sub CB_ZPH_ESO2OnChange;
 
-	Sub CB_ZPHD_SKOnChange;
-	Begin
-	End Sub CB_ZPHD_SKOnChange;
 
-	Sub CB_UCVOLTLEVLOnChange;
-	Begin
-	End Sub CB_UCVOLTLEVLOnChange;
 
-	Sub CB_ZUCVOLTTROnChange;
-	Begin
-	End Sub CB_ZUCVOLTTROnChange;
 
-	Sub CB_Z_CL_NAPROnChange;
-	Begin
-	End Sub CB_Z_CL_NAPROnChange;
 
-	Sub CB_ZSIU_TYOnChange;
-	Begin
-	End Sub CB_ZSIU_TYOnChange;
 
-	Sub CB_ZDOGLINKOnChange;
-	Begin
-	End Sub CB_ZDOGLINKOnChange;
 
-	Sub CB_ZGEN_PODOnChange;
-	Begin
-	End Sub CB_ZGEN_PODOnChange;
 
-	Sub CB_ZGEN_ZAKOnChange;
-	Begin
-	End Sub CB_ZGEN_ZAKOnChange;
 
-	Sub CB_ZSHIFROnChange;
-	Begin
-	End Sub CB_ZSHIFROnChange;
 
-	Sub CB_ZOBJEMOnChange;
-	Begin
-	End Sub CB_ZOBJEMOnChange;
 
-	Sub CB_ZPHD_SROnChange;
-	Begin
-	End Sub CB_ZPHD_SROnChange;
 	
 	
 
-	Sub CB_ZPHD_GRSROnChange;
-	Begin
-	End Sub CB_ZPHD_GRSROnChange;
 
-	Sub CB_ZGAZ_TYPEOnChange;
-	Begin
-	End Sub CB_ZGAZ_TYPEOnChange;
 
-	Sub CB_ZAVIATYPEOnChange;
-	Begin
-	End Sub CB_ZAVIATYPEOnChange;
 
-	Sub CB_ZPHD_NCHOnChange;
-	Begin
-	End Sub CB_ZPHD_NCHOnChange;
 
-	Sub CB_ZPHD_KONOnChange;
-	Begin
-	End Sub CB_ZPHD_KONOnChange;
 
-	Sub CB_ZBUR_LUOnChange;
-	Begin
-	End Sub CB_ZBUR_LUOnChange;
 
-	Sub CB_ZBUR_AREAOnChange;
-	Begin
-	End Sub CB_ZBUR_AREAOnChange;
 
-	Sub CB_ZSKV_KUSTOnChange;
-	Begin
-	End Sub CB_ZSKV_KUSTOnChange;
 
-	Sub CB_Z_SKV_GEOOnChange;
-	Begin
-	End Sub CB_Z_SKV_GEOOnChange;
 
-	Sub CB_ZBUR_PLSTOnChange;
-	Begin
-	End Sub CB_ZBUR_PLSTOnChange;
 
-	Sub CB_ZPH_TEHKOnChange;
-	Begin
-	End Sub CB_ZPH_TEHKOnChange;
 
-	Sub CB_ZPH_OPLSTOnChange;
-	Begin
-	End Sub CB_ZPH_OPLSTOnChange;
 
-	Sub CB_ZPHD_COMMOnChange;
-	Begin
-	End Sub CB_ZPHD_COMMOnChange;
 
-	Sub CB_ZBUR_BEGOnChange;
-	Begin
-	End Sub CB_ZBUR_BEGOnChange;
 
-	Sub CB_ZBUR_ENDOnChange;
-	Begin
-	End Sub CB_ZBUR_ENDOnChange;
 	
-	Sub CB_ZPILOTOnChange;
-	Begin
-	End Sub CB_ZPILOTOnChange;
 
-	Sub CB_ZSKV_STOnChange;
-	Begin
-	End Sub CB_ZSKV_STOnChange;
 
-	Sub CB_ZINDTXT1OnChange;
-	Begin
-	End Sub CB_ZINDTXT1OnChange;
 
-	Sub CB_ZPKR_SUBPOnChange;
-	Begin
-	End Sub CB_ZPKR_SUBPOnChange;
 
-	Sub CB_ZPHD_SPROnChange;
-	Begin
-	End Sub CB_ZPHD_SPROnChange;
 
-	Sub CB_ZPHD_NOP1OnChange;
-	Begin
-	End Sub CB_ZPHD_NOP1OnChange;
 
-	Sub CB_ZPHD_ISOnChange;
-	Begin
-	End Sub CB_ZPHD_ISOnChange;
 
-	Sub CB_ZPHD_PHDOnChange;
-	Begin
-	End Sub CB_ZPHD_PHDOnChange;
 
-	Sub CB_ZPHD_PRIZOnChange;
-	Begin
-	End Sub CB_ZPHD_PRIZOnChange;
 
 	// Значения ТЭП ---------------------------------------------------------->
-	Sub CB_JANUARYOnChange;
-	Begin
-	End Sub CB_JANUARYOnChange;
 
-	Sub CB_FEBRUARYOnChange;
-	Begin
-	End Sub CB_FEBRUARYOnChange;
 
-	Sub CB_MARCHOnChange;
-	Begin
-	End Sub CB_MARCHOnChange;
 
-	Sub CB_APRILOnChange;
-	Begin
-	End Sub CB_APRILOnChange;
 
-	Sub CB_MAYOnChange;
-	Begin
-	End Sub CB_MAYOnChange;
 
-	Sub CB_JUNEOnChange;
-	Begin
-	End Sub CB_JUNEOnChange;
 
-	Sub CB_JULYOnChange;
-	Begin
-	End Sub CB_JULYOnChange;
 
-	Sub CB_AUGUSTOnChange;
-	Begin
-	End Sub CB_AUGUSTOnChange;
 
-	Sub CB_SEPTEMBEROnChange;
-	Begin
-	End Sub CB_SEPTEMBEROnChange;
 
-	Sub CB_OCTOBEROnChange;
-	Begin
-	End Sub CB_OCTOBEROnChange;
 
-	Sub CbNovemberOnChange;
-	Begin
-		
-	End Sub CbNovemberOnChange;
 
-	Sub CB_DECEMBEROnChange;
-	Begin
-	End Sub CB_DECEMBEROnChange;
 
-	Sub CB_FIRST_QUARTEROnChange;
-	Begin
-	End Sub CB_FIRST_QUARTEROnChange;
 
-	Sub CB_SECOND_QUARTEROnChange;
-	Begin
-	End Sub CB_SECOND_QUARTEROnChange;
 
-	Sub CbThirdQuarterOnChange;
-	Begin
-		
-	End Sub CbThirdQuarterOnChange;
 
-	Sub CB_FOURTH_QUARTEROnChange;
-	Begin
-	End Sub CB_FOURTH_QUARTEROnChange;
 
-	Sub CB_SIX_MONTHOnChange;
-	Begin
-	End Sub CB_SIX_MONTHOnChange;
 
-	Sub CB_NINE_MONTHOnChange;
-	Begin
-	End Sub CB_NINE_MONTHOnChange;
 
-	Sub CB_YEAROnChange;
-	Begin
-	End Sub CB_YEAROnChange;
 	// Значения ТЭП <---------------------------------------------------------
 	
 	//Геология и бурение
-	Sub D_ZBUR_LUOnSelectionChange;
-	Begin
-	End Sub D_ZBUR_LUOnSelectionChange;
 
-	Sub D_ZBUR_AREAOnSelectionChange;
-	Begin
-	End Sub D_ZBUR_AREAOnSelectionChange;
 
-	Sub D_ZSKV_KUSTOnSelectionChange;
-	Begin
-	End Sub D_ZSKV_KUSTOnSelectionChange;
 
-	Sub D_Z_SKV_GEOOnSelectionChange;
-	Begin
-	End Sub D_Z_SKV_GEOOnSelectionChange;
 
-	Sub D_ZBUR_PLSTOnSelectionChange;
-	Begin
-	End Sub D_ZBUR_PLSTOnSelectionChange;
 
-	Sub D_ZPH_TEHKOnSelectionChange;
-	Begin
-	End Sub D_ZPH_TEHKOnSelectionChange;
 
-	Sub D_ZPH_OPLSTOnSelectionChange;
-	Begin
-	End Sub D_ZPH_OPLSTOnSelectionChange;
 
-	Sub D_ZBUR_BEGOnSelectionChange;
-	Begin
-	End Sub D_ZBUR_BEGOnSelectionChange;
 
-	Sub D_ZBUR_ENDOnSelectionChange;
-	Begin
-	End Sub D_ZBUR_ENDOnSelectionChange;
 
-	Sub D_ZPILOTOnSelectionChange;
-	Begin
-	End Sub D_ZPILOTOnSelectionChange;
 
-	Sub D_ZSKV_STOnSelectionChange;
-	Begin
-	End Sub D_ZSKV_STOnSelectionChange;
 	
 	//Кап строительство
-	Sub D_ZGEN_PODOnSelectionChange;
-	Begin
-	End Sub D_ZGEN_PODOnSelectionChange;
 
-	Sub D_ZGEN_ZAKOnSelectionChange;
-	Begin
-	End Sub D_ZGEN_ZAKOnSelectionChange;
 
-	Sub D_ZPKR_SUBPOnSelectionChange;
-	Begin
-	End Sub D_ZPKR_SUBPOnSelectionChange;
 
-	Sub D_ZSHIFROnSelectionChange;
-	Begin
-	End Sub D_ZSHIFROnSelectionChange;
 	
 	//Экология
-	Sub D_ZOBJEMOnSelectionChange;
-	Begin
-	End Sub D_ZOBJEMOnSelectionChange;
 
-	Sub D_ZPHD_SROnSelectionChange;
-	Begin
-	End Sub D_ZPHD_SROnSelectionChange;
 
-	Sub D_ZPHD_GRSROnSelectionChange;
-	Begin
-	End Sub D_ZPHD_GRSROnSelectionChange;
 
 	//Прочие аналитики
-	Sub D_ZGAZ_TYPEOnSelectionChange;
-	Begin
-	End Sub D_ZGAZ_TYPEOnSelectionChange;
 
-	Sub D_ZAVIATYPEOnSelectionChange;
-	Begin
-	End Sub D_ZAVIATYPEOnSelectionChange;
 
-	Sub D_ZPHD_NCHOnSelectionChange;
-	Begin
-	End Sub D_ZPHD_NCHOnSelectionChange;
 
-	Sub D_ZPHD_KONOnSelectionChange;
-	Begin
-	End Sub D_ZPHD_KONOnSelectionChange;
 
-	Sub D_ZPHD_SPROnSelectionChange;
-	Begin
-	End Sub D_ZPHD_SPROnSelectionChange;
 
 	Sub I_ZINDTXT1OnTextChanged;
 	Begin
@@ -1124,9 +660,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return hlink;
 	End Function InitializeHlinkOpenObject;
 
-	Sub CB_ZHRGRPMOOnChange;
-	Begin
-	End Sub CB_ZHRGRPMOOnChange;
 	
 	
 	/// <summary>
@@ -1553,21 +1086,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 	End Sub addFieldToList;
 	
-	/// <summary>Поля статусов для выбранных периодов (режим «Выводить информацию по статусам»)</summary>
-	Sub addStatusFields;
-	Var
-		fieldId: String;
-		i, count: Integer;
-	Begin
-		// count фиксируем заранее: добавляемые поля статусов не должны попасть в этот же перебор
-		count := fieldList.Count;
-		For i := 0 To count - 1 Do
-			fieldId := fieldList.Item(i) As String;
-			If fieldId.StartsWith("ZSIU_INDV_") Then
-				addFieldToList(fieldId + C_STATUS_FIELD_SUFFIX);
-			End If;
-		End For;
-	End Sub addStatusFields;
 
 	/// <summary>Период в динамический список, если отмечен его чек-бокс</summary>
 	Sub addPeriodIfChecked(cb: IWebCheckBox; periodNum: Integer; cond: String; caption: String);
@@ -2064,13 +1582,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	
 	
-	Sub CB_DISPLAY_INFO_BY_STATUSOnChange;
-	Begin
-	End Sub CB_DISPLAY_INFO_BY_STATUSOnChange;
 
-	Sub CB_DISPLAY_CODE_ANALYTOnChange;
-	Begin
-	End Sub CB_DISPLAY_CODE_ANALYTOnChange;
 
 	/// <summary>Склейка строкового списка с разделителем</summary>
 	Function listTextSep(list: StringList; sep: String): String;
@@ -2941,37 +2453,8 @@ End Sub setField;
 		names.Add(caption);
 	End Sub addDim;
 
-	/// <summary>Колонка-показатель: SELECT (с алиасом) и техническое имя (в GROUP BY не попадает)</summary>
-	Sub addSum(cols, tech, names: StringList; expr, caption: String);
-	Begin
-		cols.Add(expr + " AS """ + caption + """");
-		tech.Add(expr);
-		names.Add(caption);
-	End Sub addSum;
 
-	/// <summary>Измерение, если чек-бокс отмечен</summary>
-	Sub addDimIf(cols, groups, tech, names: StringList; cb: IWebCheckBox; field, caption: String);
-	Begin
-		If IsNull(cb) Then
-			Return;
-		End If;
-		If Not cb.Checked Then
-			Return;
-		End If;
-		addDim(cols, groups, tech, names, field, caption);
-	End Sub addDimIf;
 
-	/// <summary>Показатель, если чек-бокс отмечен</summary>
-	Sub addSumIf(cols, tech, names: StringList; cb: IWebCheckBox; expr, caption: String);
-	Begin
-		If IsNull(cb) Then
-			Return;
-		End If;
-		If Not cb.Checked Then
-			Return;
-		End If;
-		addSum(cols, tech, names, expr, caption);
-	End Sub addSumIf;
 
 	/// <summary>
 	/// 	Аналитика по чек-боксу: поле боковика и (при выводе кодов) пара «ключ, наименование».
