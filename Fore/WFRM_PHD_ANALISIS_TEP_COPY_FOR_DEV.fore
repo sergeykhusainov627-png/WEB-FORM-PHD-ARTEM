@@ -1821,7 +1821,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return "        AND (D.ZLIB_INDC IN (SELECT i.CODE FROM " + nsiTable(C_NSI_RDSD_INDS) + " i"
 			+ " JOIN " + groupsLinkTable + " a20 ON a20.rfr = i.""KEY"""
 			+ " JOIN " + nsiTable(C_NSI_RDSD_GROUPS) + " g ON g.""KEY"" = a20.vlu"
-			+ " WHERE g.""KEY"" IN (:" + paramId + "))" + C_CRLF
+			+ " WHERE g.""KEY""::text IN (:" + paramId + "))" + C_CRLF
 			+ "                OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
 	End Function groupFilterSql;
 
