@@ -431,6 +431,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			fieldList := New StringList.Create;
 		End If;
 		InitOutputFieldIds;
+		bindFilterCombos;
 	End Sub initialization;
 	
 	/// <summary>
@@ -909,6 +910,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Var
 		sql: String;
 	Begin
+		initialization;
 		Try
 			sql := buildSql;
 			_sqlSqlLength := sql.Length;
@@ -1005,6 +1007,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Sub RefreshFieldList;
 	Begin
+		initialization;
 		If IsNull(fieldList) Then
 			fieldList := New StringList.Create;
 		End If;
@@ -1995,15 +1998,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End For;
 		// CTE Forms_Agg нужен только для колонки «Формы ТЭП СНГ»
 		formsCte := "";
-		If (Not IsNull(CB_IND_TYPE)) And CB_IND_TYPE.Checked Then
-			// вид показателя: все группы показателя, агрегированные через запятую
-			refsTech := refsTech + "|groups_text";
-			refCols := refCols
-				+ "        (SELECT string_agg(g.""name"", ', ' ORDER BY g.""name"") FROM " + nsiTable(C_NSI_RDSD_INDS) + " i2" + C_CRLF
-				+ "            JOIN " + groupsLinkTable + " a20 ON a20.rfr = i2.""KEY""" + C_CRLF
-				+ "            JOIN " + nsiTable(C_NSI_RDSD_GROUPS) + " g ON g.""KEY"" = a20.vlu" + C_CRLF
-				+ "            WHERE i2.CODE = v.zlib_indc) AS ""Вид показателя""," + C_CRLF;
-		End If;
 		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
 			formsCte := "Forms_Agg AS (" + C_CRLF
 				+ "    SELECT ZLIB_INDC, GJAHR, PLANT," + C_CRLF
@@ -2020,6 +2014,16 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		// Справочные колонки — по чек-боксам «Вид деятельности», «Вид показателя», «Формы ТЭП СНГ»
 		refCols := "";
 		refsTech := "";
+
+		If (Not IsNull(CB_IND_TYPE)) And CB_IND_TYPE.Checked Then
+			// вид показателя: все группы показателя, агрегированные через запятую
+			refsTech := refsTech + "|groups_text";
+			refCols := refCols
+				+ "        (SELECT string_agg(g.""name"", ', ' ORDER BY g.""name"") FROM " + nsiTable(C_NSI_RDSD_INDS) + " i2" + C_CRLF
+				+ "            JOIN " + groupsLinkTable + " a20 ON a20.rfr = i2.""KEY""" + C_CRLF
+				+ "            JOIN " + nsiTable(C_NSI_RDSD_GROUPS) + " g ON g.""KEY"" = a20.vlu" + C_CRLF
+				+ "            WHERE i2.CODE = v.zlib_indc) AS ""Вид показателя""," + C_CRLF;
+		End If;
 		If (Not IsNull(CB_ACTIVITY_TYPE)) And CB_ACTIVITY_TYPE.Checked Then
 			refsTech := refsTech + "|ACTVTS";
 			refCols := refCols + "        (SELECT t.ACTVTS FROM " + nsiTable(C_NSI_RDSD_INDS) + " t WHERE t.CODE = v.zlib_indc AND now() BETWEEN t.DATE_FROM AND t.DATE_TO LIMIT 1) AS ""Код вида деятельности""," + C_CRLF;
