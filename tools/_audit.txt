@@ -1,0 +1,94 @@
+АУДИТ ЧЕК-БОКСОВ: всего 133
+  аналитики (fillColumns): 59
+  справочные колонки (refCols): 4
+  динамические колонки периодов/сумм: 57
+  служебные: 3
+  НЕ ВЫВОДЯТСЯ: 10  (нет карты 3, поле не подключено 7, исключено 0, нет поля 0)
+
+=== 1. НЕ ВЫВОДЯТСЯ: поле есть в карте, но контрол не подключён (7) ===
+  CbHigherInd                    ZPH_HIGHER       поле есть, контрол не подключён к сборке
+  CB_ACTTYPE2                    ZPH_ACTTYPE2     поле есть, контрол не подключён к сборке
+  CB_COMPARABLE_PRICES           ZPH_PRICE_CP     поле есть, контрол не подключён к сборке
+  CB_CURRENT_PRICES              ZPH_PRICE_CD     поле есть, контрол не подключён к сборке
+  CB_FUNCTION_OF_WOKERS          ZPH_FUNC         поле есть, контрол не подключён к сборке
+  CB_TRUD                        ZPH_TRUD         поле есть, контрол не подключён к сборке
+  CB_VOLUME                      ZPH_VOLUME       поле есть, контрол не подключён к сборке
+
+=== 2. НЕ ВЫВОДЯТСЯ: нет записи в fieldMapDefs (3) ===
+  CbESO3                         —                нет в fieldMapDefs
+  CB_AREA                        —                нет в fieldMapDefs
+  CB_ESTIMATED_PRICES            —                нет в fieldMapDefs
+
+=== 3. НЕ ВЫВОДЯТСЯ: поля нет в источниках (0) ===
+
+=== 4. НЕ ВЫВОДЯТСЯ: исключено из аналитик (0) ===
+
+=== 5. Справочные колонки (4) ===
+  CB_ACTIVITY_TYPE               ACTVTS           справочная колонка
+  CB_IND_TYPE                    ID1              справочная колонка
+  CB_TEP_FORM_OF_SNG             ZF_NUMB          справочная колонка
+  CB_TEP_OWNER                   OWNER            справочная колонка
+
+=== 6. Служебные (3) ===
+  CB_ANALYTIC_SET                —                служебный
+  CB_DISPLAY_CODE_ANALYT         —                служебный
+  CB_MVP_TEP                     —                служебный
+
+=== 7. Динамические (периоды/суммы) (57) ===
+  B_SIX_MONTH_YEAR_TO_DATE       —                динамическая колонка
+  CB_APRIL                       ZSIU_INDV_04     динамическая колонка
+  CB_APRIL_CORR                  —                динамическая колонка
+  CB_APRIL_YEAR_TO_DATE          —                динамическая колонка
+  CB_AUGUST                      ZSIU_INDV_08     динамическая колонка
+  CB_AUGUST_CORR                 —                динамическая колонка
+  CB_AUGUST_YEAR_TO_DATE         —                динамическая колонка
+  CB_DECEMBER                    ZSIU_INDV_12     динамическая колонка
+  CB_DECEMBER_CORR               —                динамическая колонка
+  CB_DECEMBER_YEAR_TO_DATE       —                динамическая колонка
+  CB_FEBRUARY                    ZSIU_INDV_02     динамическая колонка
+  CB_FEBRUARY_CORR               —                динамическая колонка
+  CB_FEBRUARY_YEAR_TO_DATE       —                динамическая колонка
+  CB_FIRST_QUARTER               ZSIU_INDV_Q1     динамическая колонка
+  CB_FIRST_QUARTER_CORR          —                динамическая колонка
+  CB_FIRST_QUARTER_YEAR_TO_DATE  —                динамическая колонка
+  CB_FOURTH_QUARTER              ZSIU_INDV_Q4     динамическая колонка
+  CB_FOURTH_QUARTER_CORR         —                динамическая колонка
+  CB_FOURTH_QUARTER_YEAR_TO_DATE —                динамическая колонка
+  CB_JANUARY                     ZSIU_INDV_01     динамическая колонка
+  CB_JANUARY_CORR                —                динамическая колонка
+  CB_JANUARY_YEAR_TO_DATE        —                динамическая колонка
+  CB_JULY                        ZSIU_INDV_07     динамическая колонка
+  CB_JULY_CORR                   —                динамическая колонка
+  CB_JULY_YEAR_TO_DATE           —                динамическая колонка
+  CB_JUNE                        ZSIU_INDV_06     динамическая колонка
+  CB_JUNE_CORR                   —                динамическая колонка
+  CB_JUNE_YEAR_TO_DATE           —                динамическая колонка
+  CB_MARCH                       ZSIU_INDV_03     динамическая колонка
+  CB_MARCH_CORR                  —                динамическая колонка
+  CB_MARCH_YEAR_TO_DATE          —                динамическая колонка
+  CB_MAY                         ZSIU_INDV_05     динамическая колонка
+  CB_MAY_CORR                    —                динамическая колонка
+  CB_MAY_YEAR_TO_DATE            —                динамическая колонка
+  CB_NINE_MONTH                  ZSIU_INDV_Q9     динамическая колонка
+  CB_NINE_MONTH_CORR             —                динамическая колонка
+  CB_NINE_MONTH_YEAR_TO_DATE     —                динамическая колонка
+  CB_NOVEMBER                    ZSIU_INDV_11     динамическая колонка
+  CB_NOVEMBER_CORR               —                динамическая колонка
+  CB_NOVEMBER_YEAR_TO_DATE       —                динамическая колонка
+  CB_OCTOBER                     ZSIU_INDV_10     динамическая колонка
+  CB_OCTOBER_CORR                —                динамическая колонка
+  CB_OCTOBER_YEAR_TO_DATE        —                динамическая колонка
+  CB_SECOND_QUARTER              ZSIU_INDV_Q2     динамическая колонка
+  CB_SECOND_QUARTER_CORR         —                динамическая колонка
+  CB_SECOND_QUARTER_YEAR_TO_DATE —                динамическая колонка
+  CB_SEPTEMBER                   ZSIU_INDV_09     динамическая колонка
+  CB_SEPTEMBER_CORR              —                динамическая колонка
+  CB_SEPTEMBER_YEAR_TO_DATE      —                динамическая колонка
+  CB_SIX_MONTH                   ZSIU_INDV_Q6     динамическая колонка
+  CB_SIX_MONTH_CORR              —                динамическая колонка
+  CB_THIRD_QUARTER               ZSIU_INDV_Q3     динамическая колонка
+  CB_THIRD_QUARTER_CORR          —                динамическая колонка
+  CB_THIRD_QUARTER_YEAR_TO_DATE  —                динамическая колонка
+  CB_YEAR                        ZSIU_INDV_Q0     динамическая колонка
+  CB_YEAR_CORR                   —                динамическая колонка
+  CB_YEAR_YEAR_TO_DATE           —                динамическая колонка

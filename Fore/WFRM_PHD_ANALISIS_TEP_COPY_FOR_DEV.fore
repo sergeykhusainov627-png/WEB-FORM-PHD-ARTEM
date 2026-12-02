@@ -1998,14 +1998,6 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End For;
 		// CTE Forms_Agg нужен только для колонки «Формы ТЭП СНГ»
 		formsCte := "";
-		If (Not IsNull(CB_TEP_OWNER)) And CB_TEP_OWNER.Checked Then
-			// владелец ТЭП: RDSD_INDS.OWNER -> RDSD_OWNERS.SHORT_NAME (ТТ, п.5)
-			refsTech := refsTech + "|owner_name";
-			refCols := refCols
-				+ "        (SELECT o.""SHORT_NAME"" FROM " + nsiTable(C_NSI_RDSD_INDS) + " i3" + C_CRLF
-				+ "            JOIN " + nsiTable(C_NSI_RDSD_OWNERS) + " o ON o.""KEY"" = i3.OWNER" + C_CRLF
-				+ "            WHERE i3.CODE = v.zlib_indc) AS ""Владелец ТЭП""," + C_CRLF;
-		End If;
 		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
 			formsCte := "Forms_Agg AS (" + C_CRLF
 				+ "    SELECT ZLIB_INDC, GJAHR, PLANT," + C_CRLF
@@ -2022,6 +2014,15 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		// Справочные колонки — по чек-боксам «Вид деятельности», «Вид показателя», «Формы ТЭП СНГ», «Владелец ТЭП»
 		refCols := "";
 		refsTech := "";
+
+		If (Not IsNull(CB_TEP_OWNER)) And CB_TEP_OWNER.Checked Then
+			// владелец ТЭП: RDSD_INDS.OWNER -> RDSD_OWNERS.SHORT_NAME (ТТ, п.5)
+			refsTech := refsTech + "|owner_name";
+			refCols := refCols
+				+ "        (SELECT o.""SHORT_NAME"" FROM " + nsiTable(C_NSI_RDSD_INDS) + " i3" + C_CRLF
+				+ "            JOIN " + nsiTable(C_NSI_RDSD_OWNERS) + " o ON o.""KEY"" = i3.OWNER" + C_CRLF
+				+ "            WHERE i3.CODE = v.zlib_indc) AS ""Владелец ТЭП""," + C_CRLF;
+		End If;
 
 		If (Not IsNull(CB_IND_TYPE)) And CB_IND_TYPE.Checked Then
 			// вид показателя: все группы показателя, агрегированные через запятую
