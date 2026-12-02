@@ -2414,12 +2414,14 @@ End Sub setField;
 		End If;
 		fld := String.ToLower(fieldIdByControl(controlName));
 		If fld.IsEmpty Then
+			Debug.WriteLine("[АнализТЭП/форма] " + controlName + ": нет поля в карте fieldMapDefs — колонка не выводится");
 			Return;
 		End If;
 		If fld.StartsWith("zsiu_indv_") Then
 			Return;
 		End If;
 		If String.Contains(C_EXCLUDE_ANALYTICS, "," + String.ToUpper(fld) + ",") Then
+			Debug.WriteLine("[АнализТЭП/форма] " + controlName + ": поле " + fld + " исключено (C_EXCLUDE_ANALYTICS) — выводится только как справочная колонка");
 			Return;
 		End If;
 		caption := cb.Text;
