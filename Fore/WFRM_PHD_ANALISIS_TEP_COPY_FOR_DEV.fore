@@ -1815,14 +1815,16 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End For;
 	End Sub applyReplacements;
 
-	/// <summary>Условие по виду показателя: показатели, у которых RDSD_INDS.GROUPS в отметке RDSD_GROUPS</summary>
+	/// <summary>Условие по виду показателя: группы показателя из таблицы связи t1895280a20</summary>
 	Function groupFilterSql(paramId: String): String;
 	Begin
 		Return "        AND (D.ZLIB_INDC IN (SELECT i.CODE FROM " + nsiTable(C_NSI_RDSD_INDS) + " i"
-			+ " JOIN " + nsiTable(C_NSI_RDSD_GROUPS) + " g ON i.GROUPS = g.""KEY"""
+			+ " JOIN " + groupsLinkTable + " a20 ON a20.rfr = i.""KEY"""
+			+ " JOIN " + nsiTable(C_NSI_RDSD_GROUPS) + " g ON g.""KEY"" = a20.vlu"
 			+ " WHERE g.""KEY"" IN (:" + paramId + "))" + C_CRLF
 			+ "                OR COALESCE(:" + paramId + ",'')='')" + C_CRLF;
 	End Function groupFilterSql;
+
 
 	/// <summary>
 	/// 	Условие по виду деятельности: RDSD_INDS.ACTVTS = RDSD_ACTVTS."KEY",
@@ -1846,6 +1848,16 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Function formFilterSql;
 
 	/// <summary>Декларативная сборка блока фильтров по filtersDefs (виды: IN / DATE / LIKE / DICT / FORM)</summary>
+
+	/// <summary>
+	/// 	Таблица связи «показатель ↔ группа» (один ко многим): <таблица RDSD_INDS> + "a20"
+	/// 	(на стенде t1895280a20). Колонки: rfr = RDSD_INDS."KEY", vlu = RDSD_GROUPS."KEY".
+	/// </summary>
+	Function groupsLinkTable: String;
+	Begin
+		Return nsiTable(C_NSI_RDSD_INDS) + "a20";
+	End Function groupsLinkTable;
+
 	Function buildFilterSql: String;
 	Var
 		defs: Array Of String;
@@ -1983,6 +1995,15 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End For;
 		// CTE Forms_Agg нужен только для колонки «Формы ТЭП СНГ»
 		formsCte := "";
+		If (Not IsNull(CB_IND_TYPE)) And CB_IND_TYPE.Checked Then
+			// вид показателя: все группы показателя, агрегированные через запятую
+			refsTech := refsTech + "|groups_text";
+			refCols := refCols
+				+ "        (SELECT string_agg(g.""name"", ', ' ORDER BY g.""name"") FROM " + nsiTable(C_NSI_RDSD_INDS) + " i2" + C_CRLF
+				+ "            JOIN " + groupsLinkTable + " a20 ON a20.rfr = i2.""KEY""" + C_CRLF
+				+ "            JOIN " + nsiTable(C_NSI_RDSD_GROUPS) + " g ON g.""KEY"" = a20.vlu" + C_CRLF
+				+ "            WHERE i2.CODE = v.zlib_indc) AS ""Вид показателя""," + C_CRLF;
+		End If;
 		If (Not IsNull(CB_TEP_FORM_OF_SNG)) And CB_TEP_FORM_OF_SNG.Checked Then
 			formsCte := "Forms_Agg AS (" + C_CRLF
 				+ "    SELECT ZLIB_INDC, GJAHR, PLANT," + C_CRLF
@@ -1996,7 +2017,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If _sqlExtraFields.IsEmpty Then
 			_sqlExtraFields := "1 AS ""Нет данных""";
 		End If;
-		// Справочные колонки — по чек-боксам «Вид деятельности» и «Формы ТЭП СНГ»
+		// Справочные колонки — по чек-боксам «Вид деятельности», «Вид показателя», «Формы ТЭП СНГ»
 		refCols := "";
 		refsTech := "";
 		If (Not IsNull(CB_ACTIVITY_TYPE)) And CB_ACTIVITY_TYPE.Checked Then
