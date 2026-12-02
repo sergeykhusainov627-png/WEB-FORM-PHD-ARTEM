@@ -1,23 +1,22 @@
 АУДИТ ЧЕК-БОКСОВ: всего 133
-  аналитики (fillColumns): 59
+  аналитики (fillColumns): 60
   справочные колонки (refCols): 4
   динамические колонки периодов/сумм: 57
   служебные: 3
-  НЕ ВЫВОДЯТСЯ: 10  (нет карты 3, поле не подключено 7, исключено 0, нет поля 0)
+  НЕ ВЫВОДЯТСЯ: 9  (нет карты 9, поле не подключено 0, исключено 0, нет поля 0)
 
-=== 1. НЕ ВЫВОДЯТСЯ: поле есть в карте, но контрол не подключён (7) ===
-  CbHigherInd                    ZPH_HIGHER       поле есть, контрол не подключён к сборке
-  CB_ACTTYPE2                    ZPH_ACTTYPE2     поле есть, контрол не подключён к сборке
-  CB_COMPARABLE_PRICES           ZPH_PRICE_CP     поле есть, контрол не подключён к сборке
-  CB_CURRENT_PRICES              ZPH_PRICE_CD     поле есть, контрол не подключён к сборке
-  CB_FUNCTION_OF_WOKERS          ZPH_FUNC         поле есть, контрол не подключён к сборке
-  CB_TRUD                        ZPH_TRUD         поле есть, контрол не подключён к сборке
-  CB_VOLUME                      ZPH_VOLUME       поле есть, контрол не подключён к сборке
+=== 1. НЕ ВЫВОДЯТСЯ: поле есть в карте, но контрол не подключён (0) ===
 
-=== 2. НЕ ВЫВОДЯТСЯ: нет записи в fieldMapDefs (3) ===
+=== 2. НЕ ВЫВОДЯТСЯ: нет записи в fieldMapDefs (9) ===
   CbESO3                         —                нет в fieldMapDefs
-  CB_AREA                        —                нет в fieldMapDefs
+  CbHigherInd                    —                нет в fieldMapDefs
+  CB_ACTTYPE2                    —                нет в fieldMapDefs
+  CB_COMPARABLE_PRICES           —                нет в fieldMapDefs
+  CB_CURRENT_PRICES              —                нет в fieldMapDefs
   CB_ESTIMATED_PRICES            —                нет в fieldMapDefs
+  CB_FUNCTION_OF_WOKERS          —                нет в fieldMapDefs
+  CB_TRUD                        —                нет в fieldMapDefs
+  CB_VOLUME                      —                нет в fieldMapDefs
 
 === 3. НЕ ВЫВОДЯТСЯ: поля нет в источниках (0) ===
 
