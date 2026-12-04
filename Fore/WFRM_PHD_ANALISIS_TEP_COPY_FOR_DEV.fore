@@ -86,6 +86,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	DimensionCombo1: WebDimensionCombo;
 	D_ZBUR_BEG: WebDimensionCombo;
 	D_ZBUR_END: WebDimensionCombo;
+	D_ZBUR_BEG_HIGH: WebDimensionCombo;
+	D_ZBUR_END_HIGH: WebDimensionCombo;
 	D_ZGEN_ZAK: WebDimensionCombo;
 	D_ZPKR_SUBP: WebDimensionCombo;
 	D_ZPHD_NCH: WebDimensionCombo;
@@ -291,12 +293,13 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	// Декларативный список фильтров: "поле|параметр|вид" (IN / DATE / LIKE)
 	Function filtersDefs: String;
 	Begin
-		Return "D.PLANT|PLANT|IN;D.ZLIB_INDC|ZLIB_INDC|IN;D.CALYEAR|CALYEAR|IN;TBL.ZPHD_STAT|ZPHD_STAT|IN;" + "ACTVTS|ACTVTS|DICT;ZLIB_INDC|GROUPS|GROUP;D.ZTYPEIND|ZTYPEIND|IN;D.VENDOR|VENDOR|IN;D.SOLD_TO|SOLD_TO|IN;D.ZHRGRPMO|ZHRGRPMO|IN;" + "D.PROFIT_CTR|PROFIT_CTR|IN;D.COSTCENTER|COSTCENTER|IN;D.ZORGUNIT|ZORGUNIT|IN;D.ZPH_USR2|ZPH_USR2|IN;" + "D.ACTTYPE|ACTTYPE|IN;D.ZEQUI|ZEQUI|IN;D.ZCLSVOBOR|ZCLSVOBOR|IN;D.MATERIAL|MATERIAL|IN;" + "D.ZFUNC_LOC|ZFUNC_LOC|IN;D.ZSIU_FLD|ZSIU_FLD|IN;D.POSID|POSID|IN;D.ZLIB_INFS|ZLIB_INFS|IN;" + "D.PERIOD_TYPE|PERIOD_TYPE|IN;D.ZPHD_DOG|ZPHD_DOG|IN;D.ZPHD_USL1|ZPHD_USL1|IN;D.ZDEBITOR|ZDEBITOR|IN;" + "D.ZPH_ESO2|ZPH_ESO2|IN;D.ZPHD_SK|ZPHD_SK|IN;D.UCVOLTLEVL|UCVOLTLEVL|IN;D.ZUCVOLTTR|ZUCVOLTTR|IN;" + "D.Z_CL_NAPR|Z_CL_NAPR|IN;D.ZSIU_TY|ZSIU_TY|IN;D.ZDOGLINK|ZDOGLINK|IN;D.ZBUR_LU|ZBUR_LU|IN;" + "D.ZBUR_AREA|ZBUR_AREA|IN;D.ZSKV_KUST|ZSKV_KUST|IN;D.Z_SKV_GEO|Z_SKV_GEO|IN;D.ZBUR_PLST|ZBUR_PLST|IN;" + "D.ZPH_TEHK|ZPH_TEHK|IN;D.ZPH_OPLST|ZPH_OPLST|IN;D.ZPHD_COMM|ZPHD_COMM|IN;D.ZBUR_BEG|ZBUR_BEG|DATE;" + "D.ZPILOT|ZPILOT|IN;D.ZSKV_ST|ZSKV_ST|IN;D.ZGEN_POD|ZGEN_POD|IN;D.ZGEN_ZAK|ZGEN_ZAK|IN;" + "D.ZSHIFR|ZSHIFR|IN;D.ZOBJEM|ZOBJEM|IN;D.ZPHD_SR|ZPHD_SR|IN;D.ZPHD_GRSR|ZPHD_GRSR|IN;" + "D.ZGAZ_TYPE|ZGAZ_TYPE|IN;D.ZAVIATYPE|ZAVIATYPE|IN;D.ZPHD_NCH|ZPHD_NCH|IN;D.ZPHD_SPR|ZPHD_SPR|IN;" + "D.ZINDTXT1|ZINDTXT1|LIKE;D.ZPH_EPOK|ZPH_EPOK|IN;ZF_NUMB|ZF_NUMB|FORM;";
+		Return "D.PLANT|PLANT|IN;D.ZLIB_INDC|ZLIB_INDC|IN;D.CALYEAR|CALYEAR|IN;TBL.ZPHD_STAT|ZPHD_STAT|IN;" + "ACTVTS|ACTVTS|DICT;ZLIB_INDC|GROUPS|GROUP;D.ZTYPEIND|ZTYPEIND|IN;D.VENDOR|VENDOR|IN;D.SOLD_TO|SOLD_TO|IN;D.ZHRGRPMO|ZHRGRPMO|IN;" + "D.PROFIT_CTR|PROFIT_CTR|IN;D.COSTCENTER|COSTCENTER|IN;D.ZORGUNIT|ZORGUNIT|IN;D.ZPH_USR2|ZPH_USR2|IN;" + "D.ACTTYPE|ACTTYPE|IN;D.ZEQUI|ZEQUI|IN;D.ZCLSVOBOR|ZCLSVOBOR|IN;D.MATERIAL|MATERIAL|IN;" + "D.ZFUNC_LOC|ZFUNC_LOC|IN;D.ZSIU_FLD|ZSIU_FLD|IN;D.POSID|POSID|IN;D.ZLIB_INFS|ZLIB_INFS|IN;" + "D.PERIOD_TYPE|PERIOD_TYPE|IN;D.ZPHD_DOG|ZPHD_DOG|IN;D.ZPHD_USL1|ZPHD_USL1|IN;D.ZDEBITOR|ZDEBITOR|IN;" + "D.ZPH_ESO2|ZPH_ESO2|IN;D.ZPHD_SK|ZPHD_SK|IN;D.UCVOLTLEVL|UCVOLTLEVL|IN;D.ZUCVOLTTR|ZUCVOLTTR|IN;" + "D.Z_CL_NAPR|Z_CL_NAPR|IN;D.ZSIU_TY|ZSIU_TY|IN;D.ZDOGLINK|ZDOGLINK|IN;D.ZBUR_LU|ZBUR_LU|IN;" + "D.ZBUR_AREA|ZBUR_AREA|IN;D.ZSKV_KUST|ZSKV_KUST|IN;D.Z_SKV_GEO|Z_SKV_GEO|IN;D.ZBUR_PLST|ZBUR_PLST|IN;" + "D.ZPH_TEHK|ZPH_TEHK|IN;D.ZPH_OPLST|ZPH_OPLST|IN;D.ZPHD_COMM|ZPHD_COMM|IN;D.ZBUR_BEG|ZBUR_BEG|DATEPAIR;D.ZBUR_BEG_HIGH|ZBUR_BEG_HIGH|VALUE;D.ZBUR_END|ZBUR_END|DATEPAIR;D.ZBUR_END_HIGH|ZBUR_END_HIGH|VALUE;" + "D.ZPILOT|ZPILOT|IN;D.ZSKV_ST|ZSKV_ST|IN;D.ZGEN_POD|ZGEN_POD|IN;D.ZGEN_ZAK|ZGEN_ZAK|IN;" + "D.ZSHIFR|ZSHIFR|IN;D.ZOBJEM|ZOBJEM|IN;D.ZPHD_SR|ZPHD_SR|IN;D.ZPHD_GRSR|ZPHD_GRSR|IN;" + "D.ZGAZ_TYPE|ZGAZ_TYPE|IN;D.ZAVIATYPE|ZAVIATYPE|IN;D.ZPHD_NCH|ZPHD_NCH|IN;D.ZPHD_SPR|ZPHD_SPR|IN;" + "D.ZINDTXT1|ZINDTXT1|LIKE;D.ZPH_EPOK|ZPH_EPOK|IN;ZF_NUMB|ZF_NUMB|FORM;";
 	End Function filtersDefs;
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
 	// ВРЕМЕННО: True — не ограничивать выбор СП по BUS_AREA пользователя (для отладки)
 	Const C_IGNORE_PLANT_RIGHTS = True;
 	Const C_NAME_FIELDS = ",acttype_name,material_name,zskv_st_name,period_type_name,plant_name,posid_name,profit_ctr_name,sold_to_name,ucvoltlevl_name,vendor_name,z_cl_napr_name,zaviatype_name,zbur_area_name,zbur_lu_name,zbur_plst_name,zclsvobor_name,zdebitor_name,zequi_name,zfunc_loc_name,zgaz_type_name,zgen_pod_name,zgen_zak_name,zhrgrpmo_name,zlib_indc_name,zlib_infs_name,zph_epok_name,zph_eso2_name,zphd_grsr_name,zphd_sk_name,zphd_sr_name,zphd_usl1_name,zpkr_subp_name,zsiu_fld_name,zsiu_ty_name,zucvolttr_name,";
+	Const C_DATE_HIGH_SUFFIX = "_HIGH";   // суффикс второго комбо пары дат
 	Const C_NSI_NAMESPACE_ID = "BA_PHD";   // пространство имён справочников НСИ
 	Const C_DB_ID = "CONNECT_SNG_DB_BA_PHD";   // соединение для подсчёта строк результата
 	Const C_CRLF = #13 + #10;   // перевод строки для читаемого SQL
@@ -1008,6 +1011,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Sub RefreshFieldList;
 	Begin
 		initialization;
+		// пары дат «с / по»: валидация отметки и подсветка неверного ввода
+		normalizeDatePair(D_ZBUR_BEG, D_ZBUR_BEG_HIGH);
+		normalizeDatePair(D_ZBUR_END, D_ZBUR_END_HIGH);
 		If IsNull(fieldList) Then
 			fieldList := New StringList.Create;
 		End If;
@@ -1625,7 +1631,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Function paramAttrDefs: String;
 	Begin
 		Return ""
-		+ "ACTTYPE=ACTTYPE;ACTVTS=SNAME;GROUPS=;ZF_NUMB=ZF_NUMB;ZPH_EPOK=CODE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=;ZBUR_END=;ZLIB_INFS=;ZPKR_SUB"
+		+ "ACTTYPE=ACTTYPE;ACTVTS=SNAME;GROUPS=;ZF_NUMB=ZF_NUMB;ZPH_EPOK=CODE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=NAME;ZBUR_BEG_HIGH=NAME;ZBUR_END=NAME;ZBUR_END_HIGH=NAME;ZLIB_INFS=;ZPKR_SUB"
 		+ "P=;MATERIAL=MATERIAL;PERIOD_TYPE=ID;PLANT=CODE;POSID=POSID;PROFIT_CTR=PROFIT_CTR;SOLD_TO=C"
 		+ "ODE;UCVOLTLEVL=UCVOLTLEVL;VENDOR=VENDOR;ZAVIATYPE=ZAVIATYPE;ZBUR_AREA=ZBUR_AREA;ZBUR_LU=CO"
 		+ "DE;ZBUR_PLST=ZBUR_PLST;ZCLSVOBOR=ZCLSVOBOR;ZDEBITOR=CODE;ZDOGLINK=ZDOGLINK;ZEQUI=ZEQUI;ZFU"
@@ -1649,6 +1655,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		_comboMap.Add("COSTCENTER", D_COSTCENTER);
 		_comboMap.Add("ZBUR_BEG", D_ZBUR_BEG);
 		_comboMap.Add("ZBUR_END", D_ZBUR_END);
+		_comboMap.Add("ZBUR_BEG_HIGH", D_ZBUR_BEG_HIGH);
+		_comboMap.Add("ZBUR_END_HIGH", D_ZBUR_END_HIGH);
 		_comboMap.Add("ZLIB_INFS", D_ZLIB_INFS);
 		_comboMap.Add("ZPKR_SUBP", D_ZPKR_SUBP);
 		_comboMap.Add("MATERIAL", D_MATERIAL);
@@ -1861,6 +1869,178 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return nsiTable(C_NSI_RDSD_INDS) + "a20";
 	End Function groupsLinkTable;
 
+	/// <summary>Дата в ISO (YYYY-MM-DD): принимает 'ГГГГ-ММ-ДД', 'ДД.ММ.ГГГГ', 'Д.М.ГГГГ', с временем или без</summary>
+	Function toIsoDate(value: String): String;
+	Var
+		s: String;
+		parts: Array Of String;
+		d, m, y: String;
+	Begin
+		s := String.Trim(value);
+		If s.Length > 10 Then
+			s := s.SubString(0, 10);
+		End If;
+		If s.Length < 6 Then
+			Return s;
+		End If;
+		If Not String.Contains(s, ".") Then
+			Return s;
+		End If;
+		parts := s.Split(".");
+		If parts.Length <> 3 Then
+			Return s;
+		End If;
+		d := parts[0] As String;
+		m := parts[1] As String;
+		y := parts[2] As String;
+		If d.Length = 1 Then
+			d := "0" + d;
+		End If;
+		If m.Length = 1 Then
+			m := "0" + m;
+		End If;
+		Return y + "-" + m + "-" + d;
+	End Function toIsoDate;
+
+
+	/// <summary>SQL-литералы дат (ISO) из отметки комбо</summary>
+	Function dateLiteralsText(paramId: String): String;
+	Var
+		value: Variant;
+		arr: Array;
+		i: Integer;
+		res: String;
+	Begin
+		value := paramValues(paramId);
+		If IsNull(value) Then
+			Return "''";
+		End If;
+		If value Is Array Then
+			arr := value As Array;
+			res := "";
+			For i := 0 To arr.Length - 1 Do
+				If i > 0 Then
+					res := res + ",";
+				End If;
+				res := res + quoteLiteral(toIsoDate(arr[i] As String));
+			End For;
+			If res.IsEmpty Then
+				Return "''";
+			End If;
+			Return res;
+		End If;
+		Return quoteLiteral(toIsoDate(value As String));
+	End Function dateLiteralsText;
+
+	/// <summary>Количество отмеченных элементов в комбо компонента</summary>
+	Function comboCount(combo: IWebDimensionCombo): Integer;
+	Begin
+		If IsNull(combo) Or IsNull(combo.Selection) Then
+			Return 0;
+		End If;
+		Return combo.Selection.SelectedCount;
+	End Function comboCount;
+
+	/// <summary>Количество отмеченных элементов в комбо по идентификатору параметра</summary>
+	Function comboSelectionCount(paramId: String): Integer;
+	Begin
+		Return comboCount(comboByParam(paramId));
+	End Function comboSelectionCount;
+
+	/// <summary>Сброс отметки комбо</summary>
+	Sub clearComboSelection(combo: IWebDimensionCombo);
+	Var
+		sel: IDimSelection;
+	Begin
+		If IsNull(combo) Then
+			Return;
+		End If;
+		Try
+			sel := combo.Selection;
+			If IsNull(sel) Then
+				Return;
+			End If;
+			sel.DeselectAll;
+			combo.Selection := sel;
+		Except On E: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] сброс отметки: " + errText(E));
+		End Try;
+	End Sub clearComboSelection;
+
+	/// <summary>Цвет границы «ошибка ввода»</summary>
+	Function borderErrorColor: IGxColor;
+	Begin
+		Return New GxColor.CreateARGB(255, 200, 40, 40);
+	End Function borderErrorColor;
+
+	/// <summary>Стандартный (прозрачный) цвет границы</summary>
+	Function borderDefaultColor: IGxColor;
+	Begin
+		Return New GxColor.CreateARGB(0, 0, 0, 0);
+	End Function borderDefaultColor;
+
+	/// <summary>Подсветка комбо: True — красная рамка, False — стандартная</summary>
+	Sub setComboBorder(combo: IWebDimensionCombo; hasError: Boolean);
+	Begin
+		If IsNull(combo) Then
+			Return;
+		End If;
+		Try
+			If hasError Then
+				combo.BorderColor := borderErrorColor;
+			Else
+				combo.BorderColor := borderDefaultColor;
+			End If;
+		Except On E: Exception Do
+			Debug.WriteLine("[АнализТЭП/форма] BorderColor: " + errText(E));
+		End Try;
+	End Sub setComboBorder;
+
+	/// <summary>
+	/// 	Проверка пары дат «с / по»: допустимо одно и более значений в «с» (полное совпадение)
+	/// 	либо ровно по одному значению в «с» и «по» (интервал). Иначе отметка сбрасывается,
+	/// 	а рамка «с» подсвечивается красным.
+	/// </summary>
+	Sub normalizeDatePair(begCombo, highCombo: IWebDimensionCombo);
+	Var
+		cntBeg, cntHigh: Integer;
+		invalid: Boolean;
+	Begin
+		If IsNull(begCombo) Then
+			Return;
+		End If;
+		cntBeg := comboCount(begCombo);
+		cntHigh := comboCount(highCombo);
+		invalid := (cntHigh > 0) And ((cntBeg = 0) Or ((cntBeg + cntHigh) > 2));
+		If invalid Then
+			clearComboSelection(begCombo);
+			clearComboSelection(highCombo);
+			setComboBorder(begCombo, True);
+			Debug.WriteLine("[АнализТЭП/форма] интервал дат: недопустимая отметка (" + cntBeg.ToString + " / " + cntHigh.ToString + ") — сброшена");
+			logRecord(C_LOG_OP_FORM, False, "", "", "интервал дат: допустимо 1 значение «с» или по 1 в «с»/«по» — отметка сброшена");
+		Else
+			setComboBorder(begCombo, False);
+		End If;
+	End Sub normalizeDatePair;
+
+	/// <summary>Условие по паре дат: только «с» — полное совпадение; по одному в «с» и «по» — интервал</summary>
+	Function dateRangeFilterSql(field, paramId: String): String;
+	Var
+		highId: String;
+		cntBeg, cntHigh: Integer;
+	Begin
+		highId := paramId + C_DATE_HIGH_SUFFIX;
+		cntBeg := comboSelectionCount(paramId);
+		cntHigh := comboSelectionCount(highId);
+		If cntBeg = 0 Then
+			Return "";
+		End If;
+		If cntHigh = 0 Then
+			Return "        AND " + field + " IN (:" + paramId + ")" + C_CRLF;
+		End If;
+		Return "        AND (" + field + " BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
+	End Function dateRangeFilterSql;
+
 	Function buildFilterSql: String;
 	Var
 		defs: Array Of String;
@@ -1885,6 +2065,12 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			If parts.Length > 2 Then
 				kind := parts[2] As String;
 			End If;
+			If kind = "VALUE" Then
+				Continue;
+			End If;
+			If kind = "DATEPAIR" Then
+				res := res + dateRangeFilterSql(field, paramId);
+			Else
 			If kind = "GROUP" Then
 				res := res + groupFilterSql(paramId);
 			Else
@@ -1907,6 +2093,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 					End If;
 				End If;
 			End If;
+			End If;
 		End For;
 		Return res;
 	End Function buildFilterSql;
@@ -1916,7 +2103,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Function buildSql: String;
 	Var
-		sql, tempId, tempText, refCols: String;
+		sql, tempId, tempText, tempKind, refCols: String;
 		sqlLines: Array Of String;
 		defs, parts: Array Of String;
 		entry: String;
@@ -2090,7 +2277,15 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				Continue;
 			End If;
 			tempId := parts[1] As String;
-			tempText := literalsText(paramValues(tempId));
+			tempKind := "IN";
+			If parts.Length > 2 Then
+				tempKind := parts[2] As String;
+			End If;
+			If (tempKind = "DATEPAIR") Or (tempKind = "VALUE") Then
+				tempText := dateLiteralsText(tempId);
+			Else
+				tempText := literalsText(paramValues(tempId));
+			End If;
 			If tempText = "''" Then
 				tempText := paramLiterals(params, tempId);
 			End If;

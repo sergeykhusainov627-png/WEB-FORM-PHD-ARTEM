@@ -1,0 +1,102 @@
+строк: 2865 ; процедур: 93 ; SHA-256: 60d2ec15ce9ea924549208a40d206af77c17b54617556e8ff452d3aafc7996c2
+
+=== normalizeDatePair (2004..2024) ===
+ 2004 | 	Sub normalizeDatePair(begCombo, highCombo: IWebDimensionCombo);
+ 2005 | 	Var
+ 2006 | 		cntBeg, cntHigh: Integer;
+ 2007 | 		invalid: Boolean;
+ 2008 | 	Begin
+ 2009 | 		If IsNull(begCombo) Then
+ 2010 | 			Return;
+ 2011 | 		End If;
+ 2012 | 		cntBeg := comboCount(begCombo);
+ 2013 | 		cntHigh := comboCount(highCombo);
+ 2014 | 		invalid := (cntHigh > 0) And ((cntBeg = 0) Or ((cntBeg + cntHigh) > 2));
+ 2015 | 		If invalid Then
+ 2016 | 			clearComboSelection(begCombo);
+ 2017 | 			clearComboSelection(highCombo);
+ 2018 | 			setComboBorder(begCombo, True);
+ 2019 | 			Debug.WriteLine("[АнализТЭП/форма] интервал дат: недопустимая отметка (" + cntBeg.ToString + " / " + cntHigh.ToString + ") — сброшена");
+ 2020 | 			logRecord(C_LOG_OP_FORM, False, "", "", "интервал дат: допустимо 1 значение «с» или по 1 в «с»/«по» — отметка сброшена");
+ 2021 | 		Else
+ 2022 | 			setComboBorder(begCombo, False);
+ 2023 | 		End If;
+ 2024 | 	End Sub normalizeDatePair;
+
+=== dateRangeFilterSql (2027..2042) ===
+ 2027 | 	Function dateRangeFilterSql(field, paramId: String): String;
+ 2028 | 	Var
+ 2029 | 		highId: String;
+ 2030 | 		cntBeg, cntHigh: Integer;
+ 2031 | 	Begin
+ 2032 | 		highId := paramId + C_DATE_HIGH_SUFFIX;
+ 2033 | 		cntBeg := comboSelectionCount(paramId);
+ 2034 | 		cntHigh := comboSelectionCount(highId);
+ 2035 | 		If cntBeg = 0 Then
+ 2036 | 			Return "";
+ 2037 | 		End If;
+ 2038 | 		If cntHigh = 0 Then
+ 2039 | 			Return "        AND " + field + " IN (:" + paramId + ")" + C_CRLF;
+ 2040 | 		End If;
+ 2041 | 		Return "        AND (" + field + " BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
+ 2042 | 	End Function dateRangeFilterSql;
+
+=== toIsoDate (1873..1903) ===
+ 1873 | 	Function toIsoDate(value: String): String;
+ 1874 | 	Var
+ 1875 | 		s: String;
+ 1876 | 		parts: Array Of String;
+ 1877 | 		d, m, y: String;
+ 1878 | 	Begin
+ 1879 | 		s := String.Trim(value);
+ 1880 | 		If s.Length > 10 Then
+ 1881 | 			s := s.SubString(0, 10);
+ 1882 | 		End If;
+ 1883 | 		If s.Length < 6 Then
+ 1884 | 			Return s;
+ 1885 | 		End If;
+ 1886 | 		If Not String.Contains(s, ".") Then
+ 1887 | 			Return s;
+ 1888 | 		End If;
+ 1889 | 		parts := s.Split(".");
+ 1890 | 		If parts.Length <> 3 Then
+ 1891 | 			Return s;
+ 1892 | 		End If;
+ 1893 | 		d := parts[0] As String;
+ 1894 | 		m := parts[1] As String;
+ 1895 | 		y := parts[2] As String;
+ 1896 | 		If d.Length = 1 Then
+ 1897 | 			d := "0" + d;
+ 1898 | 		End If;
+ 1899 | 		If m.Length = 1 Then
+ 1900 | 			m := "0" + m;
+ 1901 | 		End If;
+ 1902 | 		Return y + "-" + m + "-" + d;
+ 1903 | 	End Function toIsoDate;
+
+=== setComboBorder (1983..1997) ===
+ 1983 | 	Sub setComboBorder(combo: IWebDimensionCombo; hasError: Boolean);
+ 1984 | 	Begin
+ 1985 | 		If IsNull(combo) Then
+ 1986 | 			Return;
+ 1987 | 		End If;
+ 1988 | 		Try
+ 1989 | 			If hasError Then
+ 1990 | 				combo.BorderColor := borderErrorColor;
+ 1991 | 			Else
+ 1992 | 				combo.BorderColor := borderDefaultColor;
+ 1993 | 			End If;
+ 1994 | 		Except On E: Exception Do
+ 1995 | 			Debug.WriteLine("[АнализТЭП/форма] BorderColor: " + errText(E));
+ 1996 | 		End Try;
+ 1997 | 	End Sub setComboBorder;
+
+=== вызов в RefreshFieldList (1015) ===
+ 1011 | 	Sub RefreshFieldList;
+ 1012 | 	Begin
+ 1013 | 		initialization;
+ 1014 | 		// пары дат «с / по»: валидация отметки и подсветка неверного ввода
+ 1015 | 		normalizeDatePair(D_ZBUR_BEG, D_ZBUR_BEG_HIGH);
+ 1016 | 		normalizeDatePair(D_ZBUR_END, D_ZBUR_END_HIGH);
+ 1017 | 		If IsNull(fieldList) Then
+ 1018 | 			fieldList := New StringList.Create;
