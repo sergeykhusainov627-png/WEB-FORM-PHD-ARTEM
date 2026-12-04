@@ -1931,14 +1931,14 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				If i > 0 Then
 					res := res + ",";
 				End If;
-				res := res + quoteLiteral(toIsoDate(arr[i] As String));
+				res := res + quoteLiteral(String.Replace(toIsoDate(arr[i] As String), "-", ""));
 			End For;
 			If res.IsEmpty Then
 				Return "''";
 			End If;
 			Return res;
 		End If;
-		Return quoteLiteral(toIsoDate(value As String));
+		Return quoteLiteral(String.Replace(toIsoDate(value As String), "-", ""));
 	End Function dateLiteralsText;
 
 	/// <summary>Количество отмеченных элементов в комбо компонента</summary>
@@ -2045,9 +2045,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			Return "";
 		End If;
 		If cntHigh = 0 Then
-			Return "        AND CAST(" + field + " AS text) IN (:" + paramId + ")" + C_CRLF;
+			Return "        AND REPLACE(CAST(" + field + " AS text), '-', '') IN (:" + paramId + ")" + C_CRLF;
 		End If;
-		Return "        AND (CAST(" + field + " AS text) BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
+		Return "        AND (REPLACE(CAST(" + field + " AS text), '-', '') BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
 	End Function dateRangeFilterSql;
 
 	/// <summary>
