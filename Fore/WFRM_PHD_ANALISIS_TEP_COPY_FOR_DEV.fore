@@ -1631,7 +1631,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Function paramAttrDefs: String;
 	Begin
 		Return ""
-		+ "ACTTYPE=ACTTYPE;ACTVTS=SNAME;GROUPS=;ZF_NUMB=ZF_NUMB;ZPH_EPOK=CODE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=NAME;ZBUR_BEG_HIGH=NAME;ZBUR_END=NAME;ZBUR_END_HIGH=NAME;ZLIB_INFS=;ZPKR_SUB"
+		+ "ACTTYPE=ACTTYPE;ACTVTS=SNAME;GROUPS=;ZF_NUMB=ZF_NUMB;ZPH_EPOK=CODE;CALYEAR=NAME;COSTCENTER=COSTCENTER;ZBUR_BEG=ID;ZBUR_BEG_HIGH=ID;ZBUR_END=ID;ZBUR_END_HIGH=ID;ZLIB_INFS=;ZPKR_SUB"
 		+ "P=;MATERIAL=MATERIAL;PERIOD_TYPE=ID;PLANT=CODE;POSID=POSID;PROFIT_CTR=PROFIT_CTR;SOLD_TO=C"
 		+ "ODE;UCVOLTLEVL=UCVOLTLEVL;VENDOR=VENDOR;ZAVIATYPE=ZAVIATYPE;ZBUR_AREA=ZBUR_AREA;ZBUR_LU=CO"
 		+ "DE;ZBUR_PLST=ZBUR_PLST;ZCLSVOBOR=ZCLSVOBOR;ZDEBITOR=CODE;ZDOGLINK=ZDOGLINK;ZEQUI=ZEQUI;ZFU"
@@ -1869,14 +1869,22 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return nsiTable(C_NSI_RDSD_INDS) + "a20";
 	End Function groupsLinkTable;
 
-	/// <summary>Дата в ISO (YYYY-MM-DD): принимает 'ГГГГ-ММ-ДД', 'ДД.ММ.ГГГГ', 'Д.М.ГГГГ', с временем или без</summary>
+	/// <summary>
+	/// 	Дата в ISO (YYYY-MM-DD). Понимает: 'DAYS:01.01.2023' (ID календаря),
+	/// 	'01.01.2023', '1.1.2023', '2023-01-01', строки с временем.
+	/// </summary>
 	Function toIsoDate(value: String): String;
 	Var
 		s: String;
 		parts: Array Of String;
 		d, m, y: String;
+		pos: Integer;
 	Begin
 		s := String.Trim(value);
+		pos := s.IndexOf(":");
+		If pos > 0 Then
+			s := String.Trim(s.SubString(pos + 1, s.Length - pos - 1));
+		End If;
 		If s.Length > 10 Then
 			s := s.SubString(0, 10);
 		End If;
@@ -1901,6 +1909,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End If;
 		Return y + "-" + m + "-" + d;
 	End Function toIsoDate;
+
 
 
 	/// <summary>SQL-литералы дат (ISO) из отметки комбо</summary>
@@ -2036,9 +2045,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			Return "";
 		End If;
 		If cntHigh = 0 Then
-			Return "        AND " + field + " IN (:" + paramId + ")" + C_CRLF;
+			Return "        AND CAST(" + field + " AS text) IN (:" + paramId + ")" + C_CRLF;
 		End If;
-		Return "        AND (" + field + " BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
+		Return "        AND (CAST(" + field + " AS text) BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
 	End Function dateRangeFilterSql;
 
 	Function buildFilterSql: String;
