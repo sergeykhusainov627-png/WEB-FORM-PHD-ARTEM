@@ -1126,7 +1126,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	/// 	Собирает динамические колонки: периоды (по чек-боксам «Поля для вывода») x типы данных
 	/// 	(по выбору D_ZTYPEIND, укрупнённо план/факт — attr_for_fltr не влияет на состав колонок).
 	/// 	На каждую пару — значение (SUM) и, если отмечен чек-бокс статусов, статус (MAX).
-	/// 	Заполняет EXTRA_FIELDS (выражения с псевдонимами), EXTRA_NAMES (псевдонимы) и P_STATUS.
+	/// 	Заполняет EXTRA_FIELDS (выражения с псевдонимами), EXTRA_NAMES (псевдонимы) и признак режима статуса.
 	/// </summary>
 
 	/// <summary>Создаёт список при необходимости и очищает его</summary>
@@ -2178,7 +2178,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		+ "    FROM src v" + C_CRLF
 		+ "    GROUP BY" + C_CRLF
 		+ "        :ANALYTIC_GROUPS," + C_CRLF
-		+ "        :STATUS_GROUP," + C_CRLF
+		+ "        :STATUS_GROUP" + C_CRLF
 		+ "        v.zlib_indc, v.calyear, v.plant" + C_CRLF
 		+ ")" + C_CRLF
 		+ "SELECT *" + C_CRLF
@@ -2305,11 +2305,12 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			baseCols := baseCols + " D.zlib_infs,";
 		End If;
 		repl.Add("BASE_COLUMNS", baseCols);
-		// группировка по статусу нужна только в режиме «выводить статус», иначе — константа
+		// группировка по статусу — только в режиме «выводить статус»; иначе строки GROUP BY нет
+		// (константа в GROUP BY недопустима: PostgreSQL — non-integer constant in GROUP BY)
 		If _sqlStatus = "1" Then
-			repl.Add("STATUS_GROUP", "COALESCE(zphd_stat, '')");
+			repl.Add("STATUS_GROUP", "COALESCE(zphd_stat, '')," + C_CRLF);
 		Else
-			repl.Add("STATUS_GROUP", "'Итого'");
+			repl.Add("STATUS_GROUP", "");
 		End If;
 		repl.Add("FILTERS", buildFilterSql);
 		applyReplacements(sql, repl);
