@@ -2050,6 +2050,32 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return "        AND (CAST(" + field + " AS text) BETWEEN :" + paramId + " AND :" + highId + ")" + C_CRLF;
 	End Function dateRangeFilterSql;
 
+	/// <summary>
+	/// 	Есть ли у фильтра значение: отмечены элементы в комбо либо параметр ссылки непустой.
+	/// 	Пустые фильтры в SQL не попадают вообще (ни условий, ни подзапросов).
+	/// </summary>
+	Function filterHasValue(paramId: String): Boolean;
+	Var
+		params: IHashtable;
+		value: Variant;
+	Begin
+		If comboSelectionCount(paramId) > 0 Then
+			Return True;
+		End If;
+		If IsNull(Hyperlink) Or IsNull(Hyperlink.ParameterManager) Then
+			Return False;
+		End If;
+		params := Hyperlink.ParameterManager.Params;
+		If IsNull(params) Or (Not params.Contains(paramId)) Then
+			Return False;
+		End If;
+		value := params.Item(paramId);
+		If IsNull(value) Then
+			Return False;
+		End If;
+		Return Not (value As String).IsEmpty;
+	End Function filterHasValue;
+
 	Function buildFilterSql: String;
 	Var
 		defs: Array Of String;
@@ -2075,6 +2101,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 				kind := parts[2] As String;
 			End If;
 			If kind = "VALUE" Then
+				Continue;
+			End If;
+			If Not filterHasValue(paramId) Then
 				Continue;
 			End If;
 			If kind = "DATEPAIR" Then
@@ -2112,7 +2141,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 	Function buildSql: String;
 	Var
-		sql, tempId, tempText, tempKind, refCols: String;
+		sql, tempId, tempText, tempKind, refCols, baseCols: String;
 		sqlLines: Array Of String;
 		defs, parts: Array Of String;
 		entry: String;
@@ -2130,7 +2159,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		"WITH" + C_CRLF
 		+ "    :FORMS_AGG_CTE" + C_CRLF
 		+ "src AS (" + C_CRLF
-		+ "    SELECT D.plant, D.calyear, D.zlib_indc, D.ztypeind, D.zlib_infs," + C_CRLF
+		+ "    SELECT :BASE_COLUMNS" + C_CRLF
 		+ "           :ANALYTIC_D_COLUMNS" + C_CRLF
 		+ "           :NAME_COLUMNS" + C_CRLF
 		+ "           TBL.zsiu_indv, TBL.zvalue_sng, TBL.period, TBL.zphd_stat" + C_CRLF
@@ -2149,7 +2178,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		+ "    FROM src v" + C_CRLF
 		+ "    GROUP BY" + C_CRLF
 		+ "        :ANALYTIC_GROUPS," + C_CRLF
-		+ "        CASE WHEN COALESCE(:P_STATUS, '0') = '1' THEN COALESCE(zphd_stat, '') ELSE 'Итого' END," + C_CRLF
+		+ "        :STATUS_GROUP," + C_CRLF
 		+ "        v.zlib_indc, v.calyear, v.plant" + C_CRLF
 		+ ")" + C_CRLF
 		+ "SELECT *" + C_CRLF
@@ -2267,7 +2296,21 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		repl.Add("ANALYTIC_GROUPS", listTextSep(groups, ", "));
 		repl.Add("EXTRA_FIELDS", _sqlExtraFields);
 		repl.Add("REF_COLUMNS", refCols);
-		repl.Add("P_STATUS", "'" + _sqlStatus + "'");
+		// базовые колонки источника — только те, что реально используются дальше
+		baseCols := "D.plant, D.calyear, D.zlib_indc,";
+		If String.Contains(_sqlExtraFields, "ztypeind") Or (_sqlStatus = "1") Or (techs.IndexOf("ztypeind") >= 0) Then
+			baseCols := baseCols + " D.ztypeind,";
+		End If;
+		If String.Contains(_sqlExtraFields, "zlib_infs") Or (techs.IndexOf("zlib_infs") >= 0) Or filterHasValue("ZLIB_INFS") Then
+			baseCols := baseCols + " D.zlib_infs,";
+		End If;
+		repl.Add("BASE_COLUMNS", baseCols);
+		// группировка по статусу нужна только в режиме «выводить статус», иначе — константа
+		If _sqlStatus = "1" Then
+			repl.Add("STATUS_GROUP", "COALESCE(zphd_stat, '')");
+		Else
+			repl.Add("STATUS_GROUP", "'Итого'");
+		End If;
 		repl.Add("FILTERS", buildFilterSql);
 		applyReplacements(sql, repl);
 		// фильтры: единый декларативный список (filtersDefs) — и для SQL, и для значений
