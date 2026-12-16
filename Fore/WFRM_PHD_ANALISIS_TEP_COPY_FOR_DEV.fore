@@ -2143,7 +2143,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Var
 		sql, tempId, tempText, tempKind, refCols, baseCols: String;
 		sqlLines: Array Of String;
-		defs, parts: Array Of String;
+		defs, parts, subIds, subTexts: Array Of String;
+		subCount: Integer;
 		entry: String;
 		cols, groups, techs: StringList;
 		refsTech: String;
@@ -2320,6 +2321,9 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		If Not IsNull(Hyperlink) And Not IsNull(Hyperlink.ParameterManager) Then
 			params := Hyperlink.ParameterManager.Params;
 		End If;
+		subIds := New String[defs.Length];
+		subTexts := New String[defs.Length];
+		subCount := 0;
 		For i := 0 To defs.Length - 1 Do
 			entry := String.Trim(defs[i] As String);
 			If entry.IsEmpty Then
@@ -2345,7 +2349,26 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			If tempText <> "''" Then
 				logRecord(C_LOG_OP_FORM, True, "", "", "фильтр " + tempId + " = " + tempText);
 			End If;
-			sql := String.Replace(sql, ":" + tempId, tempText);
+			subIds[subCount] := tempId;
+			subTexts[subCount] := tempText;
+			subCount := subCount + 1;
+		End For;
+		// подстановка — от длинных идентификаторов к коротким:
+		// иначе :ZBUR_BEG заменит префикс в :ZBUR_BEG_HIGH и останется хвост _HIGH
+		For i := 0 To subCount - 2 Do
+			For i2 := i + 1 To subCount - 1 Do
+				If (subIds[i] As String).Length < (subIds[i2] As String).Length Then
+					tempId := subIds[i] As String;
+					subIds[i] := subIds[i2];
+					subIds[i2] := tempId;
+					tempText := subTexts[i] As String;
+					subTexts[i] := subTexts[i2];
+					subTexts[i2] := tempText;
+				End If;
+			End For;
+		End For;
+		For i := 0 To subCount - 1 Do
+			sql := String.Replace(sql, ":" + (subIds[i] As String), subTexts[i] As String);
 		End For;
 		// пустые фильтры не нужны в запросе: строки вида "AND (D.X IN ('') OR COALESCE('','')='')" убираем
 		Try
@@ -2363,7 +2386,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End Try;
 
 		// контроль без циклов: в SQL не должно быть параметров (двоеточия — только в приведениях ::тип)
-		leftParamCount := sql.Length - String.Replace(sql, ":", "").Length;
+		leftParamCount := String.Replace(sql, "::", "").Length - String.Replace(String.Replace(sql, "::", ""), ":", "").Length;
 		If leftParamCount > 0 Then
 			logRecord(C_LOG_OP_FORM, False, "", "", "в SQL остались двоеточия: " + leftParamCount.ToString);
 		End If;
