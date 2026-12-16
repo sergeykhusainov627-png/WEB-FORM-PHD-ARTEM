@@ -1,7 +1,11 @@
+
+
 Var
 	fieldList: IStringList;	
 
 Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
+	LBL_TO: WebLabel;
+	LBL_TO2: WebLabel;
 	BTN_FIELDS_NONS3: WebButton;
 	BTN_KEYFIGURES3: WebButton;
 	FIELDS_NONS2: WebButton;
@@ -1257,6 +1261,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		found: Boolean;
 	Begin
 		ids := getSelectedTypeIds;
+		Debug.WriteLine("[АнализТЭП/форма] addExtraForTypes: типов данных " + ids.Count.ToString + " -> " + ids.Text(","));
 		If ids.Count = 0 Then
 			Return;
 		End If;
@@ -1294,7 +1299,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 
 
 
-	/// <summary>Значения параметра ZTYPEIND (выбранные типы данных) списком строк</summary>
+	/// <summary>Значения ZTYPEIND (выбранные типы данных) списком строк</summary>
 	Function getSelectedTypeIds: StringList;
 	Var
 		params: IHashtable;
@@ -1304,6 +1309,39 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		i: Integer;
 	Begin
 		list := New StringList.Create;
+		// сначала отметка комбо D_ZTYPEIND: обработчиков OnSelectionChange у комбо нет,
+		// поэтому параметр ссылки ZTYPEIND может остаться от начальной установки и не содержать
+		// все отмеченные типы (например «План» и «Факт» одновременно)
+		value := paramValues(C_PARAM_ZTYPEIND);
+		If Not IsNull(value) Then
+			If value Is Array Then
+				arr := value As Array;
+				For i := 0 To arr.Length - 1 Do
+					Try
+						If Not IsNull(arr[i]) Then
+							If Not (arr[i] As String).IsEmpty Then
+								list.Add(arr[i] As String);
+							End If;
+						End If;
+					Except On E: Exception Do
+						Debug.WriteLine("[АнализТЭП/форма] элемент ZTYPEIND не строка: " + E.Message);
+					End Try;
+				End For;
+			Else
+				Try
+					If Not (value As String).IsEmpty Then
+						list.Add(value As String);
+					End If;
+				Except On E: Exception Do
+					Debug.WriteLine("[АнализТЭП/форма] значение ZTYPEIND не строка: " + E.Message);
+				End Try;
+			End If;
+			If list.Count > 0 Then
+				Debug.WriteLine("[АнализТЭП/форма] getSelectedTypeIds (комбо D_ZTYPEIND): " + list.Count.ToString + " -> " + list.Text(","));
+				Return list;
+			End If;
+		End If;
+		// запасной путь — параметр ссылки ZTYPEIND
 		If IsNull(Hyperlink.ParameterManager) Then
 			Return list;
 		End If;
@@ -1817,13 +1855,33 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Sub applyReplacements(Var sql: String; repl: IHashtable);
 	Var
 		key: Variant;
+		sortedKeys: Hashtable;
+		sortedKeysList: arraylist;
+		_len: integer;
+		intKey: integer;
 	Begin
 		If IsNull(repl) Or IsNull(sql) Then
 			Return;
 		End If;
+		sortedKeys := New Hashtable.create;// сохраним ключи в arraylist в сооответствии с длиной ключа
 		For Each key In repl.Keys Do
-			sql := String.Replace(sql, ":" + (key As String), repl.Item(key) As String);
+			_len := (key As string).length;
+			If Not sortedKeys.contains(_len)  Then
+				sortedKeysList := New arraylist.create;
+				sortedKeys.add(_len, sortedKeysList);
+			End If;
+			(sortedKeys.item(_len)As arraylist).add(key);
 		End For;
+		For intKey :=100 To 1 Step -1 Do //проведем замену ключей на значения, в порядке от длинных к коротким
+			If Not sortedkeys.ContainsKey(intKey) Then
+				Continue;
+			End If;
+			sortedKeysList := sortedkeys.item(intKey) As arraylist;
+			For Each key In  sortedKeysList Do
+				sql := String.Replace(sql, ":" + (key As String), repl.Item(key) As String);		
+			End For;
+		End For;
+		
 	End Sub applyReplacements;
 
 	/// <summary>Условие по виду показателя: группы показателя из таблицы связи t1895280a20</summary>
@@ -2386,7 +2444,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		End Try;
 
 		// контроль без циклов: в SQL не должно быть параметров (двоеточия — только в приведениях ::тип)
-		leftParamCount := String.Replace(sql, "::", "").Length - String.Replace(String.Replace(sql, "::", ""), ":", "").Length;
+		leftParamCount := sql.Length - String.Replace(sql, ":", "").Length;
 		If leftParamCount > 0 Then
 			logRecord(C_LOG_OP_FORM, False, "", "", "в SQL остались двоеточия: " + leftParamCount.ToString);
 		End If;
@@ -2679,8 +2737,9 @@ End Sub setField;
 
 
 	/// <summary>
-	/// 	Аналитика по чек-боксу: поле боковика и (при выводе кодов) пара «ключ, наименование».
-	/// 	Технические поля (ZSIU_INDV_*, служебные) в вывод не попадают.
+	/// 	Аналитика по чек-боксу: по умолчанию выводится наименование (&lt;поле&gt;_name из справочника НСИ),
+	/// 	а при отмеченном «Выводить коды аналитик» (CB_DISPLAY_CODE_ANALYT) — дополнительно ключ (код) слева.
+	/// 	Если наименования нет — выводится само поле. Технические поля (ZSIU_INDV_*, служебные) в вывод не попадают.
 	/// </summary>
 	Sub addDimPair(cols, groups, tech: StringList; cb: IWebCheckBox; controlName: String);
 	Var
@@ -2708,11 +2767,15 @@ End Sub setField;
 		If caption.IsEmpty Then
 			caption := fld;
 		End If;
-		addDim(cols, groups, tech, fld, caption);
-		If (Not IsNull(CB_DISPLAY_CODE_ANALYT)) And CB_DISPLAY_CODE_ANALYT.Checked Then
-			If String.Contains(C_NAME_FIELDS, "," + fld + "_name,") Then
-				addDim(cols, groups, tech, fld + "_name", caption + " (наименование)");
+		// По умолчанию — наименование (если для поля есть справочник НСИ);
+		// код (ключ) — дополнительно, при отмеченном «Выводить коды аналитик», слева от наименования.
+		If String.Contains(C_NAME_FIELDS, "," + fld + "_name,") Then
+			If (Not IsNull(CB_DISPLAY_CODE_ANALYT)) And CB_DISPLAY_CODE_ANALYT.Checked Then
+				addDim(cols, groups, tech, fld, caption + " (код)");
 			End If;
+			addDim(cols, groups, tech, fld + "_name", caption);
+		Else
+			addDim(cols, groups, tech, fld, caption);
 		End If;
 	End Sub addDimPair;
 
