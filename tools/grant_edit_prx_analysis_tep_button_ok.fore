@@ -1,0 +1,67 @@
+// Выдать права на редактирование (Write) всем ролям из списка
+// на объект репозитория с идентификатором PRX_ANALYSIS_TEP_BUTTON_OK.
+// Запускать от имени администратора (нужно право изменения прав доступа к объекту).
+
+Sub GrantEditPrxAnalysisTepButtonOk;
+Var
+	MB: IMetabase;
+	Desc: IMetabaseObjectDescriptor;
+	Sec: ISecurityDescriptor;
+	Acl: IAccessControlList;
+	Subject: ISecuritySubject;
+	Entry: IAccessControlEntry;
+	RoleNames: Array Of String;
+	RoleName: String;
+	Mask: Integer;
+	Found: Boolean;
+	i: Integer;
+Begin
+	MB := MetabaseClass.Active;
+	Desc := MB.ItemById("PRX_ANALYSIS_TEP_BUTTON_OK");
+	Sec := Desc.SecurityDescriptor;
+	Mask := MetabaseObjectPredefinedRights.Write;
+
+	RoleNames := New String[14];
+	// ограниченные по СП роли
+	RoleNames[0] := "PHD_DATA_PREPARE";
+	RoleNames[1] := "PHD_DATA_PREPARE_KR";
+	RoleNames[2] := "PHD_DATA_PREPARE_TABLE1";
+	RoleNames[3] := "PHD_DATA_PREPARE_COST";
+	RoleNames[4] := "PHD_DATA_SENDING";
+	RoleNames[5] := "PHD_DATA_SENDING_TABLE1";
+	RoleNames[6] := "PHD_DATA_SENDING_COST";
+	RoleNames[7] := "PHD_DATA_CONFIRM";
+	// роли без ограничений по СП
+	RoleNames[8] := "PHD_CURATOR_AU";
+	RoleNames[9] := "PHD_CURATOR_PEU";
+	RoleNames[10] := "PHD_CURATOR_PAO";
+	RoleNames[11] := "PHD_RESET_STATUS";
+	RoleNames[12] := "PHD_ADMIN";
+	RoleNames[13] := "PHD_ADMIN_ALL";
+
+	Sec.Edit;
+	Acl := Sec.Acl;
+	For i := 0 To RoleNames.Length - 1 Do
+		RoleName := RoleNames[i];
+		Try
+			Subject := MB.Security.ResolveName(RoleName);
+		Except
+			Debug.WriteLine("[grant edit PRX_ANALYSIS_TEP_BUTTON_OK] не найден субъект: " + RoleName);
+			Continue;
+		End Try;
+		Found := False;
+		For Each Entry In Acl Do
+			If (Entry.Sid.AsString = Subject.Sid.AsString) And (Entry.Type = AceType.AccessAllowed) Then
+				Entry.AccessMask := Entry.AccessMask Or Mask;
+				Found := True;
+				Break;
+			End If;
+		End For;
+		If Not Found Then
+			Acl.AddAce(AceType.AccessAllowed, Subject.Sid, Mask);
+		End If;
+	End For;
+	Sec.Apply(False);
+End Sub;
+
+GrantEditPrxAnalysisTepButtonOk;
