@@ -278,8 +278,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	Const C_PARAM_ZTYPEIND = "ZTYPEIND";
 	// Значения по умолчанию для СЭ (ТТ, лист «Селекционный экран»)
 	Const C_DEFAULT_TYPE_IND = "0000000001";
-	Const C_ACCESS_SP_GROUP = "PHD_ADMIN";
-	Const C_ACCESS_SP_GROUP_PREFIX = "PHD_CURATOR_";
+	// Группы, у которых выбор СП (D_PLANT) не ограничен: могут выбрать любое СП
+	Const C_ACCESS_SP_FREE_GROUPS = "PHD_CURATOR_AU,PHD_CURATOR_PEU,PHD_CURATOR_PAO,PHD_RESET_STATUS,PHD_ADMIN,PHD_ADMIN_ALL";
+	// Группы, которым СП подставляется по умолчанию без права выбора (остальные роли — как раньше)
+	Const C_ACCESS_SP_LOCKED_GROUPS = "PHD_DATA_PREPARE,PHD_DATA_PREPARE_KR,PHD_DATA_PREPARE_TABLE1,PHD_DATA_PREPARE_COST,PHD_DATA_SENDING,PHD_DATA_SENDING_TABLE1,PHD_DATA_SENDING_COST,PHD_DATA_CONFIRM";
 	// Суффикс идентификатора поля статуса для режима «Выводить информацию по статусам»
 	// Отмечать ли чек-боксы «Поля для вывода» по умолчанию (ТТ: Год, СП, ТЭП, Ед.измерения,
 	// I кв., II кв., 6 мес., III кв., 9 мес., IV кв., Год). False — вывод только по выбору пользователя.
@@ -300,8 +302,8 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		Return "D.PLANT|PLANT|IN;D.ZLIB_INDC|ZLIB_INDC|IN;D.CALYEAR|CALYEAR|IN;TBL.ZPHD_STAT|ZPHD_STAT|IN;" + "ACTVTS|ACTVTS|DICT;ZLIB_INDC|GROUPS|GROUP;D.ZTYPEIND|ZTYPEIND|IN;D.VENDOR|VENDOR|IN;D.SOLD_TO|SOLD_TO|IN;D.ZHRGRPMO|ZHRGRPMO|IN;" + "D.PROFIT_CTR|PROFIT_CTR|IN;D.COSTCENTER|COSTCENTER|IN;D.ZORGUNIT|ZORGUNIT|IN;D.ZPH_USR2|ZPH_USR2|IN;" + "D.ACTTYPE|ACTTYPE|IN;D.ZEQUI|ZEQUI|IN;D.ZCLSVOBOR|ZCLSVOBOR|IN;D.MATERIAL|MATERIAL|IN;" + "D.ZFUNC_LOC|ZFUNC_LOC|IN;D.ZSIU_FLD|ZSIU_FLD|IN;D.POSID|POSID|IN;D.ZLIB_INFS|ZLIB_INFS|IN;" + "D.PERIOD_TYPE|PERIOD_TYPE|IN;D.ZPHD_DOG|ZPHD_DOG|IN;D.ZPHD_USL1|ZPHD_USL1|IN;D.ZDEBITOR|ZDEBITOR|IN;" + "D.ZPH_ESO2|ZPH_ESO2|IN;D.ZPHD_SK|ZPHD_SK|IN;D.UCVOLTLEVL|UCVOLTLEVL|IN;D.ZUCVOLTTR|ZUCVOLTTR|IN;" + "D.Z_CL_NAPR|Z_CL_NAPR|IN;D.ZSIU_TY|ZSIU_TY|IN;D.ZDOGLINK|ZDOGLINK|IN;D.ZBUR_LU|ZBUR_LU|IN;" + "D.ZBUR_AREA|ZBUR_AREA|IN;D.ZSKV_KUST|ZSKV_KUST|IN;D.Z_SKV_GEO|Z_SKV_GEO|IN;D.ZBUR_PLST|ZBUR_PLST|IN;" + "D.ZPH_TEHK|ZPH_TEHK|IN;D.ZPH_OPLST|ZPH_OPLST|IN;D.ZPHD_COMM|ZPHD_COMM|IN;D.ZBUR_BEG|ZBUR_BEG|DATEPAIR;D.ZBUR_BEG_HIGH|ZBUR_BEG_HIGH|VALUE;D.ZBUR_END|ZBUR_END|DATEPAIR;D.ZBUR_END_HIGH|ZBUR_END_HIGH|VALUE;" + "D.ZPILOT|ZPILOT|IN;D.ZSKV_ST|ZSKV_ST|IN;D.ZGEN_POD|ZGEN_POD|IN;D.ZGEN_ZAK|ZGEN_ZAK|IN;" + "D.ZSHIFR|ZSHIFR|IN;D.ZOBJEM|ZOBJEM|IN;D.ZPHD_SR|ZPHD_SR|IN;D.ZPHD_GRSR|ZPHD_GRSR|IN;" + "D.ZGAZ_TYPE|ZGAZ_TYPE|IN;D.ZAVIATYPE|ZAVIATYPE|IN;D.ZPHD_NCH|ZPHD_NCH|IN;D.ZPHD_SPR|ZPHD_SPR|IN;" + "D.ZINDTXT1|ZINDTXT1|LIKE;D.ZPH_EPOK|ZPH_EPOK|IN;ZF_NUMB|ZF_NUMB|FORM;";
 	End Function filtersDefs;
 	Const C_EXCLUDE_ANALYTICS = ",ZPH_HIGHER,ACTVTS,ID1,ZF_NUMB,OWNER,ZPH_FUNC,ZPH_VOLUME,ZPH_TRUD,ZPH_PRICE_CP,ZPH_PRICE_CD,ZPH_ACTTYPE2,";
-	// ВРЕМЕННО: True — не ограничивать выбор СП по BUS_AREA пользователя (для отладки)
-	Const C_IGNORE_PLANT_RIGHTS = True;
+	// Ограничение выбора СП включено (True — отключить ограничение для отладки)
+	Const C_IGNORE_PLANT_RIGHTS = False;
 	Const C_NAME_FIELDS = ",acttype_name,material_name,zskv_st_name,period_type_name,plant_name,posid_name,profit_ctr_name,sold_to_name,ucvoltlevl_name,vendor_name,z_cl_napr_name,zaviatype_name,zbur_area_name,zbur_lu_name,zbur_plst_name,zclsvobor_name,zdebitor_name,zequi_name,zfunc_loc_name,zgaz_type_name,zgen_pod_name,zgen_zak_name,zhrgrpmo_name,zlib_indc_name,zlib_infs_name,zph_epok_name,zph_eso2_name,zphd_grsr_name,zphd_sk_name,zphd_sr_name,zphd_usl1_name,zpkr_subp_name,zsiu_fld_name,zsiu_ty_name,zucvolttr_name,";
 	Const C_DATE_HIGH_SUFFIX = "_HIGH";   // суффикс второго комбо пары дат
 	Const C_NSI_NAMESPACE_ID = "BA_PHD";   // пространство имён справочников НСИ
@@ -1529,8 +1531,10 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 	End Sub setComboSelectionByAttribute;
 	
 	/// <summary>
-	/// 	Ограничение на вывод (выбор) СП: PHD_ADMIN и PHD_CURATOR_* выбирают любое СП,
-	/// 	остальным подставляется СП из основной записи пользователя и выбор запрещается.
+	/// 	Ограничение выбора СП (D_PLANT):
+	/// 	роли из C_ACCESS_SP_FREE_GROUPS (и администраторы) выбирают любое СП;
+	/// 	остальным (в т.ч. C_ACCESS_SP_LOCKED_GROUPS) подставляется СП из основной записи
+	/// 	пользователя и выбор запрещается (Enabled := False).
 	/// </summary>
 	Sub applyPlantAccessRights;
 	Var
@@ -1543,6 +1547,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 			Return;
 		End If;
 		If isPlantPrivileged Then
+			D_PLANT.Enabled := True;
 			Return;
 		End If;
 		
@@ -1556,6 +1561,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		D_PLANT.Enabled := False;
 	End Sub applyPlantAccessRights;
 	
+	/// <summary>Есть ли у пользователя право выбора любого СП: администратор или группа из C_ACCESS_SP_FREE_GROUPS</summary>
 	Function isPlantPrivileged: Boolean;
 	Var
 		user: IMetabaseUser;
@@ -1571,10 +1577,7 @@ Class ANALIZ_TEP_FORM_ON_SHOW: WebForm
 		
 		For Each group In user.MemberOf Do
 			If Not IsNull(group) Then
-				If group.Name = C_ACCESS_SP_GROUP Then
-					Return True;
-				End If;
-				If group.Name.StartsWith(C_ACCESS_SP_GROUP_PREFIX) Then
+				If String.Contains("," + C_ACCESS_SP_FREE_GROUPS + ",", "," + group.Name + ",") Then
 					Return True;
 				End If;
 			End If;
